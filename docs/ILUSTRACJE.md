@@ -1,0 +1,67 @@
+# Standard ilustracji ćwiczeń
+
+Kolejność pracy dla każdej partii: **generuj → audyt → poprawki → dopiero potem pobieranie → import → podgląd w
+aplikacji → publikacja**. Nic nie jest pobierane przed przejściem audytu i zgodą właściciela.
+
+## Obraz
+
+- Jeden kwadratowy arkusz na ćwiczenie: **cztery klatki w siatce 2×2** (lewa górna = początek ruchu, prawa dolna =
+  koniec).
+- Styl „kontur”: rysunek techniczny, cienkie ciemne obrysy, płaskie wypełnienia, bez gradientów i cieniowania 3D.
+- Postać: gładki jasnoszary manekin z segmentami, bez twarzy i ubrań.
+- Sprzęt szary, talerze i hantle bursztynowe, **pracujące mięśnie w jednej zieleni `#2f9e6e`**, wewnątrz obrysu ciała.
+- Rzut izometryczny; ta sama kamera we wszystkich klatkach.
+- Tło jednolita magenta `#ff00ff`: bez cieni, podłogi, ramek, linii podziału i napisów.
+
+## Polecenie dla Gemini
+
+> Same style as the bench press sheet: crisp technical manual illustration, thin precise dark outlines,
+> completely flat fills, no gradients, featureless light grey segmented mannequin, grey equipment, amber weight
+> plates. One square image with four animation frames of **{EXERCISE}** in a 2 by 2 grid, isometric view.
+> Top left: **{START}**. Top right: one third of the movement. Bottom left: two thirds. Bottom right: **{END}**.
+> Identical camera, equipment, figure size and position in all four frames; only the moving limbs and weights
+> change. Working muscles (**{MUSCLES}**) in flat green #2f9e6e inside the body outline, nothing else green.
+> Background flat solid magenta #ff00ff, no shadows, no floor, no borders, no divider lines, no text.
+
+Opisy pozycji i mięśni: `scripts/illustration-poses.mjs`.
+
+## Audyt (każdy punkt: tak / uwaga / nie)
+
+1. **Ćwiczenie**: to właściwy ruch i sprzęt.
+2. **Kolejność klatek**: ruch idzie od początku do końca bez cofania i powtórek.
+3. **Technika**: pozycja ciała nie uczy błędu (plecy, łokcie, kolana, chwyt, tor ciężaru).
+4. **Stałość**: kamera, nieruchomy sprzęt i stopy w tym samym miejscu we wszystkich klatkach.
+5. **Anatomia**: właściwa liczba kończyn, nic nie przenika przez ciało ani sprzęt.
+6. **Mięśnie**: zaznaczone właściwe partie, jedna zieleń, nic poza ciałem.
+7. **Tło i kadr**: czysta magenta, nic nie jest ucięte, brak napisów.
+
+**Odrzucamy**, gdy „nie” pada w punktach 1, 2, 3, 5 lub 7. Uwagi w 4 i 6 są dopuszczalne, jeśli zostały
+nazwane.
+
+## Po pobraniu
+
+`node scripts/import-cutout.mjs <arkusz.jpg> <id-ćwiczenia>` dopasowuje klatki, wycina tło i zapisuje pliki.
+Każdy kształt trafia do klatki, w której leży jego środek, więc talerz wystający poza swoją ćwiartkę nie jest ucinany.
+Gdy hantle lub ręce wiszą nisko, podaj trzeci argument (np. `0.72`): poniżej tej wysokości nic się nie rusza.
+Dodatkowe opcje:
+- `--no-copy`: dół klatek nie jest kopiowany z pierwszej (gdy rusza się całe ciało albo rysunki nóg się różnią);
+- `--reach=72`: mniejszy zakres przesunięcia, gdy przez dolny pas przechodzi ciężar;
+- `--ref=3`: dopasowanie do ostatniej klatki, gdy pierwsza jest narysowana nie na miejscu.
+
+Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --reach=120 --ref=3`,
+`pull-up 0.9 --no-copy`.
+Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
+
+## Dziennik audytów
+
+| Data | Ćwiczenie | Wynik | Uwagi |
+|---|---|---|---|
+| 2026-11-29 | `overhead-press` | wdrożone lokalnie z uwagami | tricepsy zielone dopiero w ostatniej klatce |
+| 2026-11-29 | `incline-db-press` | wdrożone lokalnie z uwagami | u góry hantle bardziej nad twarzą niż nad klatką |
+| 2026-11-29 | `lateral-raise` | wdrożone z uwagami | zieleń schodzi z barku na ramię; w trzeciej klatce hantle idą wyżej niż w ostatniej (przeoczone przy pierwszym audycie) |
+| 2026-11-29 | `triceps-pushdown` | **odrzucone** (2 próby) | postać obraca się w trzeciej klatce, ostatnia nie prostuje rąk |
+| 2026-11-29 | `deadlift` | wdrożone lokalnie z uwagami | plecy nie są zaznaczone na zielono, zaznaczone są też przody ud; postać lekko przesunięta w pierwszej klatce; pierwsza klatka po dopasowaniu nadal odrobinę wyżej |
+| 2026-11-29 | `barbell-row` | **odrzucone** (2 próby) | sztanga prawie się nie rusza w trzech pierwszych klatkach; po prośbie o poprawkę wrócił ten sam obraz |
+| 2026-11-29 | `pull-up` | wdrożone lokalnie z uwagami (druga próba) | bicepsy słabo zaznaczone; stojak dopasowany, ciało rusza się całe. Pierwsza próba odrzucona: ucięte podstawy stojaka |
+| 2026-11-29 | `face-pull` | **odrzucone** | w ostatniej klatce lina wchodzi w głowę, tułów się obraca; kolejne próby: błąd Gemini |
+| 2026-11-29 | `barbell-curl` | brak obrazu | dwa razy błąd Gemini |

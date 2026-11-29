@@ -2,7 +2,10 @@
  * Imports an animation drawn on a flat magenta background (for example in the Gemini app) as see-through
  * pictures that work on both the light and the dark theme.
  *
- *   node scripts/import-cutout.mjs <sheet.jpg> <exercise-id>
+ *   node scripts/import-cutout.mjs <sheet.jpg> <exercise-id> [still-from] [--no-copy] [--reach=160]
+ *
+ * `still-from` (default 0.66) is the share of the frame's height below which nothing moves. Raise it when hands or
+ * weights hang low, for example 0.72 for a lateral raise, or parts of the first frame get copied into the others.
  *
  * The sheet holds four consecutive moments of a repetition in a 2 by 2 grid. The generator moves the scene a
  * little between them, so each frame is first fitted over the first one by its lower part (legs, bench, feet of
@@ -23,7 +26,16 @@ import { POSES } from './illustration-poses.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'public', 'exercises');
-const [source, id] = process.argv.slice(2);
+const args = process.argv.slice(2);
+// --no-copy: the frames are only fitted by their lower part, which is not made identical. For exercises where the
+// whole body moves (pull-up), copying the first frame's lower part would leave its feet in the other frames.
+const copyStill = !args.includes('--no-copy');
+// --reach=N: how far (in pixels of the sheet) a frame may be moved when fitted. Keep it small when weights pass
+// through the lower part, or the fit may follow them instead of the feet.
+const reach = Number(args.find((a) => a.startsWith('--reach='))?.slice(8) ?? 160);
+const [source, id, stillArg] = args.filter((a) => !a.startsWith('--'));
+const still = Number(stillArg ?? 0.66);
+if (!(still > 0.3 && still < 0.95)) throw new Error('still-from must be between 0.3 and 0.95');
 if (!source || !(id in POSES)) throw new Error('Usage: node scripts/import-cutout.mjs <sheet.jpg> <exercise-id>');
 
 /** Makes the magenta see-through and takes its cast off the edges. */
@@ -41,10 +53,62 @@ function keyOut(image) {
 
 const sheet = await Jimp.fromBuffer(readFileSync(source));
 keyOut(sheet);
-const half = Math.floor(sheet.bitmap.width / 2);
-const frames = [[0, 0], [half, 0], [0, half], [half, half]].map(([x, y]) => sheet.clone().crop({ x, y, w: half, h: half }));
-// Compression noise along the lower edge is not part of the drawing.
-for (const q of frames) for (let y = half - 14; y < half; y++) for (let x = 0; x < half; x++) q.bitmap.data[(y * half + x) * 4 + 3] = 0;
+const quarter = Math.floor(sheet.bitmap.width / 2);
+// A drawing may reach over the middle of the sheet (a plate raised overhead), so the sheet is not cut along its
+// middle lines. Each separate shape goes to the frame its centre lies in, and frames get a margin on every side.
+const MARGIN = Math.round(quarter * 0.12);
+const half = quarter + 2 * MARGIN;
+
+/** Which frame (0 to 3) each pixel belongs to, -1 for background and for specks of compression noise. */
+function shapesByFrame(image) {
+  const { width: w, height: h, data: d } = image.bitmap;
+  const label = new Int32Array(w * h).fill(-1);
+  const owner = [];
+  const stack = new Int32Array(w * h);
+  for (let start = 0; start < w * h; start++) {
+    if (label[start] !== -1 || d[start * 4 + 3] <= 40) continue;
+    const id = owner.length;
+    let top = 0;
+    let n = 0;
+    let sx = 0;
+    let sy = 0;
+    stack[top++] = start;
+    label[start] = id;
+    while (top) {
+      const p = stack[--top];
+      const x = p % w;
+      const y = (p - x) / w;
+      n++;
+      sx += x;
+      sy += y;
+      for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1])
+        if (q >= 0 && label[q] === -1 && d[q * 4 + 3] > 40) {
+          label[q] = id;
+          stack[top++] = q;
+        }
+    }
+    owner.push(n < 300 ? -1 : (sx / n >= quarter ? 1 : 0) + (sy / n >= quarter ? 2 : 0));
+  }
+  return { label, owner };
+}
+
+const { label, owner } = shapesByFrame(sheet);
+const frames = [0, 1, 2, 3].map((i) => {
+  const frame = new Jimp({ width: half, height: half, color: 0x00000000 });
+  const qx = (i % 2) * quarter - MARGIN;
+  const qy = Math.floor(i / 2) * quarter - MARGIN;
+  const s = sheet.bitmap;
+  for (let y = 0; y < half; y++)
+    for (let x = 0; x < half; x++) {
+      const sx = x + qx;
+      const sy = y + qy;
+      if (sx < 0 || sy < 0 || sx >= s.width || sy >= s.height) continue;
+      const p = sy * s.width + sx;
+      if (label[p] === -1 || owner[label[p]] !== i) continue;
+      s.data.copy(frame.bitmap.data, (y * half + x) * 4, p * 4, p * 4 + 4);
+    }
+  return frame;
+});
 
 /** Brightness per pixel, -1 where see-through. */
 function grey(image) {
@@ -54,8 +118,12 @@ function grey(image) {
   return out;
 }
 
-const reference = grey(frames[0]);
-const STILL_FROM = Math.round(half * 0.56);
+// --ref=N: the frame (0 to 3) the others are fitted to; pick a later one when the first is drawn out of place.
+const ref = Number(args.find((a) => a.startsWith('--ref='))?.slice(6) ?? 0);
+const reference = grey(frames[ref]);
+// The frames are fitted by a slightly taller band than the one later made identical when the still part is low.
+// `still` is a share of the sheet's quarter; frames have a margin around it.
+const STILL_FROM = Math.round(MARGIN + quarter * (still - (still > 0.7 ? 0.04 : 0.1)));
 
 /** How much the lower part differs from the first frame with the frame scaled by `s` and moved by `dx`, `dy`. */
 function difference(g, s, dx, dy, step) {
@@ -87,7 +155,7 @@ function fit(frame) {
           if (c < best.c) best = { c, s, dx, dy };
         }
   };
-  search(range(0.92, 1.08, 0.02), range(-72, 72, 8), range(-72, 72, 8), 6);
+  search(range(0.92, 1.08, 0.02), range(-reach, reach, 8), range(-reach, reach, 8), 6);
   const rough = best;
   best = { ...best, c: Infinity };
   search(range(rough.s - 0.015, rough.s + 0.015, 0.005), range(rough.dx - 16, rough.dx + 16, 2), range(rough.dy - 16, rough.dy + 16, 2), 3);
@@ -96,14 +164,15 @@ function fit(frame) {
   return moved;
 }
 
-const aligned = frames.map((frame, i) => (i ? fit(frame) : frame));
+const aligned = frames.map((frame, i) => (i === ref ? frame : fit(frame)));
 
 // Below the line where nothing moves every frame takes the first one's pixels, blended over a short band.
-const SAME_FROM = Math.round(half * 0.66);
+const SAME_FROM = Math.round(MARGIN + quarter * still);
 const BAND = 30;
-for (let i = 1; i < 4; i++) {
+for (let i = 0; i < 4 && copyStill; i++) {
+  if (i === ref) continue;
   const a = aligned[i].bitmap.data;
-  const r = aligned[0].bitmap.data;
+  const r = aligned[ref].bitmap.data;
   for (let y = SAME_FROM - BAND; y < half; y++) {
     const t = Math.min(1, (y - (SAME_FROM - BAND)) / BAND);
     for (let p = y * half * 4; p < (y + 1) * half * 4; p++) a[p] = Math.round(a[p] * (1 - t) + r[p] * t);

@@ -18,10 +18,41 @@ const DIR = join(ROOT, 'public', 'exercises', 'muscles');
 const MAIN = [47, 158, 110];
 const HELPING = [150, 211, 181];
 
+/**
+ * Which pixels are the paper around the figures: light ones reachable from the edge, and the rim next to them.
+ * Light places inside a body (tendons, highlights) are the same colour, so colour alone would punch holes there.
+ */
+function outerPaper(image) {
+  const { width: w, height: h, data: d } = image.bitmap;
+  const light = (p) => Math.min(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) >= 236;
+  const out = new Uint8Array(w * h);
+  const queue = [];
+  const visit = (p) => {
+    if (!out[p] && light(p)) {
+      out[p] = 1;
+      queue.push(p);
+    }
+  };
+  for (let x = 0; x < w; x++) (visit(x), visit((h - 1) * w + x));
+  for (let y = 0; y < h; y++) (visit(y * w), visit(y * w + w - 1));
+  while (queue.length) {
+    const p = queue.pop();
+    const x = p % w;
+    if (x > 0) visit(p - 1);
+    if (x < w - 1) visit(p + 1);
+    if (p >= w) visit(p - w);
+    if (p < w * (h - 1)) visit(p + w);
+  }
+  const rim = out.slice();
+  for (let p = 0; p < w * h; p++) if (!out[p] && (out[p - 1] || out[p + 1] || out[p - w] || out[p + w])) rim[p] = 1;
+  return rim;
+}
+
 const files = readdirSync(DIR).filter((f) => f.endsWith('.jpg'));
 for (const file of files) {
   const image = await Jimp.fromBuffer(readFileSync(join(DIR, file)));
   const d = image.bitmap.data;
+  const paper = outerPaper(image);
   for (let i = 0; i < d.length; i += 4) {
     const low = Math.min(d[i], d[i + 1], d[i + 2]);
     const spread = Math.max(d[i], d[i + 1], d[i + 2]) - low;
@@ -36,7 +67,7 @@ for (const file of files) {
         const green = (HELPING[k] * (1 - strength) + MAIN[k] * strength) * Math.min(1, light / 205);
         d[i + k] = Math.round(d[i + k] * (1 - share) + green * share);
       }
-    } else if (spread < 10) {
+    } else if (spread < 10 && paper[i / 4]) {
       // The paper (and the anti-aliased rim against it) fades out.
       d[i + 3] = Math.round(255 * Math.min(1, Math.max(0, (240 - low) / 12)));
     }
