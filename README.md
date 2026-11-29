@@ -7,6 +7,9 @@ Adres: <https://misiek-77.github.io/Heavy-Weight/>
 
 ## Co potrafi
 
+Cztery zakładki: **Dziś** (plan na dziś, kalorie, woda, tydzień, ustawienia), **Trening** (start, plany, ćwiczenia,
+minutnik), **Dieta** i **Postępy** (także historia).
+
 **Trening**
 - Plany (gotowe szablony, kreator, rozkład tygodnia, notatka z progresją), trening z podpowiedziami ciężaru.
 - Rodzaje serii (rozgrzewkowa, do upadku, drop set, super seria), RIR, przerwy z sygnałem, minutnik interwałowy.

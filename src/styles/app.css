@@ -391,7 +391,7 @@ a {
 
 .tabbar nav {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   max-width: var(--column);
   height: var(--tabbar);
   margin: 0 auto;
@@ -403,7 +403,7 @@ a {
   place-content: center;
   justify-items: center;
   gap: 3px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 550;
   color: var(--muted);
 }
@@ -1790,4 +1790,92 @@ button.set-index {
   resize: vertical;
   font: inherit;
   padding-top: 10px;
+}
+
+/* ---------- the "Dziś" screen ---------- */
+
+.brand {
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.hero {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.hero-title {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.hero-sub {
+  font-size: 15px;
+  white-space: pre-line;
+}
+
+.hero-btn {
+  margin-top: 6px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.home-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.home-pair .btn {
+  background: var(--surface);
+  padding: 0 8px;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.home-pair .btn .icon {
+  flex: none;
+}
+
+.home-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 12px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  text-align: center;
+}
+
+.home-water .bar-track {
+  display: block;
+  width: 100%;
+}
+
+.home-water-icon {
+  color: var(--water);
+}
+
+.home-big {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.home-week {
+  flex-direction: row;
+  margin-top: 12px;
+  padding: 16px 20px;
+  text-align: left;
 }

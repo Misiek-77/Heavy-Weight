@@ -16,7 +16,7 @@ export function ExercisesScreen() {
   const [adding, setAdding] = useState(false);
   return (
     <main className="screen">
-      <Header>
+      <Header back="/trening">
         <button type="button" className="icon-btn" aria-label="Dodaj własne ćwiczenie" onClick={() => setAdding(true)}>
           <Icon name="plus" />
         </button>

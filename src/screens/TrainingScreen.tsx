@@ -2,16 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { finishedWorkouts, workoutVolume } from '../domain/stats';
 import type { Plan, Workout } from '../domain/types';
-import { backupDue, dietBackupDue, snoozeUntil } from '../domain/backupReminder';
-import { useNutrition } from '../nutrition/state/nutritionContext';
-import { planForDay } from '../domain/wizard';
 import { createWorkout } from '../domain/workout';
 import { useStore } from '../state/store';
 import { Header } from '../ui/Chrome';
-import { formatDay, formatDuration, formatLongDay, formatVolume, plural, weightStep, weightUnit } from '../ui/format';
+import { formatDay, formatDuration, formatVolume, plural, weightStep, weightUnit } from '../ui/format';
 import { Icon } from '../ui/Icon';
 import { Sheet } from '../ui/Sheet';
-import { useToday } from '../ui/useToday';
 import { ActiveWorkout } from './ActiveWorkout';
 
 export interface WorkoutSummary {
@@ -23,9 +19,6 @@ export interface WorkoutSummary {
 export function TrainingScreen() {
   const store = useStore();
   const [summary, setSummary] = useState<WorkoutSummary | null>(null);
-  // Refreshed when the day changes, so "Dziś" follows the calendar even if the app stays open overnight.
-  const now = useToday();
-
   if (store.activeWorkout) return <ActiveWorkout workout={store.activeWorkout} onFinished={setSummary} />;
 
   const start = (plan?: Plan) =>
@@ -33,14 +26,6 @@ export function TrainingScreen() {
       createWorkout({ plan, name: plan?.name ?? 'Trening', now: new Date().toISOString(), history: store.workouts, step: weightStep() }),
     );
   const last = finishedWorkouts(store.workouts)[0];
-  const today = planForDay(store.settings.schedule, store.plans, now);
-  const finishedCount = store.workouts.filter((w) => w.finishedAt).length;
-  const lastBackup = store.settings.lastBackupAt ?? '';
-  const newSinceBackup = store.workouts.filter((w) => w.finishedAt && w.finishedAt > lastBackup).length;
-  const diet = useNutrition();
-  const remindDiet = dietBackupDue(store.settings, { entries: diet.entries, lastBackupAt: diet.settings.lastBackupAt }, now);
-  const remind = backupDue(store.settings, finishedCount, now, newSinceBackup) || remindDiet;
-  const scheduled = store.settings.schedule.some((id) => store.plans.some((p) => p.id === id));
 
   return (
     <main className="screen">
@@ -48,69 +33,12 @@ export function TrainingScreen() {
         <Link className="icon-btn" to="/minutnik" aria-label="Minutnik interwałowy">
           <Icon name="timer" />
         </Link>
-        <Link className="icon-btn" to="/ustawienia" aria-label="Ustawienia">
-          <Icon name="settings" />
-        </Link>
       </Header>
       <h1 className="title">Trening</h1>
-      <p className="subtitle">
-        {formatLongDay(now)}
-        {last && ` · ostatnio ${last.name}, ${formatDay(last.startedAt)}`}
-      </p>
-
-      {remind && (
-        <section className="section reminder" role="note">
-          <p>
-            <strong>Zrób kopię zapasową.</strong>{' '}
-            {remindDiet
-              ? 'Nowe wpisy diety są zapisane tylko na tym urządzeniu. „Eksportuj wszystko” zapisze treningi i dietę razem.'
-              : `Masz ${plural(finishedCount, 'trening', 'treningi', 'treningów')} zapisanych tylko na tym urządzeniu${store.settings.lastBackupAt ? `, a ostatnia kopia jest z dnia ${formatDay(store.settings.lastBackupAt)}` : ''}.`}
-          </p>
-          <div className="reminder-actions">
-            <Link className="btn btn-small btn-primary" to="/ustawienia">
-              Przejdź do kopii
-            </Link>
-            <button
-              type="button"
-              className="btn btn-small btn-quiet"
-              onClick={() => store.saveSettings({ ...store.settings, backupSnoozedUntil: snoozeUntil(new Date()) })}
-            >
-              Później
-            </button>
-          </div>
-        </section>
-      )}
-
-      {today ? (
-        <section className="section today">
-          <h2 className="label">Dziś</h2>
-          <p className="today-plan">{today.name}</p>
-          {today.note && <p className="plan-note">{today.note}</p>}
-          <p className="muted small">
-            {plural(today.items.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')} ·{' '}
-            {plural(
-              today.items.reduce((n, i) => n + i.targetSets, 0),
-              'seria',
-              'serie',
-              'serii',
-            )}
-          </p>
-          <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 12 }} onClick={() => start(today)}>
-            Rozpocznij: {today.name}
-          </button>
-        </section>
-      ) : (
-        scheduled && (
-          <section className="section today">
-            <h2 className="label">Dziś</h2>
-            <p className="today-plan">Odpoczynek</p>
-            <p className="muted small">Według harmonogramu dziś nie ma treningu. Możesz mimo to zacząć dowolny.</p>
-          </section>
-        )
-      )}
+      <p className="subtitle">{last ? `Ostatnio ${last.name}, ${formatDay(last.startedAt)}` : 'Zacznij pusty trening albo wybierz plan.'}</p>
 
       <div className="section">
-        <button type="button" className={today ? 'btn btn-block' : 'btn btn-primary btn-block'} onClick={() => start()}>
+        <button type="button" className="btn btn-primary btn-block" onClick={() => start()}>
           <Icon name="plus" />
           Rozpocznij pusty trening
         </button>
@@ -120,7 +48,7 @@ export function TrainingScreen() {
         <h2 className="label">Zacznij z planu</h2>
         {store.plans.length === 0 ? (
           <p className="empty">
-            Nie masz jeszcze planów. Dodaj pierwszy w zakładce <Link to="/plany">Plany</Link>.
+            Nie masz jeszcze planów. Dodaj pierwszy w „Planach” niżej.
           </p>
         ) : (
           <ul className="list">
@@ -142,6 +70,27 @@ export function TrainingScreen() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="section">
+        <ul className="list">
+          {[
+            ['/plany', 'Plany', 'Układanie planów, kreator i rozkład tygodnia'],
+            ['/cwiczenia', 'Ćwiczenia', 'Opisy, ilustracje, postępy i rekordy'],
+          ].map(([to, title, sub]) => (
+            <li key={to}>
+              <Link className="item" to={to}>
+                <span className="item-main">
+                  <span className="item-title">{title}</span>
+                  <span className="item-sub">{sub}</span>
+                </span>
+                <span className="item-end">
+                  <Icon name="forward" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <Sheet open={summary !== null} onClose={() => setSummary(null)} title="Trening zapisany">

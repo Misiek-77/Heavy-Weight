@@ -45,7 +45,7 @@ export function HistoryScreen() {
   const finished = finishedWorkouts(workouts);
   return (
     <main className="screen">
-      <Header />
+      <Header back="/postepy" />
       <h1 className="title">Historia</h1>
       <p className="subtitle">
         {finished.length === 0
@@ -166,7 +166,7 @@ export function WorkoutDetail() {
 
       <div className="section">
         {store.activeWorkout ? (
-          <Link className="btn btn-block" to="/">
+          <Link className="btn btn-block" to="/trening">
             Masz trening w toku — wróć do niego
           </Link>
         ) : (
@@ -175,7 +175,7 @@ export function WorkoutDetail() {
             className="btn btn-primary btn-block"
             onClick={() => {
               store.saveWorkout(repeatWorkout(workout, store.workouts, new Date().toISOString(), weightStep()));
-              navigate('/');
+              navigate('/trening');
             }}
           >
             Powtórz ten trening

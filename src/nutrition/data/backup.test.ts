@@ -27,7 +27,7 @@ describe('nutrition backup', () => {
 
   it('refuses a training backup with a pointer to the right app, and broken files', () => {
     const training = parseBackup(JSON.stringify({ app: 'trening', version: 1, data: {} }));
-    expect(training.ok === false && training.error).toMatch(/Trening/);
+    expect(training.ok === false && training.error).toMatch(/Ustawieniach/);
     expect(parseBackup('{').ok).toBe(false);
     const badEntry = JSON.parse(serializeBackup(data, 'now'));
     badEntry.data.entries[0].meal = 'brunch';

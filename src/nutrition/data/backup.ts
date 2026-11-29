@@ -111,7 +111,7 @@ export function parseBackup(text: string): BackupResult {
       file = file.jadlospis;
       check(isObject(file), 'W tym pliku nie ma danych diety.');
     }
-    check(file.app !== 'trening', 'To kopia treningów. Wczytaj ją w Ustawieniach (zakładka Trening, ikona w prawym górnym rogu).');
+    check(file.app !== 'trening', 'To kopia treningów. Wczytaj ją w Ustawieniach (zakładka Dziś, ikona w prawym górnym rogu).');
     check(file.app === BACKUP_APP, 'To nie jest plik kopii zapasowej diety.');
     check(file.version === VERSION, 'Ta kopia pochodzi z nowszej wersji aplikacji.');
     const d = file.data;

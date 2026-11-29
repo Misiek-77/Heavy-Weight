@@ -2,6 +2,7 @@ import { lazy, Suspense, type CSSProperties } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ExerciseDetail, ExercisesScreen } from './screens/Exercises';
 import { HistoryScreen, WorkoutDetail } from './screens/History';
+import { HomeScreen } from './screens/HomeScreen';
 import { TrainingScreen } from './screens/TrainingScreen';
 import { NUTRITION_ROUTES } from './nutrition/routes';
 import { useResting } from './state/restTimer';
@@ -49,7 +50,8 @@ export function App() {
         <UpdateBanner />
         <Suspense fallback={<main className="screen" aria-busy="true" />}>
         <Routes>
-          <Route path="/" element={<TrainingScreen />} />
+          <Route path="/" element={<HomeScreen />} />
+          <Route path="/trening" element={<TrainingScreen />} />
           <Route path="/plany" element={<PlansScreen />} />
           <Route path="/plany/:id" element={<PlanEditor />} />
           <Route path="/historia" element={<HistoryScreen />} />
