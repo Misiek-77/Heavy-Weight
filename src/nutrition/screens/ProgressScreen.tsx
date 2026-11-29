@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { dayKey, shiftDay } from '../../domain/date';
 import { DietTabs } from './DietTabs';
-import { formatDayMonth, formatGrams, formatShortDay, formatWhole } from '../../ui/format';
+import { formatDayMonth, formatGrams, formatShortDay, formatWeight, formatWhole, fromUnit, toUnit, weightUnit } from '../../ui/format';
 import { Icon } from '../../ui/Icon';
 import { newId } from '../../domain/id';
 import { NumberField } from '../../ui/NumberField';
@@ -121,7 +121,9 @@ function WeekChart({ days, monday }: { days: WeekDay[]; monday: string }) {
 function WeightSection({ today, fromTraining }: { today: string; fromTraining: WeightPoint[] }) {
   const store = useNutrition();
   const mine = store.weights.find((w) => w.date === today);
-  const [kg, setKg] = useState(0);
+  /** As typed, in the chosen unit; stored in kilograms. */
+  const [typed, setTyped] = useState(0);
+  const kg = fromUnit(typed);
   const [removing, setRemoving] = useState<WeightEntry | null>(null);
   const points = useMemo(() => mergeWeights(store.weights, fromTraining), [store.weights, fromTraining]);
   const ownDates = new Set(store.weights.map((w) => w.date));
@@ -134,7 +136,7 @@ function WeightSection({ today, fromTraining }: { today: string; fromTraining: W
   function save() {
     if (!(kg > 0)) return;
     store.saveWeight({ id: mine?.id ?? newId(), date: today, kg, updatedAt: new Date().toISOString() });
-    setKg(0);
+    setTyped(0);
   }
 
   return (
@@ -148,8 +150,8 @@ function WeightSection({ today, fromTraining }: { today: string; fromTraining: W
         }}
       >
         <label className="field">
-          <span>{mine ? `Dziś: ${formatGrams(mine.kg)} kg. Popraw` : 'Dzisiejsza waga (kg)'}</span>
-          <NumberField label="Dzisiejsza waga w kg" value={kg} onChange={setKg} />
+          <span>{mine ? `Dziś: ${formatWeight(mine.kg)} ${weightUnit()}. Popraw` : `Dzisiejsza waga (${weightUnit()})`}</span>
+          <NumberField label={`Dzisiejsza waga w ${weightUnit()}`} value={typed} onChange={setTyped} />
         </label>
         <button type="submit" className="btn btn-primary" disabled={!(kg > 0)}>
           Zapisz
@@ -170,8 +172,8 @@ function WeightSection({ today, fromTraining }: { today: string; fromTraining: W
       {latest ? (
         <>
           <div className="stats" style={{ marginTop: 16 }}>
-            <Stat value={formatGrams(latest.kg)} unit="kg" label={formatShortDay(latest.date)} />
-            <Stat value={change === null ? '—' : signed(change)} unit={change === null ? undefined : 'kg'} label="Na tydzień (średnia 7 dni)" />
+            <Stat value={formatGrams(toUnit(latest.kg))} unit={weightUnit()} label={formatShortDay(latest.date)} />
+            <Stat value={change === null ? '—' : signed(toUnit(change))} unit={change === null ? undefined : weightUnit()} label="Na tydzień (średnia 7 dni)" />
             <span />
           </div>
           {recent.length > 1 && <WeightChart points={recent} />}
@@ -192,7 +194,9 @@ function WeightSection({ today, fromTraining }: { today: string; fromTraining: W
                   <li key={p.date}>
                     <div className="item">
                       <span className="item-main">
-                        <span className="item-title">{formatGrams(p.kg)} kg</span>
+                        <span className="item-title">
+                          {formatGrams(toUnit(p.kg))} {weightUnit()}
+                        </span>
                         <span className="item-sub">
                           {formatShortDay(p.date)}
                           {!own && ' · z pomiarów ciała'}
@@ -246,7 +250,7 @@ function WeightChart({ points }: { points: WeightPoint[] }) {
       className="chart"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`Wykres wagi od ${formatGrams(points[0].kg)} kg (${formatShortDay(points[0].date)}) do ${formatGrams(points.at(-1)!.kg)} kg`}
+      aria-label={`Wykres wagi od ${formatGrams(toUnit(points[0].kg))} ${weightUnit()} (${formatShortDay(points[0].date)}) do ${formatGrams(toUnit(points.at(-1)!.kg))} ${weightUnit()}`}
     >
       <line x1={pad.left} x2={W - pad.right} y1={H - pad.bottom} y2={H - pad.bottom} stroke="var(--line)" />
       {points.map((p) => (

@@ -1,13 +1,8 @@
+import { csvField as field } from '../../data/csvField';
 import { entryNutrients } from '../domain/nutrients';
 import { MEALS, type DiaryEntry } from '../domain/types';
 
 const MEAL_NAME = { breakfast: 'Śniadanie', lunch: 'Obiad', dinner: 'Kolacja', snack: 'Przekąski' } as const;
-
-/** A field quoted when it holds the separator, a quote or a line break, as spreadsheets expect. */
-const field = (value: string | number) => {
-  const text = String(value);
-  return /[";\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-};
 
 /** "12,5": a decimal comma, so Polish spreadsheets read it as a number; empty when unknown. */
 const decimal = (n: number | undefined, digits = 1) => (n === undefined ? '' : String(Math.round(n * 10 ** digits) / 10 ** digits).replace('.', ','));

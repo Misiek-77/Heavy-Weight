@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { formatWhole, plural } from '../../ui/format';
+import { displayWeight, formatWhole, fromUnit, plural, weightUnit } from '../../ui/format';
 import { DietTabs } from './DietTabs';
 import { NumberField } from '../../ui/NumberField';
 import { saveFile } from '../../ui/saveFile';
@@ -76,8 +76,8 @@ export function SettingsScreen() {
           <summary>Wylicz z masy ciała</summary>
           <div className="stack">
             <label className="field">
-              <span>Masa ciała (kg)</span>
-              <NumberField label="Masa ciała w kg" value={weight} onChange={setWeight} />
+              <span>Masa ciała ({weightUnit()})</span>
+              <NumberField label={`Masa ciała w ${weightUnit()}`} value={displayWeight(weight)} onChange={(v) => setWeight(fromUnit(v))} />
             </label>
             <p className="muted small">
               Białko 2 g na kg, tłuszcz 25% energii, reszta to węglowodany. Kalorie zostają te wpisane wyżej.

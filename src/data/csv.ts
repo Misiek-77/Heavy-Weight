@@ -1,15 +1,10 @@
+import { csvField as field } from './csvField';
 import { finishedWorkouts } from '../domain/stats';
 import { dayKey } from '../domain/summary';
 import type { Exercise, WeightUnit, Workout } from '../domain/types';
 import { SET_KIND_INFO } from '../ui/setKinds';
 
 const KG_PER_LB = 0.45359237;
-
-/** A field quoted when it holds the separator, a quote or a line break, as spreadsheets expect. */
-const field = (value: string | number) => {
-  const text = String(value);
-  return /[";\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-};
 
 /** "82,5": a decimal comma and no thousands separator, so Polish spreadsheets read it as a number. */
 const decimal = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');

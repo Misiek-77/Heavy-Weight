@@ -1,4 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { readRest, type SavedRest } from '../domain/restSaved';
+
+/** Where the running rest is remembered, so closing or updating the app does not lose it. */
+const STORAGE_KEY = 'rest-timer';
+
+function loadRest(): SavedRest | null {
+  try {
+    return readRest(localStorage.getItem(STORAGE_KEY), Date.now());
+  } catch {
+    return null;
+  }
+}
 
 /** What starts and changes a rest. Stable for the life of the app, so using it never causes a redraw. */
 export interface RestControls {
@@ -59,7 +71,7 @@ export function beep(audio: AudioContext, times = 2, frequency = 880) {
 
 export function RestTimerProvider({ children }: { children: ReactNode }) {
   // Based on an end timestamp, so the countdown stays right when the tab sleeps in the background.
-  const [rest, setRest] = useState<{ endsAt: number; total: number; sound: boolean } | null>(null);
+  const [rest, setRest] = useState<SavedRest | null>(loadRest);
   const audio = useRef<AudioContext | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -79,6 +91,15 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     tick();
     const id = setInterval(tick, 250);
     return () => clearInterval(id);
+  }, [rest]);
+
+  useEffect(() => {
+    try {
+      if (rest) localStorage.setItem(STORAGE_KEY, JSON.stringify(rest));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Storage blocked: the rest still runs, it is only not remembered.
+    }
   }, [rest]);
 
   const start = useCallback((seconds: number, sound = false) => {
