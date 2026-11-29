@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { guideFor } from '../domain/guides';
 import { isStalled, lastPerformance, liveRecord, newRecordExerciseIds, STALL_SESSIONS } from '../domain/stats';
 import { RIR_VALUES, SET_KINDS, type Workout, type WorkoutEntry, type WorkoutSet } from '../domain/types';
 import {
   addEntry,
   addWarmup,
+  currentSet,
   deloadEntry,
   addSet,
   finishWorkout,
@@ -90,6 +91,15 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
   /** Entries already made lighter in this workout, so the suggestion is not repeated. */
   const [deloaded, setDeloaded] = useState<ReadonlySet<number>>(new Set());
   const save = store.saveWorkout;
+  const current = currentSet(workout);
+  /** The tapped button and where it was, so it stays under the finger when the large picture moves elsewhere. */
+  const anchor = useRef<{ element: Element; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const held = anchor.current;
+    anchor.current = null;
+    // iOS Safari does not keep the scroll position by itself when content above changes height.
+    if (held?.element.isConnected) window.scrollBy(0, held.element.getBoundingClientRect().top - held.top);
+  }, [current?.entry]);
   const hasOpenSets = workout.entries.some((e) => e.sets.some((s) => !s.done));
   const swapped = swapIndex === null ? undefined : exercises.get(workout.entries[swapIndex]?.exerciseId ?? '');
 
@@ -169,14 +179,21 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
         const range = formatRange(entry.repMin, entry.repMax, timed);
         const isLast = entryIndex === workout.entries.length - 1;
         const labels = setLabels(entry.sets);
+        const isCurrent = current?.entry === entryIndex;
         return (
           <Fragment key={entryIndex}>
-            <section className={entry.linkNext ? 'entry linked' : 'entry'}>
+            <section className={['entry', entry.linkNext && 'linked', isCurrent && 'current'].filter(Boolean).join(' ')}>
+              {isCurrent && guideFor(entry.exerciseId) && (
+                // The name below opens the same instructions, so the picture is left out of the keyboard order.
+                <button type="button" className="hero-picture" tabIndex={-1} aria-hidden="true" onClick={() => setGuideId(entry.exerciseId)}>
+                  <ExerciseThumb exerciseId={entry.exerciseId} hero />
+                </button>
+              )}
               <div className="entry-head">
                 <h2>
                   {guideFor(entry.exerciseId) ? (
                     <button type="button" className="entry-name" onClick={() => setGuideId(entry.exerciseId)}>
-                      <ExerciseThumb exerciseId={entry.exerciseId} large />
+                      {!isCurrent && <ExerciseThumb exerciseId={entry.exerciseId} large />}
                       <span>
                         {name}
                         <span className="entry-hint">Jak wykonać</span>
@@ -233,7 +250,10 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                   // Position, for field labels that must stay unique. What is shown counts working sets from 1.
                   const n = setIndex + 1;
                   return (
-                    <div className={set.done ? 'set-row done' : 'set-row'} key={setIndex}>
+                    <div
+                      className={set.done ? 'set-row done' : isCurrent && current?.set === setIndex ? 'set-row now' : 'set-row'}
+                      key={setIndex}
+                    >
                       <button
                         type="button"
                         className={set.kind && set.kind !== 'normal' ? `set-index kind-${set.kind}` : 'set-index'}
@@ -261,7 +281,10 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                         aria-pressed={set.done}
                         aria-label={`${name}, seria ${n}: zrobiona`}
                         disabled={!set.done && set.reps === 0}
-                        onClick={() => toggleDone(entryIndex, setIndex, set)}
+                        onClick={(e) => {
+                          anchor.current = { element: e.currentTarget, top: e.currentTarget.getBoundingClientRect().top };
+                          toggleDone(entryIndex, setIndex, set);
+                        }}
                       >
                         <Icon name="check" />
                       </button>
