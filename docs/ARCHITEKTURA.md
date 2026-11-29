@@ -15,7 +15,14 @@ IndexedDB przez `idb`, PWA przez `vite-plugin-pwa`. Bez serwera.
 | `src/nutrition` | dieta: `domain`, `data`, `state`, `screens` | dawniej osobna aplikacja Jadłospis |
 | `src/styles` | `tokens.css` (kolory), `app.css`, `nutrition.css` | |
 | `scripts` | przygotowanie grafik (opis na początku każdego pliku) | |
+
 | `public` | ikony i ilustracje | |
+
+## Ilustracje
+
+Ćwiczenia mają dwa style. Starsze to JPG na kremowym tle. Nowe (na razie wyciskanie) to PNG bez tła, zrobione
+z arkusza czterech klatek na magencie: `node scripts/import-cutout.mjs <arkusz> <id>`; lista w `CUTOUT`.
+Mapy mięśni to PNG bez tła w zieleni aplikacji (`node scripts/cutout-muscles.mjs`).
 
 ## Dane
 

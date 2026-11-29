@@ -1,5 +1,5 @@
 import { guideFor } from '../domain/guides';
-import { ANIMATED, ILLUSTRATED, MUSCLE_CHARTS } from './illustrated';
+import { ANIMATED, CUTOUT, ILLUSTRATED, MUSCLE_CHARTS } from './illustrated';
 import { MuscleMap } from './MuscleMap';
 import { PoseAnimation } from './PoseAnimation';
 
@@ -8,13 +8,15 @@ export function ExerciseGuide({ exerciseId, name }: { exerciseId: string; name: 
   const guide = guideFor(exerciseId);
   if (!guide) return null;
   const key = exerciseId.slice('seed-'.length);
+  const ext = CUTOUT.has(key) ? 'png' : 'jpg';
 
   return (
     <div className="guide">
       {ILLUSTRATED.has(key) && (
         <PoseAnimation
-          src={`${import.meta.env.BASE_URL}exercises/${key}.jpg`}
-          framesSrc={ANIMATED.has(key) ? `${import.meta.env.BASE_URL}exercises/frames/${key}.jpg` : undefined}
+          src={`${import.meta.env.BASE_URL}exercises/${key}.${ext}`}
+          framesSrc={ANIMATED.has(key) ? `${import.meta.env.BASE_URL}exercises/frames/${key}.${ext}` : undefined}
+          cutout={CUTOUT.has(key)}
           alt={`${name}: pozycja początkowa i końcowa, pracujące mięśnie zaznaczone na zielono.`}
         />
       )}
@@ -23,7 +25,7 @@ export function ExerciseGuide({ exerciseId, name }: { exerciseId: string; name: 
       {MUSCLE_CHARTS.has(key) ? (
         <img
           className="guide-image muscle-chart"
-          src={`${import.meta.env.BASE_URL}exercises/muscles/${key}.jpg`}
+          src={`${import.meta.env.BASE_URL}exercises/muscles/${key}.png`}
           width={960}
           height={717}
           loading="lazy"
