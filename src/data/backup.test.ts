@@ -132,3 +132,16 @@ describe('a plan note', () => {
     expect(result.ok && result.data.plans[0].note).toBe('W tym tygodniu +2,5 kg');
   });
 });
+
+describe('backup dates', () => {
+  it.each([
+    ['a start that is not a date', (f: any) => (f.data.workouts[0].startedAt = 'abc')],
+    ['an end that is not a date', (f: any) => (f.data.workouts[0].finishedAt = 'abc')],
+    ['a last backup that is not a date', (f: any) => (f.data.settings.lastBackupAt = 'abc')],
+  ])('never lets %s into the app', (_name, change) => {
+    const result = parseBackup(tampered(change));
+    // Either refused or dropped: what must not happen is a date that cannot be shown.
+    const dates = result.ok ? [...result.data.workouts.flatMap((w) => [w.startedAt, w.finishedAt]), result.data.settings.lastBackupAt] : [];
+    expect(dates.filter((d) => d !== undefined && Number.isNaN(Date.parse(d)))).toEqual([]);
+  });
+});

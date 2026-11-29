@@ -7,6 +7,7 @@ import { NutritionProvider } from './nutrition/state/NutritionProvider';
 import { RestTimerProvider } from './state/restTimer';
 import { StoreProvider } from './state/store';
 import { syncThemeAcrossTabs } from './state/theme';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import './styles/tokens.css';
 import './styles/app.css';
 import './styles/nutrition.css';
@@ -17,6 +18,7 @@ const repository = createIdbRepository();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <ErrorBoundary>
     <StoreProvider repository={repository}>
       <NutritionProvider repository={createNutritionRepository()}>
         <RestTimerProvider>
@@ -24,5 +26,6 @@ createRoot(document.getElementById('root')!).render(
         </RestTimerProvider>
       </NutritionProvider>
     </StoreProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

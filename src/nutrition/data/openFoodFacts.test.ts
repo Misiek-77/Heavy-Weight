@@ -63,3 +63,16 @@ describe('searching Open Food Facts by name', () => {
     ]);
   });
 });
+
+describe('values the database does not have', () => {
+  const off = (nutriments: object) => productFromOff({ status: 1, product: { product_name: 'X', nutriments } }, '12345678', 'now');
+
+  it('are named, so a zero is not taken for a fact', () => {
+    expect(off({ 'energy-kcal_100g': 100, proteins_100g: 5 })?.missing).toEqual(['tłuszcz', 'węglowodany']);
+    expect(off({ proteins_100g: 5, fat_100g: 1, carbohydrates_100g: 2 })?.missing).toEqual(['energia']);
+  });
+
+  it('are not mentioned when everything is there, zeros included', () => {
+    expect(off({ 'energy-kcal_100g': 0, proteins_100g: 0, fat_100g: 0, carbohydrates_100g: 0 })).not.toHaveProperty('missing');
+  });
+});

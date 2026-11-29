@@ -99,3 +99,22 @@ describe('a file from elsewhere', () => {
     expect(result.ok).toBe(false);
   });
 });
+
+describe('names outside the English alphabet, and rows that cannot be imported', () => {
+  const head = 'Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Distance';
+  const rows = (...names: string[]) => [head, ...names.map((n) => `2023-01-01 10:00:00,A,${n},1,50,5,0`)].join('\n');
+  const names = (text: string) => {
+    const r = importHistoryCsv(text, { exercises: [], workouts: [] }, 'kg', NOW);
+    return r.ok ? r.value.newExercises.map((e) => e.name) : r.error;
+  };
+
+  it('keeps different exercises apart in any alphabet', () => {
+    expect(names(rows('Жим лежа', 'Присед'))).toEqual(['Жим лежа', 'Присед']);
+    expect(names(rows('Łydki', 'Ydki'))).toEqual(['Łydki', 'Ydki']);
+  });
+
+  it('counts the sets it cannot import, and says which exercises they were', () => {
+    const r = importHistoryCsv(`${rows('Squat (Barbell)')}\n2023-01-01 10:00:00,A,Running,1,0,0,5\n2023-01-01 10:00:00,A,Running,2,0,0,5`, { exercises: SEED_EXERCISES, workouts: [] }, 'kg', NOW);
+    expect(r.ok && [r.value.droppedSets, r.value.droppedExercises]).toEqual([2, ['Running']]);
+  });
+});

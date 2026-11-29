@@ -35,6 +35,8 @@ function check(condition: unknown, message: string): asserts condition {
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 const isAmount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+/** A moment that can be shown on screen; formatting anything else throws and takes the whole screen down. */
+const isMoment = (v: unknown): v is string => isText(v) && !Number.isNaN(Date.parse(v));
 
 /** Optional rep range and superset link of a plan item or workout entry; anything malformed is dropped. */
 function targets(v: Record<string, unknown>) {
@@ -99,10 +101,10 @@ function workoutSet(v: unknown): WorkoutSet {
 
 function workout(v: unknown, exerciseIds: Set<string>): Workout {
   check(
-    isObject(v) && isText(v.id) && isText(v.name) && isText(v.startedAt) && Array.isArray(v.entries),
+    isObject(v) && isText(v.id) && isText(v.name) && isMoment(v.startedAt) && Array.isArray(v.entries),
     'Plik zawiera niepoprawny trening.',
   );
-  check(v.finishedAt === undefined || isText(v.finishedAt), 'Plik zawiera trening z niepoprawną datą zakończenia.');
+  check(v.finishedAt === undefined || isMoment(v.finishedAt), 'Plik zawiera trening z niepoprawną datą zakończenia.');
   return {
     id: v.id,
     planId: isText(v.planId) ? v.planId : undefined,
@@ -121,7 +123,7 @@ function workout(v: unknown, exerciseIds: Set<string>): Workout {
 
 function measurement(v: unknown): Measurement {
   check(
-    isObject(v) && isText(v.id) && isText(v.date) && /^\d{4}-\d{2}-\d{2}$/.test(v.date) && isObject(v.values),
+    isObject(v) && isText(v.id) && isText(v.date) && /^\d{4}-\d{2}-\d{2}$/.test(v.date) && isMoment(v.date) && isObject(v.values),
     'Plik zawiera niepoprawny pomiar ciała.',
   );
   const values: Measurement['values'] = {};
@@ -203,7 +205,7 @@ export function parseBackup(text: string): BackupResult {
             return isText(id) && planIds.has(id) ? id : null;
           }),
           unit: (WEIGHT_UNITS as readonly unknown[]).includes(settings.unit) ? (settings.unit as (typeof WEIGHT_UNITS)[number]) : 'kg',
-          ...(isText(settings.lastBackupAt) ? { lastBackupAt: settings.lastBackupAt } : {}),
+          ...(isMoment(settings.lastBackupAt) ? { lastBackupAt: settings.lastBackupAt } : {}),
         },
       },
       ...(combined ? { combined } : {}),

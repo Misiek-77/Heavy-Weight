@@ -15,6 +15,9 @@ export interface CsvImport {
   newExercises: Exercise[];
   /** Workouts left out because one starting at the same moment is already saved. */
   skipped: number;
+  /** Sets left out for having neither repetitions nor time (such as distance only), and their exercises. */
+  droppedSets: number;
+  droppedExercises: string[];
 }
 
 export type CsvImportResult = { ok: true; value: CsvImport } | { ok: false; error: string };
@@ -53,8 +56,8 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-/** Lower case, letters and digits only: "Bench Press (Barbell)" → "benchpressbarbell". */
-const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** Lower case, letters and digits of any alphabet only: "Bench Press (Barbell)" → "benchpressbarbell". */
+const key = (name: string) => name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 /** English names Strong and Hevy use, for the built-in exercises (id without `seed-`). */
 const KNOWN: Record<string, string[]> = {
@@ -293,6 +296,8 @@ export function importHistoryCsv(text: string, existing: { exercises: Exercise[]
 
   const workouts: Workout[] = [];
   let skipped = 0;
+  let droppedSets = 0;
+  const dropped = new Set<string>();
   for (const rows of groups.values()) {
     const first = rows[0];
     const startedAt = first.start.toISOString();
@@ -310,7 +315,11 @@ export function importHistoryCsv(text: string, existing: { exercises: Exercise[]
         done: true,
         ...(r.kind !== 'normal' ? { kind: r.kind } : {}),
       };
-      if (set.reps <= 0) continue;
+      if (set.reps <= 0) {
+        droppedSets++;
+        dropped.add(r.exercise);
+        continue;
+      }
       const last = entries.at(-1);
       // Consecutive rows of one exercise form one entry; the same exercise later on starts another.
       if (last && last.exerciseId === exerciseId) {
@@ -336,6 +345,6 @@ export function importHistoryCsv(text: string, existing: { exercises: Exercise[]
   const used = new Set(workouts.flatMap((w) => w.entries.map((e) => e.exerciseId)));
   return {
     ok: true,
-    value: { source: read.source, workouts, newExercises: [...ownNew.values()].filter((e) => used.has(e.id)), skipped },
+    value: { source: read.source, workouts, newExercises: [...ownNew.values()].filter((e) => used.has(e.id)), skipped, droppedSets, droppedExercises: [...dropped] },
   };
 }

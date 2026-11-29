@@ -43,10 +43,8 @@ export function NutritionProvider({ repository, children }: { repository: Nutrit
     // Writing over a database that was never read could destroy what is in it.
     if (failed) return setError(UNAVAILABLE);
     setState((s) => (s.status === 'ready' ? { status: 'ready', data: change(s.data) } : s));
-    persist().then(
-      () => setError(null),
-      () => setError(SAVE_ERROR),
-    );
+    // A failure stays on screen until dismissed: a later successful save must not hide that something was lost.
+    persist().catch(() => setError(SAVE_ERROR));
   }, [failed]);
 
   const actions = useMemo(

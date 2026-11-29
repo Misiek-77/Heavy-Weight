@@ -6,7 +6,7 @@ import { Icon } from '../../ui/Icon';
 import { newId } from '../../domain/id';
 import { NumberField } from '../../ui/NumberField';
 import { Confirm } from '../../ui/Sheet';
-import { kcalFromMacros, looksWrong } from '../domain/nutrients';
+import { kcalFromMacros, kcalMissing, looksWrong } from '../domain/nutrients';
 import type { Meal, Nutrients, Portion, Product } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
 import { foundList, LabelPhoto } from './LabelPhoto';
@@ -63,7 +63,7 @@ function Form({ existing, state }: { existing?: Product; state: ProductDraftStat
   const [favorite, setFavorite] = useState(start?.favorite ?? false);
   const [removing, setRemoving] = useState(false);
   const barcode = start?.barcode ?? state.barcode;
-  const valid = name.trim() !== '' && per100.kcal > 0 && portions.every((p) => p.name.trim() && p.grams > 0);
+  const valid = name.trim() !== '' && !kcalMissing(per100) && portions.every((p) => p.name.trim() && p.grams > 0);
   const suspicious = per100.kcal > 0 && looksWrong(per100);
 
   function save() {
@@ -144,6 +144,14 @@ function Form({ existing, state }: { existing?: Product; state: ProductDraftStat
             </label>
           ))}
         </div>
+        {kcalMissing(per100) && (
+          <p className="note error" role="status">
+            Wpisz energię: z białka, tłuszczu i węglowodanów wychodzi około {formatWhole(kcalFromMacros(per100))} kcal.
+          </p>
+        )}
+        {per100.kcal === 0 && !kcalMissing(per100) && name.trim() !== '' && (
+          <p className="muted small">Energia wynosi 0 kcal. Tak ma być np. przy wodzie; w innym razie wpisz wartość z etykiety.</p>
+        )}
         {suspicious && (
           <p className="note error" role="status">
             Kalorie nie zgadzają się z makro: z białka, tłuszczu i węglowodanów wychodzi około {formatWhole(kcalFromMacros(per100))} kcal. Sprawdź, czy
