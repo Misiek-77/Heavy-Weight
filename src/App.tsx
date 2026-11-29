@@ -34,7 +34,7 @@ export function App() {
   };
   const resting = useResting();
   // Leaves room at the bottom of the page for the rest bar while it is showing.
-  const style = { '--rest-space': resting ? '72px' : '0px' } as CSSProperties;
+  const style = { '--rest-space': resting ? '100px' : '0px' } as CSSProperties;
 
   return (
     <HashRouter>

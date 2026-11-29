@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SEED_EXERCISES, SEED_PLANS } from './seed';
 import type { Plan, Workout } from './types';
-import { addEntry, addSet, createWorkout, finishWorkout, removeEntry, removeSet, setEntryNote, updateSet } from './workout';
+import { addEntry, addSet, createWorkout, currentSet, finishWorkout, removeEntry, removeSet, setEntryNote, updateSet } from './workout';
 
 const NOW = '2026-02-01T10:00:00.000Z';
 const LATER = '2026-02-01T11:00:00.000Z';
@@ -136,5 +136,48 @@ describe('seed data', () => {
     expect(ids.length).toBeGreaterThanOrEqual(55);
     expect(SEED_PLANS.map((p) => p.name)).toEqual(['Push', 'Pull', 'Legs']);
     for (const p of SEED_PLANS) for (const i of p.items) expect(ids).toContain(i.exerciseId);
+  });
+});
+
+describe('currentSet', () => {
+  /** Exercises as "done/total" counts, with "+" after one that is linked to the next. */
+  const build = (...shape: string[]): Workout => ({
+    id: 'w',
+    name: 'T',
+    startedAt: NOW,
+    updatedAt: NOW,
+    entries: shape.map((s, i) => {
+      const [done, total] = s.replace('+', '').split('/').map(Number);
+      return {
+        exerciseId: `e${i}`,
+        sets: Array.from({ length: total }, (_, n) => ({ weight: 10, reps: 5, done: n < done })),
+        ...(s.endsWith('+') ? { linkNext: true } : {}),
+      };
+    }),
+  });
+
+  it('is the first set of a fresh workout', () => {
+    expect(currentSet(build('0/3', '0/3'))).toEqual({ entry: 0, set: 0 });
+  });
+
+  it('stays with the exercise that was started, also when earlier ones were skipped', () => {
+    expect(currentSet(build('0/3', '1/3', '0/3'))).toEqual({ entry: 1, set: 1 });
+  });
+
+  it('moves on to the next exercise, then comes back to skipped ones', () => {
+    expect(currentSet(build('3/3', '0/3'))).toEqual({ entry: 1, set: 0 });
+    expect(currentSet(build('0/3', '3/3', '0/3'))).toEqual({ entry: 2, set: 0 });
+    expect(currentSet(build('0/3', '3/3'))).toEqual({ entry: 0, set: 0 });
+  });
+
+  it('takes turns inside a superset', () => {
+    expect(currentSet(build('1/3+', '0/3'))).toEqual({ entry: 1, set: 0 });
+    expect(currentSet(build('1/3+', '1/3'))).toEqual({ entry: 0, set: 1 });
+    expect(currentSet(build('3/3+', '2/3'))).toEqual({ entry: 1, set: 2 });
+  });
+
+  it('is nothing when every set is done or there are no exercises', () => {
+    expect(currentSet(build('2/2'))).toBeNull();
+    expect(currentSet(build())).toBeNull();
   });
 });

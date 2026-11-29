@@ -258,3 +258,27 @@ export function deloadEntry(w: Workout, entryIndex: number, step: number): Worko
     ),
   }));
 }
+
+/**
+ * The set to do next, for highlighting: in the exercise already started (the last such one), otherwise in the
+ * first unfinished exercise after the ones worked on, otherwise in the first unfinished one. Inside a superset
+ * the exercises take turns.
+ */
+export function currentSet(w: Workout): { entry: number; set: number } | null {
+  const open = (i: number) => w.entries[i].sets.some((s) => !s.done);
+  const doneIn = (i: number) => w.entries[i].sets.filter((s) => s.done).length;
+  const all = w.entries.map((_, i) => i);
+  const unfinished = all.filter(open);
+  if (unfinished.length === 0) return null;
+  const lastWorked = all.filter((i) => doneIn(i) > 0).at(-1) ?? -1;
+  let entry = unfinished.filter((i) => doneIn(i) > 0).at(-1) ?? unfinished.find((i) => i > lastWorked) ?? unfinished[0];
+
+  let first = entry;
+  while (first > 0 && w.entries[first - 1].linkNext) first--;
+  const group = [first];
+  while (w.entries[group.at(-1)!].linkNext && group.at(-1)! + 1 < w.entries.length) group.push(group.at(-1)! + 1);
+  // The one with the fewest sets done goes next; the earlier one when they are level.
+  entry = group.filter(open).reduce((best, i) => (doneIn(i) < doneIn(best) ? i : best));
+
+  return { entry, set: w.entries[entry].sets.findIndex((s) => !s.done) };
+}

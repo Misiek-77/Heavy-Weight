@@ -32,6 +32,8 @@
   --accent-ink: light-dark(#ffffff, #0d2418);
   /* Soft accent behind the chosen tab and similar highlights. */
   --soft: light-dark(#dcefe4, #233b2f);
+  /* The rest countdown sits on a pale amber card. */
+  --rest: light-dark(#fff3dc, #33270f);
   /* Diet: calories are amber, water is blue. */
   --kcal: light-dark(#a85f00, #f0b45a);
   --water: light-dark(#1a5fa8, #6cb2f5);
