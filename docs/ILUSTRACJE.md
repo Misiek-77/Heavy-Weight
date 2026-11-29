@@ -49,7 +49,7 @@ Dodatkowe opcje:
 - `--ref=3`: dopasowanie do ostatniej klatki, gdy pierwsza jest narysowana nie na miejscu.
 
 Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --reach=120 --ref=3`,
-`pull-up 0.9 --no-copy`.
+`pull-up 0.9 --no-copy`, `barbell-curl 0.8 --no-copy`, `face-pull 0.8 --no-copy`.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 
 ## Dziennik audytów
@@ -65,3 +65,11 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-11-29 | `pull-up` | wdrożone lokalnie z uwagami (druga próba) | bicepsy słabo zaznaczone; stojak dopasowany, ciało rusza się całe. Pierwsza próba odrzucona: ucięte podstawy stojaka |
 | 2026-11-29 | `face-pull` | **odrzucone** | w ostatniej klatce lina wchodzi w głowę, tułów się obraca; kolejne próby: błąd Gemini |
 | 2026-11-29 | `barbell-curl` | brak obrazu | dwa razy błąd Gemini |
+| 2026-11-29 | `face-pull` | wdrożone lokalnie (`0.8 --no-copy`) | nowy czat z pełnym opisem stylu; ruch po kolei, stos ciężarków się unosi |
+| 2026-11-29 | `barbell-curl` | wdrożone lokalnie z uwagami (`0.8 --no-copy`) | między 1. a 2. klatką sztanga podnosi się tylko trochę; w 3. przedramiona nie całkiem poziomo |
+| 2026-11-29 | `barbell-row` | **odrzucone** (2 kolejne próby) | sztanga stoi w klatkach 1–3; poprawka w tym samym czacie: błąd Gemini |
+| 2026-11-29 | `triceps-pushdown` | **odrzucone** (3. próba) | postać stoi bokiem do wyciągu, linka idzie ukośnie; 3. i 4. klatka prawie takie same |
+
+Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
+generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
+bez drewna i kulek w stawach; szary `#d5d7d9`, talerze `#e8a33a`).
