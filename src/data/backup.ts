@@ -13,7 +13,7 @@ import {
   type WorkoutSet,
 } from '../domain/types';
 
-import { COMBINED_APP } from '../shared/otherApp';
+import { COMBINED_APP } from './backupFormat';
 
 const APP = 'trening';
 const VERSION = 1;

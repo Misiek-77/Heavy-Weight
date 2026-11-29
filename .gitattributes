@@ -1,0 +1,4 @@
+# One line ending in the repository and on disk, whatever the computer.
+* text=auto eol=lf
+*.jpg binary
+*.png binary

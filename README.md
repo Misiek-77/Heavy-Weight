@@ -1,43 +1,55 @@
 # Trening
 
-Aplikacja łączy dziennik treningu siłowego i dietę (zakładka Dieta, kod w `src/nutrition`, dawniej osobna aplikacja
-Jadłospis). Dane są w dwóch bazach IndexedDB na tym samym adresie: `trening` i `jadlospis`. „Eksportuj wszystko” w
-Ustawieniach zapisuje oba w jednym pliku, a „Importuj” przywraca je oba (przyjmuje też kopię ze starego Jadłospisu).
+Dziennik treningu siłowego i diety jako aplikacja w przeglądarce (PWA). Działa offline, a **wszystkie dane zostają
+na urządzeniu**: nie ma konta ani serwera.
 
-Dziennik treningu siłowego: plany, serie, przerwy, rekordy i postępy. Działa w przeglądarce i offline,
-a wszystkie dane zostają na urządzeniu.
+Adres: <https://misiek-77.github.io/Heavy-Weight/>
 
-## Uruchomienie na komputerze
+## Co potrafi
 
-```bash
-npm install
-npm run dev        # wersja robocza, http://localhost:5173
-npm test           # testy
-npm run build      # gotowa aplikacja w folderze dist
-```
+**Trening**
+- Plany (gotowe szablony, kreator, rozkład tygodnia, notatka z progresją), trening z podpowiedziami ciężaru.
+- Rodzaje serii (rozgrzewkowa, do upadku, drop set, super seria), RIR, przerwy z sygnałem, minutnik interwałowy.
+- Historia, rekordy, wykresy postępu, cele, pomiary ciała, zdjęcia sylwetki, podsumowania okresów.
+- Ilustracje, animacje i mapy mięśni ćwiczeń; kalkulator talerzy.
 
-## Publikacja
+**Dieta** (zakładka Dieta)
+- Dziennik posiłków z celami kalorii i makro, woda, błonnik, cukry i sól.
+- Produkty: kod kreskowy (Open Food Facts), odczyt etykiety ze zdjęcia, baza podstawowa, własne dania.
+- Podsumowanie tygodnia, trend wagi.
 
-Aplikacja to zestaw plików statycznych z folderu `dist`, więc działa na każdym hostingu z HTTPS
-(HTTPS jest wymagany, żeby działała offline i dała się zainstalować).
-
-- **GitHub Pages:** wypchnij repozytorium na GitHub, a potem w repozytorium wybierz
-  Settings → Pages → Source: „GitHub Actions”. Każdy push na `main` lub `master` uruchamia testy i publikuje
-  aplikację (`.github/workflows/deploy.yml`).
-- **Netlify:** przeciągnij folder `dist` na stronę Netlify Drop albo podłącz repozytorium
-  (ustawienia są w `netlify.toml`).
+**Kopie i eksport**
+- Ustawienia → „Eksportuj wszystko” zapisuje treningi i dietę w jednym pliku; „Importuj” przywraca oba.
+- Historia treningów i dziennik diety jako CSV, import historii ze Strong i Hevy.
+- Zdjęcia sylwetki **nie** wchodzą do kopii.
 
 ## Instalacja na iPhonie
 
-1. Otwórz adres aplikacji w **Safari**.
-2. Stuknij „Udostępnij”, potem „Do ekranu początkowego”.
-3. Uruchamiaj ją z ikony. Po pierwszym otwarciu działa bez internetu.
+1. Otwórz adres w **Safari**.
+2. „Udostępnij” → „Do ekranu początkowego”.
+3. Uruchamiaj z ikony. Po pierwszym otwarciu działa bez internetu.
 
-Aplikacja z ekranu początkowego ma własne dane, oddzielne od Safari. Dane z innego urządzenia przeniesiesz
-kopią zapasową: Ustawienia → Eksportuj na starym, Importuj na nowym. Na iPhonie koniec przerwy sygnalizuje
-dźwięk, bez wibracji, i nie gra on przy zablokowanym ekranie (czas liczy się dalej poprawnie).
+Aplikacja z ekranu początkowego ma własne dane, oddzielne od Safari. Dane z innego miejsca przeniesiesz kopią
+zapasową. Koniec przerwy sygnalizuje dźwięk (bez wibracji) i nie gra przy zablokowanym ekranie.
 
-## Grafiki ćwiczeń
+## Praca nad kodem
 
-Ilustracje, animacje i mapy mięśni są w `public/exercises`. Skrypty do ich importu i obróbki są w `scripts`
-(opis na początku każdego pliku).
+Wymagany Node.js 24.
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173
+npm test           # testy
+npm run build      # sprawdzenie typów i gotowa aplikacja w dist/
+```
+
+Push na `master` uruchamia testy i publikuje aplikację na GitHub Pages
+(`.github/workflows/deploy.yml`; w repozytorium: Settings → Pages → Source: „GitHub Actions”).
+
+Budowa kodu, dane i znane ograniczenia: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md).
+
+## Prywatność
+
+Na zewnątrz wychodzi tylko to, o co sam poprosisz w diecie:
+- skan kodu wysyła **numer kodu** do Open Food Facts, a wyszukiwanie po nazwie **wpisane słowa**,
+- pierwszy odczyt etykiety pobiera silnik OCR z jsDelivr; samo zdjęcie nie opuszcza telefonu.

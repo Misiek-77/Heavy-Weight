@@ -19,5 +19,24 @@ export function backupDue(settings: Settings, finishedWorkouts: number, now: Dat
   return now.getTime() - Date.parse(settings.lastBackupAt) > BACKUP_MAX_AGE_DAYS * DAY;
 }
 
+/** Diary entries worth losing sleep over: fewer are quickly typed again. */
+const MIN_DIET_ENTRIES = 15;
+
+/**
+ * The same for the diet: entries added since its last backup (its own export or a full one), once that backup
+ * is over a week old. "Later" hides this too.
+ */
+export function dietBackupDue(
+  settings: Settings,
+  diet: { entries: { createdAt: string }[]; lastBackupAt?: string },
+  now: Date,
+): boolean {
+  if (diet.entries.length < MIN_DIET_ENTRIES) return false;
+  if (settings.backupSnoozedUntil && now.getTime() < Date.parse(settings.backupSnoozedUntil)) return false;
+  const last = diet.lastBackupAt;
+  if (!last) return true;
+  return now.getTime() - Date.parse(last) > BACKUP_MAX_AGE_DAYS * DAY && diet.entries.some((e) => e.createdAt > last);
+}
+
 /** The moment until which the reminder stays hidden after "later". */
 export const snoozeUntil = (now: Date) => new Date(now.getTime() + BACKUP_SNOOZE_DAYS * DAY).toISOString();

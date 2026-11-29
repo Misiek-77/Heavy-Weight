@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import { reconnecting } from '../../shared/reconnect';
+import { reconnecting } from '../../data/reconnect';
 import { DEFAULT_SETTINGS, type DiaryEntry, type NutritionData, type NutritionSettings, type Product, type WaterDay, type WeightEntry } from '../domain/types';
 
 /**

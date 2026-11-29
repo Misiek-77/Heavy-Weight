@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DietTabs } from './DietTabs';
-import { plural, searchKey } from '../../shared/format';
-import { Icon } from '../../shared/Icon';
+import { plural, searchKey } from '../../ui/format';
+import { Icon } from '../../ui/Icon';
 import { useNutrition } from '../state/nutritionContext';
 import { EmptyArt, nutrientLine } from './parts';
 

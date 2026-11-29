@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { parseBackup, serializeBackup } from '../data/backup';
-import { COMBINED_APP } from '../shared/otherApp';
+import { COMBINED_APP } from '../data/backupFormat';
 import { historyCsv } from '../data/csv';
 import { importHistoryCsv } from '../data/importCsv';
 import type { AppData } from '../domain/types';
@@ -54,7 +54,8 @@ export function SettingsScreen() {
     const data = { exercises, plans, workouts, measurements, goals, settings };
     const at = now.toISOString();
     const { products, entries, weights, water } = diet;
-    const text = both
+    const withDiet = both && !diet.unavailable;
+    const text = withDiet
       ? JSON.stringify(
           {
             app: COMBINED_APP,
@@ -76,12 +77,13 @@ export function SettingsScreen() {
     // Remembered so the backup reminder knows the data is safe for a while.
     const { backupSnoozedUntil: _snooze, ...rest } = settings;
     store.saveSettings({ ...rest, lastBackupAt: at });
-    if (both) diet.saveSettings({ ...diet.settings, lastBackupAt: at });
+    if (withDiet) diet.saveSettings({ ...diet.settings, lastBackupAt: at });
     const done = result === 'shared' ? 'Kopia zapasowa została zapisana.' : 'Kopia zapasowa została pobrana.';
-    setMessage({
-      kind: 'ok',
-      text: done,
-    });
+    setMessage(
+      both && !withDiet
+        ? { kind: 'error', text: `${done} Uwaga: danych diety nie da się teraz odczytać, więc w pliku są tylko treningi.` }
+        : { kind: 'ok', text: done },
+    );
   }
 
   async function exportCsv() {

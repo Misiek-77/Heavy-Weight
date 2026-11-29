@@ -1,11 +1,8 @@
+import { dayKey } from './date';
 import { finishedWorkouts, workoutVolume } from './stats';
 import { MUSCLE_GROUPS, type Exercise, type MuscleGroup, type Workout } from './types';
 
-/** Local calendar day as "2026-03-09". Days and weeks follow the device's time zone, not UTC. */
-export function dayKey(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
+export { dayKey };
 
 /** Midnight at the start of the Monday-based week that contains `date`. */
 export function startOfWeek(date: Date): Date {

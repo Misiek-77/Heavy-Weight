@@ -6,6 +6,8 @@ import type { DiaryEntry, NutritionData, NutritionSettings, Product, WaterDay, W
 export interface NutritionStore extends NutritionData {
   /** Message of the last failed save, shown as a banner. */
   error: string | null;
+  /** The diet database could not be opened: the lists are empty and nothing can be saved. */
+  unavailable: boolean;
   dismissError(): void;
   saveProduct(product: Product): void;
   removeProduct(id: string): void;

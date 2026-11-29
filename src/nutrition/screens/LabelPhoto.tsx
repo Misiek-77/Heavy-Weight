@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Icon } from '../../shared/Icon';
-import { Sheet } from '../../shared/Sheet';
+import { Icon } from '../../ui/Icon';
+import { Sheet } from '../../ui/Sheet';
 import { recognizeLabel, type OcrProgress } from '../data/labelOcr';
 import { readLabel, type LabelReading } from '../domain/label';
 

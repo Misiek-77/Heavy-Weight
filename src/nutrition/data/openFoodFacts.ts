@@ -1,4 +1,4 @@
-import { newId } from '../../shared/id';
+import { newId } from '../../domain/id';
 import type { Nutrients, Product } from '../domain/types';
 
 /**

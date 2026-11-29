@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useState } from 'react';
-import { formatGrams, formatWhole } from '../../shared/format';
-import { NumberField } from '../../shared/NumberField';
+import { formatGrams, formatWhole } from '../../ui/format';
+import { NumberField } from '../../ui/NumberField';
 import { forGrams } from '../domain/nutrients';
 import type { Goals, Nutrients, Product } from '../domain/types';
 

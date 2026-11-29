@@ -96,3 +96,18 @@ export function searchKey(text: string): string {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
 }
+
+const oneDecimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 });
+const shortDay = new Intl.DateTimeFormat('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' });
+const dayMonth = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' });
+/** Noon of a day key ("2026-03-09"), so formatting never slips to a neighbouring day. */
+function dateAt(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d, 12);
+}
+/** "12,5": up to one decimal, for grams of macronutrients. */
+export const formatGrams = (n: number) => oneDecimal.format(Math.round(n * 10) / 10);
+/** "pt., 20 lis" from a day key. */
+export const formatShortDay = (key: string) => shortDay.format(dateAt(key));
+/** "20 lis" from a day key. */
+export const formatDayMonth = (key: string) => dayMonth.format(dateAt(key));

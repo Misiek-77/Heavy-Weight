@@ -1,0 +1,65 @@
+# Architektura
+
+React 18 + TypeScript + Vite, `react-router` (HashRouter, bo GitHub Pages nie przekierowuje ścieżek),
+IndexedDB przez `idb`, PWA przez `vite-plugin-pwa`. Bez serwera.
+
+## Układ katalogów
+
+| Katalog | Zawartość | Zasada |
+|---|---|---|
+| `src/domain` | logika treningu: serie, rekordy, plany, podsumowania | funkcje czyste, tu są testy |
+| `src/data` | baza `trening`, kopie, CSV, import | jedyne miejsce zapisu treningów |
+| `src/state` | stan aplikacji, minutnik przerwy, motyw | |
+| `src/screens` | ekrany treningu | |
+| `src/ui` | wspólne komponenty i formatowanie (także dla diety) | |
+| `src/nutrition` | dieta: `domain`, `data`, `state`, `screens` | dawniej osobna aplikacja Jadłospis |
+| `src/styles` | `tokens.css` (kolory), `app.css`, `nutrition.css` | |
+| `scripts` | przygotowanie grafik (opis na początku każdego pliku) | |
+| `public` | ikony i ilustracje | |
+
+## Dane
+
+Dwie bazy IndexedDB na tym samym adresie:
+
+| Baza | Magazyny |
+|---|---|
+| `trening` (wersja 3) | exercises, plans, workouts, measurements, goals, photos, settings |
+| `jadlospis` (wersja 2) | products, entries, weights, water, settings |
+
+Nazwa `jadlospis` zostaje, żeby dane z dawnej osobnej aplikacji były widoczne bez przenoszenia.
+
+Zasady, których trzeba pilnować:
+- **Zmiana schematu = nowa wersja bazy** i gałąź w `upgrade()`; istniejących danych nie wolno ruszać.
+- iOS potrafi zamknąć połączenie aplikacji w tle: każda operacja idzie przez `data/reconnect.ts`.
+- Wpis w dzienniku diety ma własną kopię wartości produktu, więc edycja produktu nie zmienia przeszłości.
+- Ćwiczeń się nie usuwa (tylko archiwizuje); nowe wbudowane dochodzą przez `seedUpdates()`.
+- Gdy bazy diety nie da się otworzyć, trening działa dalej, a dieta nic nie zapisuje.
+
+## Format kopii
+
+| `app` w pliku | Zawartość |
+|---|---|
+| `trening` | same treningi |
+| `jadlospis` | sama dieta (także kopie ze starej aplikacji) |
+| `komplet` | `{ trening: <kopia>, jadlospis: <kopia> }` |
+
+Parsery (`data/backup.ts`, `nutrition/data/backup.ts`) sprawdzają każde pole i nigdy nie rzucają wyjątkiem.
+
+## Testy
+
+`npm test` sprawdza logikę i parsery. **Ekrany nie mają testów automatycznych**: zmiany w interfejsie trzeba obejrzeć
+w przeglądarce, także przy szerokości 320 px.
+
+## Znane ograniczenia i dług
+
+- Wyszukiwanie po nazwie w Open Food Facts zależy od ich usługi, która bywa niedostępna dla stron (503, brak CORS).
+- Silnik OCR (Tesseract) jest pobierany z jsDelivr w ustalonej wersji, bez sprawdzania sumy kontrolnej.
+- Minutnik interwałowy zatrzymuje się po wyjściu z jego ekranu.
+- `npm audit` zgłasza uwagi dotyczące narzędzi deweloperskich (Vite 5, Vitest 2); nie dotyczą opublikowanej
+  aplikacji. Aktualizacja to skok o kilka wersji głównych i wymaga osobnego sprawdzenia (`rollup` jest tu
+  podmieniony na wersję WASM).
+- Duże pliki ekranów (`ActiveWorkout.tsx`, `Progress.tsx`, `Settings.tsx`) proszą się o podział.
+- Nie ma lintera ani automatycznego formatowania.
+- Paczka offline ma ok. 16 MB, głównie ilustracje.
+
+`docs/superpowers/` to pierwotny projekt i plan z początku prac; zostawione jako historia, nie opisują stanu obecnego.

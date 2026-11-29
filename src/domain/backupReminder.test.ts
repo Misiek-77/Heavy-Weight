@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backupDue, snoozeUntil } from './backupReminder';
+import { backupDue, dietBackupDue, snoozeUntil } from './backupReminder';
 import { DEFAULT_SETTINGS } from './types';
 
 const NOW = new Date('2026-03-18T10:00:00.000Z');
@@ -21,5 +21,18 @@ describe('backupDue', () => {
     const snoozed = { ...DEFAULT_SETTINGS, backupSnoozedUntil: snoozeUntil(NOW) };
     expect(backupDue(snoozed, 20, NOW, 5)).toBe(false);
     expect(backupDue(snoozed, 20, new Date(NOW.getTime() + 4 * 86400000), 5)).toBe(true);
+  });
+});
+
+describe('dietBackupDue', () => {
+  const entries = (n: number, at: string) => Array.from({ length: n }, () => ({ createdAt: at }));
+  it('waits for enough entries, then reminds when never backed up', () => {
+    expect(dietBackupDue(DEFAULT_SETTINGS, { entries: entries(14, daysAgo(1)) }, NOW)).toBe(false);
+    expect(dietBackupDue(DEFAULT_SETTINGS, { entries: entries(15, daysAgo(1)) }, NOW)).toBe(true);
+  });
+  it('reminds a week after the last backup only when something was added since', () => {
+    expect(dietBackupDue(DEFAULT_SETTINGS, { entries: entries(20, daysAgo(10)), lastBackupAt: daysAgo(9) }, NOW)).toBe(false);
+    expect(dietBackupDue(DEFAULT_SETTINGS, { entries: entries(20, daysAgo(1)), lastBackupAt: daysAgo(9) }, NOW)).toBe(true);
+    expect(dietBackupDue(DEFAULT_SETTINGS, { entries: entries(20, daysAgo(1)), lastBackupAt: daysAgo(3) }, NOW)).toBe(false);
   });
 });

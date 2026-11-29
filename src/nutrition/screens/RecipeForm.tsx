@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { formatGrams, formatWhole, searchKey } from '../../shared/format';
-import { Header } from '../../shared/Header';
-import { Icon } from '../../shared/Icon';
-import { newId } from '../../shared/id';
-import { NumberField } from '../../shared/NumberField';
-import { Confirm, Sheet } from '../../shared/Sheet';
+import { formatGrams, formatWhole, searchKey } from '../../ui/format';
+import { Header } from '../../ui/Chrome';
+import { Icon } from '../../ui/Icon';
+import { newId } from '../../domain/id';
+import { NumberField } from '../../ui/NumberField';
+import { Confirm, Sheet } from '../../ui/Sheet';
 import { ingredientGrams, recipePer100, recipeTotals } from '../domain/recipe';
 import type { Ingredient, Meal, Product } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
