@@ -157,6 +157,11 @@ export const ANIMATED: ReadonlySet<string> = new Set([
   'upright-row',
 ]);
 
+/** Those drawn on a see-through background, stored as PNG instead of JPG. */
+export const CUTOUT: ReadonlySet<string> = new Set([
+  'bench-press',
+]);
+
 /** Those that have a muscle chart in public/exercises/muscles. */
 export const MUSCLE_CHARTS: ReadonlySet<string> = new Set([
   'ab-wheel',

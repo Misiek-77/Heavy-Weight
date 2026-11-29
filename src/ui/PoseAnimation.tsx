@@ -15,6 +15,8 @@ interface PoseAnimationProps {
   src: string;
   /** Four consecutive frames of the movement in one row, when the exercise has them. */
   framesSrc?: string;
+  /** Drawn on a see-through background: no paper behind it, and the two poses are 960 by 480. */
+  cutout?: boolean;
   alt: string;
 }
 
@@ -22,13 +24,13 @@ interface PoseAnimationProps {
  * Exercise illustration that can play the movement. With a frame strip it steps through the four frames
  * there and back; without one it cross-fades between the two halves of the two-pose image.
  */
-export function PoseAnimation({ src, framesSrc, alt }: PoseAnimationProps) {
+export function PoseAnimation({ src, framesSrc, cutout = false, alt }: PoseAnimationProps) {
   const [moving, setMoving] = useState(() => !prefersReducedMotion());
 
   return (
-    <figure className="pose">
+    <figure className={cutout ? 'pose cutout' : 'pose'}>
       {!moving ? (
-        <img className="guide-image" src={src} width={960} height={717} loading="lazy" alt={alt} />
+        <img className="guide-image" src={src} width={960} height={cutout ? 480 : 717} loading="lazy" alt={alt} />
       ) : framesSrc ? (
         <div className="pose-stage" role="img" aria-label={alt}>
           <span className="pose-strip" style={cssImage(framesSrc)} />

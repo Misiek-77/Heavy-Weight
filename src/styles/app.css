@@ -1926,3 +1926,19 @@ button.set-index {
   padding: 16px 20px;
   text-align: left;
 }
+
+/* ---------- drawings on a see-through background ---------- */
+
+/* They lie straight on the card in either theme, so the paper colour and frame of the older drawings go. */
+.thumb.cutout,
+.exercise-hero.cutout,
+.pose.cutout .guide-image,
+.pose.cutout .pose-stage,
+.muscle-chart {
+  border-color: transparent;
+  background: transparent;
+}
+
+.thumb.cutout {
+  object-fit: contain;
+}

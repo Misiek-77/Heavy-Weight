@@ -35,23 +35,17 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Rewrites the list of illustrated exercises the app reads, from the files actually on disk. */
 function writeManifest() {
-  const keys = readdirSync(OUT_DIR)
-    .filter((f) => f.endsWith('.jpg'))
-    .map((f) => f.slice(0, -4))
-    .filter((k) => k in POSES)
-    .sort();
-  const framesDir = join(OUT_DIR, 'frames');
-  const animated = (existsSync(framesDir) ? readdirSync(framesDir) : [])
-    .filter((f) => f.endsWith('.jpg'))
-    .map((f) => f.slice(0, -4))
-    .filter((k) => keys.includes(k))
-    .sort();
-  const musclesDir = join(OUT_DIR, 'muscles');
-  const muscles = (existsSync(musclesDir) ? readdirSync(musclesDir) : [])
-    .filter((f) => f.endsWith('.jpg'))
-    .map((f) => f.slice(0, -4))
-    .filter((k) => k in POSES)
-    .sort();
+  /** Exercise ids with a picture in `dir` with one of these extensions. */
+  const present = (dir, ext = /\.(jpg|png)$/) =>
+    (existsSync(dir) ? readdirSync(dir) : [])
+      .filter((f) => ext.test(f))
+      .map((f) => f.replace(ext, ''))
+      .filter((k) => k in POSES)
+      .sort();
+  const keys = present(OUT_DIR);
+  const cutout = present(OUT_DIR, /\.png$/);
+  const animated = present(join(OUT_DIR, 'frames')).filter((k) => keys.includes(k));
+  const muscles = present(join(OUT_DIR, 'muscles'), /\.png$/);
   const list = (items) => items.map((k) => `  '${k}',`).join('\n');
   const lines = list(keys);
   writeFileSync(
@@ -61,6 +55,8 @@ function writeManifest() {
       `export const ILLUSTRATED: ReadonlySet<string> = new Set([\n${lines}\n]);\n\n` +
       `/** Those that also have a four-frame animation strip in public/exercises/frames. */\n` +
       `export const ANIMATED: ReadonlySet<string> = new Set([${animated.length ? `\n${list(animated)}\n` : ''}]);\n\n` +
+      `/** Those drawn on a see-through background, stored as PNG instead of JPG. */\n` +
+      `export const CUTOUT: ReadonlySet<string> = new Set([${cutout.length ? `\n${list(cutout)}\n` : ''}]);\n\n` +
       `/** Those that have a muscle chart in public/exercises/muscles. */\n` +
       `export const MUSCLE_CHARTS: ReadonlySet<string> = new Set([${muscles.length ? `\n${list(muscles)}\n` : ''}]);\n`,
   );
