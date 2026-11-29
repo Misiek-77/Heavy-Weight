@@ -1,9 +1,9 @@
-// Generates the app icons (a dumbbell on a dark square) without any image dependency.
+// Generates the app icons (a white dumbbell on a green square) without any image dependency.
 import { deflateSync, crc32 } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
-const BG = [14, 14, 14];
-const FG = [200, 240, 49];
+const BG = [31, 107, 74];
+const FG = [255, 255, 255];
 const RECTS = [
   [0.2, 0.47, 0.8, 0.53],
   [0.27, 0.3, 0.35, 0.7],
@@ -45,3 +45,4 @@ function png(size) {
 }
 
 for (const size of [192, 512]) writeFileSync(`public/icon-${size}.png`, png(size));
+writeFileSync('public/apple-touch-icon.png', png(180));

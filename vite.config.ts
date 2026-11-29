@@ -14,7 +14,7 @@ export default defineConfig({
       includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
       // Illustrations are precached so the how-to works offline at the gym.
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,jpg,svg}'],
+        globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'],
         // The largest file (a muscle chart or animation strip) is well under this; the default 2 MB is fine
         // today, but a bigger image must fail the build rather than silently miss the offline cache.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
@@ -32,8 +32,8 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: 'Trening',
-        short_name: 'Trening',
+        name: 'GymLab',
+        short_name: 'GymLab',
         description: 'Dziennik treningu siłowego i diety',
         lang: 'pl',
         display: 'standalone',
@@ -42,8 +42,8 @@ export default defineConfig({
         scope: '.',
         orientation: 'portrait',
         categories: ['health', 'fitness', 'sports', 'food'],
-        background_color: '#0e0e0e',
-        theme_color: '#0e0e0e',
+        background_color: '#0f1613',
+        theme_color: '#0f1613',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

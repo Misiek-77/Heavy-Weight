@@ -50,7 +50,7 @@
 
 .kcal-ring-fill {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--kcal);
   stroke-width: 12;
   stroke-linecap: round;
   transition: stroke-dasharray 0.4s ease;
@@ -197,8 +197,8 @@
   gap: 8px;
   margin-top: 12px;
   padding: 10px 12px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: var(--radius);
+  background: var(--soft);
   font-size: 14px;
 }
 
@@ -228,10 +228,6 @@
 
 .water-fill {
   background: var(--water);
-}
-
-:root {
-  --water: #3f8fd8;
 }
 
 .week-nav {
@@ -322,7 +318,7 @@
   gap: 4px;
   padding: 4px;
   margin-bottom: 16px;
-  border-radius: 12px;
+  border-radius: var(--pill);
   background: var(--field);
 }
 
@@ -330,7 +326,7 @@
   display: grid;
   place-items: center;
   min-height: 36px;
-  border-radius: 9px;
+  border-radius: var(--pill);
   font-size: 14px;
   font-weight: 550;
   color: var(--muted);

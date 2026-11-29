@@ -80,8 +80,8 @@ a {
 .title {
   font-size: 34px;
   line-height: 1.1;
-  font-weight: 650;
-  letter-spacing: -0.03em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -95,10 +95,8 @@ a {
 }
 
 .label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 800;
   color: var(--muted);
   margin-bottom: 8px;
 }
@@ -140,8 +138,8 @@ a {
   gap: 8px;
   min-height: 52px;
   padding: 0 20px;
-  border-radius: var(--radius);
-  font-weight: 600;
+  border-radius: var(--pill);
+  font-weight: 800;
   background: var(--field);
   white-space: nowrap;
 }
@@ -214,12 +212,23 @@ a {
 .list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.list:empty {
+  display: none;
+}
+
+.list > li + li {
   border-top: 1px solid var(--line);
 }
 
-.list > li {
-  border-bottom: 1px solid var(--line);
+.sheet-body .list {
+  padding: 0;
+  border-radius: 0;
+  background: none;
 }
 
 .item {
@@ -286,7 +295,7 @@ a {
   width: 100%;
   height: var(--tap);
   border: 0;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--field);
   text-align: center;
   font-size: 17px;
@@ -311,7 +320,7 @@ a {
   flex: none;
   height: 36px;
   padding: 0 14px;
-  border-radius: 18px;
+  border-radius: var(--pill);
   border: 1px solid var(--line);
   font-size: 14px;
   color: var(--muted);
@@ -329,13 +338,13 @@ a {
   grid-auto-columns: 1fr;
   gap: 4px;
   padding: 4px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--field);
 }
 
 .segmented button {
   min-height: var(--tap);
-  border-radius: 10px;
+  border-radius: 20px;
   font-size: 15px;
   color: var(--muted);
   padding: 4px 6px;
@@ -373,7 +382,7 @@ a {
   right: 0;
   bottom: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--line);
@@ -400,7 +409,20 @@ a {
 }
 
 .tab.active {
-  color: var(--ink);
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.tab.active .icon {
+  border-radius: var(--pill);
+  background: var(--soft);
+  box-sizing: content-box;
+  padding: 2px 10px;
+}
+
+.tab .icon {
+  padding: 2px 10px;
+  box-sizing: content-box;
 }
 
 .tab .dot {
@@ -466,7 +488,7 @@ dialog.sheet {
   margin: auto auto 0;
   padding: 0;
   border: 0;
-  border-radius: 22px 22px 0 0;
+  border-radius: 28px 28px 0 0;
   background: var(--surface);
   color: var(--ink);
 }
@@ -578,6 +600,19 @@ dialog.sheet::backdrop {
   display: contents;
 }
 
+/* On the narrowest phones the columns tighten, so the headings do not run into each other. */
+@media (max-width: 340px) {
+  .sets {
+    grid-template-columns: 20px minmax(0, 1fr) 64px 56px var(--tap);
+    column-gap: 6px;
+  }
+
+  .sets-head {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
 .set-index {
   color: var(--muted);
   text-align: center;
@@ -595,7 +630,7 @@ dialog.sheet::backdrop {
   place-items: center;
   width: var(--tap);
   height: var(--tap);
-  border-radius: 10px;
+  border-radius: 50%;
   background: var(--field);
   color: var(--muted);
 }
@@ -1290,7 +1325,7 @@ button.set-index {
 }
 
 .delta.up {
-  color: light-dark(#3f6b00, var(--accent));
+  color: var(--accent);
 }
 
 .delta.down {
@@ -1449,8 +1484,7 @@ button.set-index {
 
 .reminder {
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--surface);
   font-size: 15px;
 }
@@ -1531,10 +1565,10 @@ button.set-index {
 .summary-hero {
   position: relative;
   margin-top: 16px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   overflow: hidden;
   background: #f7f7f3;
-  color: #121211;
+  color: #14211b;
   min-height: 132px;
 }
 
@@ -1582,7 +1616,7 @@ button.set-index {
 }
 
 .summary-hero .delta.up {
-  color: #3f6b00;
+  color: #1f6b4a;
 }
 
 .summary-grid {
@@ -1593,7 +1627,7 @@ button.set-index {
 
 .summary-tile {
   padding: 14px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--surface);
   border: 1px solid var(--line);
 }
@@ -1724,9 +1758,8 @@ button.set-index {
   margin-bottom: 10px;
 }
 
-/* Lime reads well on dark; on the light background the clock stays dark and the bar carries the colour. */
 .interval-work .interval-clock {
-  color: light-dark(var(--ink), var(--accent));
+  color: var(--accent);
 }
 
 .interval-rest .bar-fill {
