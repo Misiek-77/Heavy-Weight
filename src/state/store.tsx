@@ -64,10 +64,8 @@ export function StoreProvider({ repository, children }: { repository: Repository
   /** Applies a change in memory right away and persists it in the background. */
   const commit = useCallback((change: (data: AppData) => AppData, persist: () => Promise<void>) => {
     setState((s) => (s.status === 'ready' ? { status: 'ready', data: change(s.data) } : s));
-    persist().then(
-      () => setError(null),
-      () => setError(SAVE_ERROR),
-    );
+    // A failure stays on screen until dismissed: a later successful save must not hide that something was lost.
+    persist().catch(() => setError(SAVE_ERROR));
   }, []);
 
   const actions = useMemo(
@@ -96,6 +94,7 @@ export function StoreProvider({ repository, children }: { repository: Repository
         list: () => repository.listPhotos(),
         save: (p: Photo) => repository.putPhoto(p),
         remove: (id: string) => repository.deletePhoto(id),
+        replace: (list: Photo[]) => repository.replacePhotos(list),
       },
       saveSettings: (s: Settings) => commit((d) => ({ ...d, settings: s }), () => repository.putSettings(s)),
       addImported: (exercises: Exercise[], workouts: Workout[]) =>

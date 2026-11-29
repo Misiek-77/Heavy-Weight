@@ -42,6 +42,12 @@ export function kcalFromMacros(n: Nutrients): number {
 }
 
 /**
+ * Energy left at zero although the macronutrients clearly hold some, so it was forgotten. Zero on its own is
+ * fine: water, black coffee and zero drinks have none.
+ */
+export const kcalMissing = (n: Nutrients) => n.kcal <= 0 && kcalFromMacros(n) > 20;
+
+/**
  * Whether label values look inconsistent: the energy stated differs from what the macros give by more than
  * 15% (and 20 kcal, so tiny numbers are not flagged). Catches a misread or mistyped value.
  */

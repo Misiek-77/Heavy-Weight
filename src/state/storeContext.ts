@@ -23,7 +23,12 @@ export interface Store extends AppData {
   saveGoal(goal: Goal): void;
   removeGoal(id: string): void;
   /** Physique photos, read and written straight from storage rather than held in memory. */
-  photos: { list(): Promise<Photo[]>; save(photo: Photo): Promise<void>; remove(id: string): Promise<void> };
+  photos: {
+    list(): Promise<Photo[]>;
+    save(photo: Photo): Promise<void>;
+    remove(id: string): Promise<void>;
+    replace(photos: Photo[]): Promise<void>;
+  };
   saveSettings(settings: Settings): void;
   /** Adds workouts (and the exercises they need) imported from another app, keeping everything already saved. */
   addImported(exercises: Exercise[], workouts: Workout[]): void;

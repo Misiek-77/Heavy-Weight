@@ -19,6 +19,8 @@ export interface Repository {
   listPhotos(): Promise<Photo[]>;
   putPhoto(photo: Photo): Promise<void>;
   deletePhoto(id: string): Promise<void>;
+  /** Replaces all photos with these, atomically; used when a backup that carries photos is imported. */
+  replacePhotos(photos: Photo[]): Promise<void>;
   putSettings(settings: Settings): Promise<void>;
   /** Replaces everything stored with `data`, atomically. Photos are not part of it and stay untouched. */
   replaceAll(data: AppData): Promise<void>;

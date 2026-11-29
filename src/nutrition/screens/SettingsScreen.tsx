@@ -170,7 +170,7 @@ export function SettingsScreen() {
           Pobierz dziennik (CSV)
         </button>
         <p className="muted small" style={{ marginTop: 8 }}>
-          Tu zapisujesz i wczytujesz samą dietę, także kopię ze starej aplikacji Jadłospis. Kopię wszystkiego (treningi i dieta) zrobisz w
+          Tu zapisujesz i wczytujesz samą dietę, także kopię ze starej aplikacji Jadłospis. Kopię wszystkiego (treningi, dietę i zdjęcia) zrobisz w
           Ustawieniach: zakładka Dziś, ikona w prawym górnym rogu.
         </p>
         <input

@@ -1,5 +1,5 @@
-import { lazy, Suspense, type CSSProperties } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, type CSSProperties, type ReactNode } from 'react';
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ExerciseDetail, ExercisesScreen } from './screens/Exercises';
 import { HistoryScreen, WorkoutDetail } from './screens/History';
 import { HomeScreen } from './screens/HomeScreen';
@@ -9,6 +9,7 @@ import { useResting } from './state/restTimer';
 import { useStore } from './state/store';
 import { useNutrition } from './nutrition/state/nutritionContext';
 import { RestBar, TabBar } from './ui/Chrome';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Icon } from './ui/Icon';
 import { UpdateBanner } from './ui/UpdateBanner';
 
@@ -23,6 +24,11 @@ const PhotosScreen = lazy(() => import('./screens/ProgressDetails').then((m) => 
 const SummaryScreen = lazy(() => import('./screens/Summary').then((m) => ({ default: m.SummaryScreen })));
 const IntervalTimerScreen = lazy(() => import('./screens/IntervalTimer').then((m) => ({ default: m.IntervalTimerScreen })));
 const SettingsScreen = lazy(() => import('./screens/Settings').then((m) => ({ default: m.SettingsScreen })));
+
+/** A screen that fails to draw leaves the tab bar working; going elsewhere tries again. */
+function ScreenGuard({ children }: { children: ReactNode }) {
+  return <ErrorBoundary key={useLocation().pathname}>{children}</ErrorBoundary>;
+}
 
 export function App() {
   const training = useStore();
@@ -48,6 +54,7 @@ export function App() {
           </div>
         )}
         <UpdateBanner />
+        <ScreenGuard>
         <Suspense fallback={<main className="screen" aria-busy="true" />}>
         <Routes>
           <Route path="/" element={<HomeScreen />} />
@@ -71,6 +78,7 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
+        </ScreenGuard>
         <RestBar />
         <TabBar />
       </div>

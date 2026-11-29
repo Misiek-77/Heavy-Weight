@@ -7,7 +7,7 @@ import { Icon } from '../../ui/Icon';
 import { newId } from '../../domain/id';
 import { Sheet } from '../../ui/Sheet';
 import { BASIC_FOODS, type BasicFood } from '../data/basics';
-import { lookupBarcode, searchProducts } from '../data/openFoodFacts';
+import { lookupBarcode, offNotice, searchProducts, type FoundProduct } from '../data/openFoodFacts';
 import { MEALS, type Meal, type Product } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
 import { BarcodeScanner } from './BarcodeScanner';
@@ -27,7 +27,7 @@ export function AddScreen() {
   const [scanning, setScanning] = useState(false);
   const [looking, setLooking] = useState<string | null>(null);
   /** Open Food Facts search for the current words: null before asking. */
-  const [online, setOnline] = useState<{ query: string; state: 'searching' | 'offline' | 'error' | Product[] } | null>(null);
+  const [online, setOnline] = useState<{ query: string; state: 'searching' | 'offline' | 'error' | FoundProduct[] } | null>(null);
   const back = `/dieta${date === dayKey(new Date()) ? '' : `?dzien=${date}`}`;
 
   // Products by when they were last eaten, most recent first; never-eaten ones after, favourites leading.
@@ -73,7 +73,7 @@ export function AddScreen() {
       setLooking(code);
       const result = await lookupBarcode(code, new Date().toISOString());
       setLooking(null);
-      if (result.kind === 'found') toForm({ draft: result.product, notice: 'Znaleziono w bazie Open Food Facts. Sprawdź wartości z etykietą i zapisz.' });
+      if (result.kind === 'found') toForm({ draft: result.product, notice: offNotice(result.product) });
       else
         toForm({
           barcode: code,
@@ -213,7 +213,7 @@ export function AddScreen() {
                           onClick={() => {
                             const saved = p.barcode && store.products.find((x) => x.barcode === p.barcode);
                             if (saved) setPicked(saved);
-                            else toForm({ draft: p, notice: 'Znaleziono w bazie Open Food Facts. Sprawdź wartości z etykietą i zapisz.' });
+                            else toForm({ draft: p, notice: offNotice(p) });
                           }}
                         >
                           <span className="item-main">

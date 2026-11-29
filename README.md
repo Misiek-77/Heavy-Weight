@@ -24,7 +24,7 @@ minutnik), **Dieta** i **Postępy** (także historia).
 **Kopie i eksport**
 - Ustawienia → „Eksportuj wszystko” zapisuje treningi i dietę w jednym pliku; „Importuj” przywraca oba.
 - Historia treningów i dziennik diety jako CSV, import historii ze Strong i Hevy.
-- Zdjęcia sylwetki **nie** wchodzą do kopii.
+- Zdjęcia sylwetki wchodzą tylko do „Eksportuj wszystko”, nie do kopii samych treningów.
 
 ## Instalacja na iPhonie
 

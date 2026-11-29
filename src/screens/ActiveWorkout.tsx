@@ -94,12 +94,13 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
   const current = currentSet(workout);
   /** The tapped button and where it was, so it stays under the finger when the large picture moves elsewhere. */
   const anchor = useRef<{ element: Element; top: number } | null>(null);
+  // Runs after every render, so a remembered tap is used by the render it caused and never by a later one.
   useLayoutEffect(() => {
     const held = anchor.current;
     anchor.current = null;
     // iOS Safari does not keep the scroll position by itself when content above changes height.
     if (held?.element.isConnected) window.scrollBy(0, held.element.getBoundingClientRect().top - held.top);
-  }, [current?.entry]);
+  });
   const hasOpenSets = workout.entries.some((e) => e.sets.some((s) => !s.done));
   const swapped = swapIndex === null ? undefined : exercises.get(workout.entries[swapIndex]?.exerciseId ?? '');
 

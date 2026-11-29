@@ -233,7 +233,7 @@ export function PhotosScreen() {
     <main className="screen">
       <Header back="/postepy" />
       <h1 className="title">Zdjęcia sylwetki</h1>
-      <p className="subtitle">Zostają tylko na tym urządzeniu i nie trafiają do kopii zapasowej.</p>
+      <p className="subtitle">Zostają na tym urządzeniu. Do kopii trafiają tylko przez „Eksportuj wszystko” w Ustawieniach.</p>
 
       <section className="section stack">
         <label className="field">

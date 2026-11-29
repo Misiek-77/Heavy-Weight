@@ -109,6 +109,12 @@ export function createIdbRepository(): Repository {
     async deletePhoto(id) {
       await withDb((d) => d.delete('photos', id));
     },
+    async replacePhotos(photos) {
+      await withDb(async (d) => {
+        const tx = d.transaction('photos', 'readwrite');
+        await Promise.all([tx.store.clear(), ...photos.map((p) => tx.store.put(p)), tx.done]);
+      });
+    },
     async putSettings(settings) {
       await withDb((d) => d.put('settings', settings, SETTINGS_KEY));
     },

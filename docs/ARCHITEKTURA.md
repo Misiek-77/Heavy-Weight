@@ -32,6 +32,8 @@ Zasady, których trzeba pilnować:
 - **Zmiana schematu = nowa wersja bazy** i gałąź w `upgrade()`; istniejących danych nie wolno ruszać.
 - iOS potrafi zamknąć połączenie aplikacji w tle: każda operacja idzie przez `data/reconnect.ts`.
 - Wpis w dzienniku diety ma własną kopię wartości produktu, więc edycja produktu nie zmienia przeszłości.
+- Błąd rysowania łapie `ui/ErrorBoundary.tsx`; jego ekran zapisuje kopię prosto z baz, więc nie zależy od stanu aplikacji.
+- Komunikat o nieudanym zapisie znika tylko, gdy zamknie go użytkownik.
 - Ćwiczeń się nie usuwa (tylko archiwizuje); nowe wbudowane dochodzą przez `seedUpdates()`.
 - Gdy bazy diety nie da się otworzyć, trening działa dalej, a dieta nic nie zapisuje.
 
@@ -41,7 +43,7 @@ Zasady, których trzeba pilnować:
 |---|---|
 | `trening` | same treningi |
 | `jadlospis` | sama dieta (także kopie ze starej aplikacji) |
-| `komplet` | `{ trening: <kopia>, jadlospis: <kopia> }` |
+| `komplet` | `{ trening: <kopia>, jadlospis: <kopia>, photos: [{ id, date, type, data (base64) }] }` |
 
 Parsery (`data/backup.ts`, `nutrition/data/backup.ts`) sprawdzają każde pole i nigdy nie rzucają wyjątkiem.
 

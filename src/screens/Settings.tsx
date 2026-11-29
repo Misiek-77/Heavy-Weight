@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { parseBackup, serializeBackup } from '../data/backup';
-import { COMBINED_APP } from '../data/backupFormat';
+import { buildFullBackup, parsePhotos } from '../data/fullBackup';
 import { historyCsv } from '../data/csv';
 import { importHistoryCsv } from '../data/importCsv';
-import type { AppData } from '../domain/types';
+import type { AppData, Photo } from '../domain/types';
 import { useStore } from '../state/store';
-import { parseBackup as parseDietBackup, serializeBackup as serializeDiet } from '../nutrition/data/backup';
+import { parseBackup as parseDietBackup } from '../nutrition/data/backup';
 import type { NutritionData } from '../nutrition/domain/types';
 import { useNutrition } from '../nutrition/state/nutritionContext';
 import { WEIGHT_UNITS, type WeightUnit } from '../domain/types';
@@ -28,7 +28,7 @@ export function SettingsScreen() {
   const systemDark = useSystemDark();
   const [theme, setThemeState] = useState<Theme>(getTheme);
   /** What a backup file being imported would restore: workouts, the diet diary, or both (a full backup). */
-  const [pending, setPending] = useState<{ training?: AppData; diet?: NutritionData } | null>(null);
+  const [pending, setPending] = useState<{ training?: AppData; diet?: NutritionData; photos?: Photo[] } | null>(null);
   const [message, setMessage] = useState<Message>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const csvInput = useRef<HTMLInputElement>(null);
@@ -55,19 +55,18 @@ export function SettingsScreen() {
     const at = now.toISOString();
     const { products, entries, weights, water } = diet;
     const withDiet = both && !diet.unavailable;
-    const text = withDiet
-      ? JSON.stringify(
-          {
-            app: COMBINED_APP,
-            version: 1,
-            exportedAt: at,
-            trening: JSON.parse(serializeBackup(data, at)),
-            jadlospis: JSON.parse(serializeDiet({ products, entries, weights, water, settings: diet.settings }, at)),
-          },
-          null,
-          2,
-        )
-      : serializeBackup(data, at);
+    let text: string;
+    /** Photos are only in the full backup; null when they could not be read. */
+    let photos: Photo[] | null = null;
+    if (both) {
+      photos = await store.photos.list().catch(() => null);
+      text = await buildFullBackup({
+        training: data,
+        diet: withDiet ? { products, entries, weights, water, settings: diet.settings } : null,
+        photos,
+        now: at,
+      });
+    } else text = serializeBackup(data, at);
     const result = await saveFile(
       new Blob([text], { type: 'application/json' }),
       `${both ? 'trening-i-dieta' : 'trening'}-kopia-${now.toISOString().slice(0, 10)}.json`,
@@ -79,11 +78,8 @@ export function SettingsScreen() {
     store.saveSettings({ ...rest, lastBackupAt: at });
     if (withDiet) diet.saveSettings({ ...diet.settings, lastBackupAt: at });
     const done = result === 'shared' ? 'Kopia zapasowa została zapisana.' : 'Kopia zapasowa została pobrana.';
-    setMessage(
-      both && !withDiet
-        ? { kind: 'error', text: `${done} Uwaga: danych diety nie da się teraz odczytać, więc w pliku są tylko treningi.` }
-        : { kind: 'ok', text: done },
-    );
+    const missing = both ? [!withDiet && 'diety', photos === null && 'zdjęć'].filter(Boolean).join(' ani ') : '';
+    setMessage(missing ? { kind: 'error', text: `${done} Uwaga: nie udało się odczytać ${missing}, więc nie ma ich w pliku.` } : { kind: 'ok', text: done });
   }
 
   async function exportCsv() {
@@ -103,20 +99,24 @@ export function SettingsScreen() {
     // A full backup restores the diet too; a diet-only backup (also from the old Jadłospis app) only the diet.
     const dietResult = !result.ok || result.combined?.withNutrition ? parseDietBackup(text) : null;
     const dietData = dietResult?.ok ? dietResult.data : undefined;
+    const photoResult = parsePhotos(text);
+    const photos = photoResult.ok ? photoResult.photos : undefined;
     if (result.ok || dietData) {
       // A full backup whose diet part cannot be read: the workouts are still offered, with a word about it.
       setMessage(
         result.ok && result.combined?.withNutrition && !dietData && dietResult && !dietResult.ok
           ? { kind: 'error', text: `Część z dietą jest uszkodzona i nie zostanie zaimportowana: ${dietResult.error}` }
-          : null,
+          : !photoResult.ok
+            ? { kind: 'error', text: `${photoResult.error} Obecne zdjęcia zostaną bez zmian.` }
+            : null,
       );
-      setPending({ ...(result.ok ? { training: result.data } : {}), ...(dietData ? { diet: dietData } : {}) });
+      setPending({ ...(result.ok ? { training: result.data } : {}), ...(dietData ? { diet: dietData } : {}), ...(photos ? { photos } : {}) });
     } else {
       setMessage({ kind: 'error', text: result.ok ? 'Nie udało się odczytać pliku.' : result.error });
     }
   }
 
-  async function importData(data: { training?: AppData; diet?: NutritionData }) {
+  async function importData(data: { training?: AppData; diet?: NutritionData; photos?: Photo[] }) {
     // Each part is replaced in one step of its own, so a failure leaves that part as it was.
     let trainingDone = false;
     try {
@@ -125,6 +125,14 @@ export function SettingsScreen() {
         trainingDone = true;
       }
       if (data.diet) await diet.replaceAll(data.diet);
+      if (data.photos) {
+        try {
+          await store.photos.replace(data.photos);
+        } catch {
+          setMessage({ kind: 'error', text: 'Dane zostały zaimportowane, ale zdjęć nie udało się zapisać. Dotychczasowe zdjęcia są nienaruszone.' });
+          return;
+        }
+      }
       setMessage({
         kind: 'ok',
         text: data.training && data.diet ? 'Treningi i dieta zostały zaimportowane.' : data.diet ? 'Dieta została zaimportowana.' : 'Dane zostały zaimportowane.',
@@ -238,10 +246,10 @@ export function SettingsScreen() {
           </button>
         </div>
         <button type="button" className="btn btn-block" style={{ marginTop: 8 }} onClick={() => void exportData(true)}>
-          Eksportuj wszystko (treningi i dieta)
+          Eksportuj wszystko
         </button>
         <p className="muted small" style={{ marginTop: 8 }}>
-          Jeden plik z treningami i dietą. „Importuj” przywraca z niego wszystko. Wczytuje też kopię ze starej aplikacji Jadłospis.
+          Jeden plik z treningami, dietą i zdjęciami sylwetki. „Importuj” przywraca z niego wszystko. Wczytuje też kopię ze starej aplikacji Jadłospis.
         </p>
         <p className="muted small" style={{ margin: '16px 0 12px' }}>
           Historię treningów możesz też pobrać jako arkusz (CSV) do Excela lub Arkuszy Google. To tylko odczyt, nie
@@ -313,6 +321,11 @@ export function SettingsScreen() {
                 pominięte.
               </p>
             )}
+            {csvImport.value.droppedSets > 0 && (
+              <p className="note error">
+                Pominięte serie bez powtórzeń i czasu (np. sam dystans): {csvImport.value.droppedSets} — {csvImport.value.droppedExercises.join(', ')}.
+              </p>
+            )}
             {csvImport.value.newExercises.length > 0 && (
               <p className="muted small">
                 Nowe ćwiczenia trafią do Twoich jako „inne”: {csvImport.value.newExercises.map((e) => e.name).join(', ')}. Partię
@@ -364,11 +377,12 @@ export function SettingsScreen() {
                   `${plural(pending.training.workouts.length, 'trening', 'treningi', 'treningów')} i ${plural(pending.training.plans.length, 'plan', 'plany', 'planów')}`,
                 pending.diet &&
                   `${plural(pending.diet.entries.length, 'wpis', 'wpisy', 'wpisów')} diety i ${plural(pending.diet.products.length, 'produkt', 'produkty', 'produktów')}`,
+                pending.photos && plural(pending.photos.length, 'zdjęcie', 'zdjęcia', 'zdjęć'),
               ]
                 .filter(Boolean)
                 .join(', ')
                 .replace(/^/, 'Plik zawiera ') +
-              `. Import zastąpi ${pending.training && pending.diet ? 'wszystkie treningi i całą dietę' : pending.diet ? 'całą dietę' : 'wszystkie treningi'} zapisane teraz w aplikacji.`
+              `. Import zastąpi ${pending.training && pending.diet ? 'wszystkie treningi i całą dietę' : pending.diet ? 'całą dietę' : 'wszystkie treningi'} zapisane teraz w aplikacji${pending.photos ? ', a także zdjęcia sylwetki' : ''}.`
             : ''
         }
         confirmLabel="Zastąp dane"

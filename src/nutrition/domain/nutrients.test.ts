@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayTotals, forGrams, goalsFromWeight, kcalFromMacros, looksWrong, sum } from './nutrients';
+import { dayTotals, forGrams, goalsFromWeight, kcalFromMacros, kcalMissing, looksWrong, sum } from './nutrients';
 import type { DiaryEntry, Nutrients } from './types';
 
 const oats: Nutrients = { kcal: 370, protein: 13, fat: 7, carbs: 60, fiber: 10 };
@@ -42,5 +42,17 @@ describe('nutrients', () => {
 
   it('builds goals from body weight', () => {
     expect(goalsFromWeight(80, 2500)).toEqual({ kcal: 2500, protein: 160, fat: 69, carbs: 310 });
+  });
+});
+
+describe('kcalMissing', () => {
+  it('lets products without energy be saved, such as water or a zero drink', () => {
+    expect(kcalMissing({ kcal: 0, protein: 0, fat: 0, carbs: 0 })).toBe(false);
+    expect(kcalMissing({ kcal: 0, protein: 0, fat: 0, carbs: 1, salt: 0.1 })).toBe(false);
+  });
+
+  it('asks for energy when the macronutrients clearly hold some', () => {
+    expect(kcalMissing({ kcal: 0, protein: 10, fat: 0, carbs: 0 })).toBe(true);
+    expect(kcalMissing({ kcal: 40, protein: 10, fat: 0, carbs: 0 })).toBe(false);
   });
 });
