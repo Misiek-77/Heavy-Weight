@@ -49,7 +49,10 @@ Dodatkowe opcje:
 - `--ref=3`: dopasowanie do ostatniej klatki, gdy pierwsza jest narysowana nie na miejscu.
 
 Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --reach=120 --ref=3`,
-`pull-up 0.9 --no-copy`, `barbell-curl 0.8 --no-copy`, `face-pull 0.8 --no-copy`.
+`pull-up 0.9 --no-copy`, `barbell-curl 0.8 --no-copy`, `face-pull 0.8 --no-copy`,
+`incline-bench-press`, `close-grip-bench-press`, `db-bench-press` i `cable-fly` `0.75 --no-copy`,
+`db-fly 0.72 --no-copy --reach=120`.
+Tło nie musi być czystą magentą: siła wycinania jest liczona względem koloru w rogach arkusza.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 
 ## Dziennik audytów
@@ -69,7 +72,18 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-11-29 | `barbell-curl` | wdrożone lokalnie z uwagami (`0.8 --no-copy`) | między 1. a 2. klatką sztanga podnosi się tylko trochę; w 3. przedramiona nie całkiem poziomo |
 | 2026-11-29 | `barbell-row` | **odrzucone** (2 kolejne próby) | sztanga stoi w klatkach 1–3; poprawka w tym samym czacie: błąd Gemini |
 | 2026-11-29 | `triceps-pushdown` | **odrzucone** (3. próba) | postać stoi bokiem do wyciągu, linka idzie ukośnie; 3. i 4. klatka prawie takie same |
+| 2026-11-29 | `incline-bench-press` | wdrożone lokalnie | czat 436bfd7266e7f56b |
+| 2026-11-29 | `close-grip-bench-press` | wdrożone lokalnie z uwagami | ławka w dolnych klatkach pod nieco innym kątem; czat d56d0326a5074a82 |
+| 2026-11-29 | `db-bench-press` | wdrożone lokalnie (2. próba) | pierwsza: 3. i 4. klatka takie same, ręce niesymetryczne; czat 17e95c4376368783 |
+| 2026-11-29 | `db-fly` | wdrożone lokalnie z uwagami (2. próba) | tło przyciemnione (196,88,147) zamiast magenty, przy imporcie trzeba kluczować po kolorze tła; ławka bez nóg; czat 02432c8c91bf2268 |
+| 2026-11-29 | `cable-fly` | wdrożone lokalnie z uwagami (2. próba) | wyciągi w 3. klatce nieco mniejsze; pierwsza: w 3. klatce ręce wracają na zewnątrz; czat 8e222d87569809ed |
+| 2026-11-29 | `pec-deck` | **odrzucone** (2 próby) | pierwsze klatki prawie takie same, maszyna różna w górnym i dolnym rzędzie |
+| 2026-11-29 | `chest-press-machine` | **odrzucone** | 1. i 2. klatka takie same; poprawiona próba: limit obrazów Gemini |
+| 2026-11-29 | `push-up` | **odrzucone** | 1. i 2. klatka takie same; poprawiona próba: limit obrazów Gemini |
+| 2026-11-29 | `dip` | brak obrazu | limit obrazów Gemini |
 
 Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
 generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
-bez drewna i kulek w stawach; szary `#d5d7d9`, talerze `#e8a33a`).
+bez drewna i kulek w stawach; szary `#d5d7d9`, talerze `#e8a33a`). Ruch rąk opisujemy kątami w każdej klatce
+(np. „łokcie zgięte 45°, 90°…”) i dopisujemy, że obie ręce ruszają się lustrzanie; opisy „jedna trzecia drogi”
+kończą się dwiema takimi samymi klatkami. Konto ma dzienny limit obrazów (po ok. 15 skończył się 29.11).
