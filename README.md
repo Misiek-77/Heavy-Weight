@@ -1,4 +1,4 @@
-# Trening
+# GymLab
 
 Dziennik treningu siłowego i diety jako aplikacja w przeglądarce (PWA). Działa offline, a **wszystkie dane zostają
 na urządzeniu**: nie ma konta ani serwera.

@@ -15,11 +15,11 @@ export interface CardData {
 
 const W = 1080;
 const H = 1350;
-const PAPER = '#f7f7f3';
-const INK = '#121211';
-const MUTED = '#6b6b63';
-const ACCENT = '#c8f031';
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const PAPER = '#f1f6f2';
+const INK = '#14211b';
+const MUTED = '#55635b';
+const ACCENT = '#1f6b4a';
+const FONT = '"Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -55,7 +55,7 @@ export async function drawSummaryCard(data: CardData): Promise<Blob> {
   if (art) ctx.drawImage(art, 0, 0, W, (W * art.height) / art.width);
   // The illustration fades into the paper so the text below sits on a clean background.
   const fade = ctx.createLinearGradient(0, artH - 200, 0, artH);
-  fade.addColorStop(0, 'rgba(247,247,243,0)');
+  fade.addColorStop(0, 'rgba(241,246,242,0)');
   fade.addColorStop(1, PAPER);
   ctx.fillStyle = fade;
   ctx.fillRect(0, artH - 200, W, 200);
@@ -104,7 +104,7 @@ export async function drawSummaryCard(data: CardData): Promise<Blob> {
   ctx.fillStyle = MUTED;
   ctx.font = `600 28px ${FONT}`;
   ctx.textAlign = 'right';
-  ctx.fillText('Trening', W - x, H - 48);
+  ctx.fillText('GymLab', W - x, H - 48);
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), 'image/jpeg', 0.9));
 }
