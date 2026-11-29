@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { NutritionRepository } from '../data/repository';
-import type { DiaryEntry, NutritionData, NutritionSettings, Product, WaterDay, WeightEntry } from '../domain/types';
+import { DEFAULT_SETTINGS, type DiaryEntry, type NutritionData, type NutritionSettings, type Product, type WaterDay, type WeightEntry } from '../domain/types';
 import { NutritionContext, type NutritionStore } from './nutritionContext';
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
   list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
 const SAVE_ERROR = 'Nie udało się zapisać ostatniej zmiany na urządzeniu. Sprawdź wolne miejsce w pamięci i zrób kopię zapasową.';
+
+const UNAVAILABLE =
+  'Nie udało się otworzyć danych diety, więc niczego w niej nie da się teraz zapisać. Treningi działają normalnie. Odśwież aplikację.';
+const EMPTY: NutritionData = { products: [], entries: [], weights: [], water: [], settings: DEFAULT_SETTINGS };
 
 type LoadState = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; data: NutritionData };
 
@@ -23,20 +27,27 @@ export function NutritionProvider({ repository, children }: { repository: Nutrit
         // Keep the data when the device runs low on space.
         void navigator.storage?.persist?.().catch(() => undefined);
       },
-      () => !cancelled && setState({ status: 'failed' }),
+      () => {
+        if (cancelled) return;
+        setState({ status: 'failed' });
+        setError(UNAVAILABLE);
+      },
     );
     return () => {
       cancelled = true;
     };
   }, [repository]);
 
+  const failed = state.status === 'failed';
   const commit = useCallback((change: (d: NutritionData) => NutritionData, persist: () => Promise<void>) => {
+    // Writing over a database that was never read could destroy what is in it.
+    if (failed) return setError(UNAVAILABLE);
     setState((s) => (s.status === 'ready' ? { status: 'ready', data: change(s.data) } : s));
     persist().then(
       () => setError(null),
       () => setError(SAVE_ERROR),
     );
-  }, []);
+  }, [failed]);
 
   const actions = useMemo(
     () => ({
@@ -59,24 +70,20 @@ export function NutritionProvider({ repository, children }: { repository: Nutrit
         ),
       saveSettings: (s: NutritionSettings) => commit((d) => ({ ...d, settings: s }), () => repository.putSettings(s)),
       replaceAll: async (data: NutritionData) => {
+        if (failed) throw new Error(UNAVAILABLE);
         await repository.replaceAll(data);
         setState({ status: 'ready', data });
       },
     }),
-    [commit, repository],
+    [commit, repository, failed],
   );
 
-  const data = state.status === 'ready' ? state.data : null;
-  const store = useMemo<NutritionStore | null>(() => (data ? { ...data, ...actions, error } : null), [data, actions, error]);
+  const data = state.status === 'ready' ? state.data : failed ? EMPTY : null;
+  const store = useMemo<NutritionStore | null>(
+    () => (data ? { ...data, ...actions, error, unavailable: failed } : null),
+    [data, actions, error, failed],
+  );
 
-  if (state.status === 'failed') {
-    return (
-      <main className="screen">
-        <h1 className="title">Nie udało się wczytać danych</h1>
-        <p className="subtitle">Przeglądarka nie pozwoliła otworzyć lokalnej bazy danych. Sprawdź, czy nie korzystasz z trybu prywatnego, i odśwież stronę.</p>
-      </main>
-    );
-  }
   if (!store) return null;
   return <NutritionContext.Provider value={store}>{children}</NutritionContext.Provider>;
 }

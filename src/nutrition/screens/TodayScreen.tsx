@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { DietTabs } from './DietTabs';
-import { dateOfKey, dayKey, shiftDay } from '../../shared/date';
-import { capitalize, formatGrams, formatLongDay, formatWhole, plural } from '../../shared/format';
-import { Icon } from '../../shared/Icon';
-import { Sheet } from '../../shared/Sheet';
-import { useToday } from '../../shared/useToday';
-import { newId } from '../../shared/id';
+import { dateOfKey, dayKey, shiftDay } from '../../domain/date';
+import { capitalize, formatGrams, formatLongDay, formatWhole, plural } from '../../ui/format';
+import { Icon } from '../../ui/Icon';
+import { Sheet } from '../../ui/Sheet';
+import { useToday } from '../../ui/useToday';
+import { newId } from '../../domain/id';
 import { copyDay, copyEntries, pastDays, pastMeals } from '../domain/diary';
 import { dayTotals, entryNutrients, goalsForDay } from '../domain/nutrients';
 import { MEALS, type DiaryEntry, type Meal } from '../domain/types';

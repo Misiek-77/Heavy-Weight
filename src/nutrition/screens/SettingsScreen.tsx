@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import { formatWhole, plural } from '../../shared/format';
+import { formatWhole, plural } from '../../ui/format';
 import { DietTabs } from './DietTabs';
-import { NumberField } from '../../shared/NumberField';
-import { saveFile } from '../../shared/saveFile';
-import { Confirm } from '../../shared/Sheet';
-import { getTheme, setTheme, useSystemDark, type Theme } from '../../shared/theme';
+import { NumberField } from '../../ui/NumberField';
+import { saveFile } from '../../ui/saveFile';
+import { Confirm } from '../../ui/Sheet';
+import { getTheme, setTheme, useSystemDark, type Theme } from '../../state/theme';
 import { parseBackup, serializeBackup } from '../data/backup';
 import { diaryCsv } from '../data/csv';
 import { goalsFromWeight } from '../domain/nutrients';

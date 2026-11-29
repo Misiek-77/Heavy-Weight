@@ -6,6 +6,7 @@ import { TrainingScreen } from './screens/TrainingScreen';
 import { NUTRITION_ROUTES } from './nutrition/routes';
 import { useResting } from './state/restTimer';
 import { useStore } from './state/store';
+import { useNutrition } from './nutrition/state/nutritionContext';
 import { RestBar, TabBar } from './ui/Chrome';
 import { Icon } from './ui/Icon';
 import { UpdateBanner } from './ui/UpdateBanner';
@@ -23,7 +24,13 @@ const IntervalTimerScreen = lazy(() => import('./screens/IntervalTimer').then((m
 const SettingsScreen = lazy(() => import('./screens/Settings').then((m) => ({ default: m.SettingsScreen })));
 
 export function App() {
-  const { error, dismissError } = useStore();
+  const training = useStore();
+  const diet = useNutrition();
+  const error = training.error ?? diet.error;
+  const dismissError = () => {
+    training.dismissError();
+    diet.dismissError();
+  };
   const resting = useResting();
   // Leaves room at the bottom of the page for the rest bar while it is showing.
   const style = { '--rest-space': resting ? '72px' : '0px' } as CSSProperties;

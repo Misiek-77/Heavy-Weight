@@ -1,4 +1,4 @@
-import { COMBINED_APP } from '../../shared/otherApp';
+import { COMBINED_APP } from '../../data/backupFormat';
 import {
   DEFAULT_SETTINGS,
   MEALS,

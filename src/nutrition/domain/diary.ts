@@ -1,4 +1,4 @@
-import { shiftDay } from '../../shared/date';
+import { shiftDay } from '../../domain/date';
 import { entryNutrients, sum } from './nutrients';
 import type { DiaryEntry, Meal, Nutrients } from './types';
 

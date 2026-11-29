@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { finishedWorkouts, workoutVolume } from '../domain/stats';
 import type { Plan, Workout } from '../domain/types';
-import { backupDue, snoozeUntil } from '../domain/backupReminder';
+import { backupDue, dietBackupDue, snoozeUntil } from '../domain/backupReminder';
+import { useNutrition } from '../nutrition/state/nutritionContext';
 import { planForDay } from '../domain/wizard';
 import { createWorkout } from '../domain/workout';
 import { useStore } from '../state/store';
@@ -36,7 +37,9 @@ export function TrainingScreen() {
   const finishedCount = store.workouts.filter((w) => w.finishedAt).length;
   const lastBackup = store.settings.lastBackupAt ?? '';
   const newSinceBackup = store.workouts.filter((w) => w.finishedAt && w.finishedAt > lastBackup).length;
-  const remind = backupDue(store.settings, finishedCount, now, newSinceBackup);
+  const diet = useNutrition();
+  const remindDiet = dietBackupDue(store.settings, { entries: diet.entries, lastBackupAt: diet.settings.lastBackupAt }, now);
+  const remind = backupDue(store.settings, finishedCount, now, newSinceBackup) || remindDiet;
   const scheduled = store.settings.schedule.some((id) => store.plans.some((p) => p.id === id));
 
   return (
@@ -58,8 +61,10 @@ export function TrainingScreen() {
       {remind && (
         <section className="section reminder" role="note">
           <p>
-            <strong>Zrób kopię zapasową.</strong> Masz {plural(finishedCount, 'trening', 'treningi', 'treningów')} zapisanych tylko na
-            tym urządzeniu{store.settings.lastBackupAt ? `, a ostatnia kopia jest z dnia ${formatDay(store.settings.lastBackupAt)}` : ''}.
+            <strong>Zrób kopię zapasową.</strong>{' '}
+            {remindDiet
+              ? 'Nowe wpisy diety są zapisane tylko na tym urządzeniu. „Eksportuj wszystko” zapisze treningi i dietę razem.'
+              : `Masz ${plural(finishedCount, 'trening', 'treningi', 'treningów')} zapisanych tylko na tym urządzeniu${store.settings.lastBackupAt ? `, a ostatnia kopia jest z dnia ${formatDay(store.settings.lastBackupAt)}` : ''}.`}
           </p>
           <div className="reminder-actions">
             <Link className="btn btn-small btn-primary" to="/ustawienia">

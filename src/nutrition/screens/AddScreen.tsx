@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { dayKey } from '../../shared/date';
-import { formatWhole, searchKey } from '../../shared/format';
-import { Header } from '../../shared/Header';
-import { Icon } from '../../shared/Icon';
-import { newId } from '../../shared/id';
-import { Sheet } from '../../shared/Sheet';
+import { dayKey } from '../../domain/date';
+import { formatWhole, searchKey } from '../../ui/format';
+import { Header } from '../../ui/Chrome';
+import { Icon } from '../../ui/Icon';
+import { newId } from '../../domain/id';
+import { Sheet } from '../../ui/Sheet';
 import { BASIC_FOODS, type BasicFood } from '../data/basics';
 import { lookupBarcode, searchProducts } from '../data/openFoodFacts';
 import { MEALS, type Meal, type Product } from '../domain/types';

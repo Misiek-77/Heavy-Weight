@@ -1,4 +1,4 @@
-import { dateOfKey, shiftDay } from '../../shared/date';
+import { dateOfKey, shiftDay } from '../../domain/date';
 import { dayTotals } from './nutrients';
 import type { DiaryEntry, Goals, Nutrients, WaterDay } from './types';
 

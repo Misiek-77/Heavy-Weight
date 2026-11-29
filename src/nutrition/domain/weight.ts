@@ -1,4 +1,4 @@
-import { dateOfKey, shiftDay } from '../../shared/date';
+import { dateOfKey, shiftDay } from '../../domain/date';
 import type { WeightPlan } from './types';
 
 export interface WeightPoint {

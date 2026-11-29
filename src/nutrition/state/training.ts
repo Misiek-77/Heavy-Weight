@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { dayKey } from '../../shared/date';
+import { dayKey } from '../../domain/date';
 import { useStore } from '../../state/store';
 import type { WeightPoint } from '../domain/weight';
 
