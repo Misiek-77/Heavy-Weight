@@ -171,7 +171,7 @@ export function SettingsScreen() {
         </button>
         <p className="muted small" style={{ marginTop: 8 }}>
           Tu zapisujesz i wczytujesz samą dietę, także kopię ze starej aplikacji Jadłospis. Kopię wszystkiego (treningi i dieta) zrobisz w
-          Ustawieniach: zakładka Trening, ikona w prawym górnym rogu.
+          Ustawieniach: zakładka Dziś, ikona w prawym górnym rogu.
         </p>
         <input
           ref={fileInput}

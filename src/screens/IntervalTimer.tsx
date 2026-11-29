@@ -107,7 +107,7 @@ export function IntervalTimerScreen() {
 
   return (
     <main className="screen">
-      <Header back="/" />
+      <Header back="/trening" />
       <h1 className="title">Minutnik interwałowy</h1>
 
       {idle ? (

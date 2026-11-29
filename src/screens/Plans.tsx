@@ -18,7 +18,7 @@ export function PlansScreen() {
   const [wizard, setWizard] = useState(false);
   return (
     <main className="screen">
-      <Header>
+      <Header back="/trening">
         <Link className="icon-btn" to="/plany/nowy" aria-label="Nowy plan">
           <Icon name="plus" />
         </Link>

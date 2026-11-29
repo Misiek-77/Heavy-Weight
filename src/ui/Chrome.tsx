@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { tabFor, type Tab } from '../domain/home';
 import { useRestTimer } from '../state/restTimer';
 import { useStore } from '../state/store';
 import { formatClock } from './format';
@@ -20,30 +21,30 @@ export function Header({ back, children }: { back?: string; children?: ReactNode
   );
 }
 
-const TABS: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: 'Trening', icon: 'dumbbell' },
-  { to: '/plany', label: 'Plany', icon: 'plans' },
-  { to: '/historia', label: 'Historia', icon: 'history' },
-  { to: '/postepy', label: 'Postępy', icon: 'progress' },
-  { to: '/cwiczenia', label: 'Ćwiczenia', icon: 'exercises' },
+const TABS: { to: Tab; label: string; icon: IconName }[] = [
+  { to: '/', label: 'Dziś', icon: 'home' },
+  { to: '/trening', label: 'Trening', icon: 'dumbbell' },
   { to: '/dieta', label: 'Dieta', icon: 'today' },
+  { to: '/postepy', label: 'Postępy', icon: 'progress' },
 ];
 
 export function TabBar() {
   const { activeWorkout } = useStore();
+  const { pathname } = useLocation();
+  const current = tabFor(pathname);
   return (
     <div className="tabbar">
       <nav aria-label="Główna nawigacja">
         {TABS.map((tab) => (
-          <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) => (isActive ? 'tab active' : 'tab')}>
+          <Link key={tab.to} to={tab.to} className={current === tab.to ? 'tab active' : 'tab'} aria-current={pathname === tab.to ? 'page' : undefined}>
             <Icon name={tab.icon} />
             {tab.label}
-            {tab.to === '/' && activeWorkout && (
+            {tab.to === '/trening' && activeWorkout && (
               <span className="dot">
                 <span className="visually-hidden">(trening w toku)</span>
               </span>
             )}
-          </NavLink>
+          </Link>
         ))}
       </nav>
     </div>

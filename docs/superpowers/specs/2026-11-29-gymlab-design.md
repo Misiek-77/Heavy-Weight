@@ -1,6 +1,6 @@
 # GymLab: nowa nazwa i wygląd aplikacji Trening
 
-Data: 2026-11-29. Status: zaakceptowany; etap 1 wdrożony.
+Data: 2026-11-29. Status: zaakceptowany; etap 1 wdrożony, etap 2 wdrożony. Dodane przy wdrażaniu: po skończonym treningu „Dziś” nie zachęca do kolejnego planu.
 
 ## Po co
 Aplikacja na telefonie ma być schludna, nowoczesna i przyjazna. Wybrana koncepcja: **C · Przyjazny**
