@@ -38,14 +38,25 @@ const still = Number(stillArg ?? 0.66);
 if (!(still > 0.3 && still < 0.95)) throw new Error('still-from must be between 0.3 and 0.95');
 if (!source || !(id in POSES)) throw new Error('Usage: node scripts/import-cutout.mjs <sheet.jpg> <exercise-id>');
 
-/** Makes the magenta see-through and takes its cast off the edges. */
+/** How magenta a pixel is: how much red and blue stand above green. */
+const magenta = (d, i) => Math.max(0, Math.min(d[i], d[i + 2]) - d[i + 1]);
+
+/**
+ * Makes the magenta see-through and takes its cast off the edges. The generator sometimes paints a duller pink
+ * instead of #ff00ff, so the strength is measured against the background actually found in the sheet's corners.
+ */
 function keyOut(image) {
-  const d = image.bitmap.data;
+  const { width: w, height: h, data: d } = image.bitmap;
+  const corners = [0, w - 1, (h - 1) * w, h * w - 1].map((p) => magenta(d, p * 4)).sort((a, b) => a - b);
+  const background = corners[2];
+  if (background < 40) throw new Error('The sheet background is not magenta');
+  const scale = Math.max(1, 230 / background);
   for (let i = 0; i < d.length; i += 4) {
-    const spill = Math.max(0, Math.min(d[i], d[i + 2]) - d[i + 1]);
+    const cast = magenta(d, i);
+    const spill = cast * scale;
     const alpha = 1 - Math.min(1, Math.max(0, (spill - 24) / 190));
-    d[i] -= spill;
-    d[i + 2] -= spill;
+    d[i] -= cast;
+    d[i + 2] -= cast;
     if (alpha > 0 && alpha < 1) for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, Math.round(d[i + k] / Math.max(alpha, 0.5)));
     d[i + 3] = Math.round(alpha * 255);
   }

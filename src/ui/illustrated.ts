@@ -161,8 +161,13 @@ export const ANIMATED: ReadonlySet<string> = new Set([
 export const CUTOUT: ReadonlySet<string> = new Set([
   'barbell-curl',
   'bench-press',
+  'cable-fly',
+  'close-grip-bench-press',
+  'db-bench-press',
+  'db-fly',
   'deadlift',
   'face-pull',
+  'incline-bench-press',
   'incline-db-press',
   'lateral-raise',
   'overhead-press',
