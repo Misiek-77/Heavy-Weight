@@ -88,8 +88,8 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
     () => new Set(exerciseIds.split('|').filter((id) => isStalled(history, id, exercises.get(id)?.timed))),
     [history, exerciseIds, exercises],
   );
-  /** Entries already made lighter in this workout, so the suggestion is not repeated. */
-  const [deloaded, setDeloaded] = useState<ReadonlySet<number>>(new Set());
+  /** Exercises already made lighter in this workout, so the suggestion is not repeated. */
+  const [deloaded, setDeloaded] = useState<ReadonlySet<string>>(new Set());
   const save = store.saveWorkout;
   const current = currentSet(workout);
   /** The tapped button and where it was, so it stays under the finger when the large picture moves elsewhere. */
@@ -220,7 +220,7 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                     ` · poprzednio górna granica w każdej serii, więc dodano ${formatWeight(weightStep())} ${weightUnit()}`}
                 </p>
               )}
-              {stalled.has(entry.exerciseId) && !deloaded.has(entryIndex) && entry.sets.some((s) => !s.done && s.weight > 0) && (
+              {stalled.has(entry.exerciseId) && !deloaded.has(entry.exerciseId) && entry.sets.some((s) => !s.done && s.weight > 0) && (
                 <div className="stall-hint" role="note">
                   <p>
                     <strong>Bez postępu od {STALL_SESSIONS} treningów.</strong> Lżejszy trening pozwala odpocząć i ruszyć dalej. Możesz też
@@ -231,7 +231,7 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                     className="btn btn-small"
                     onClick={() => {
                       save(deloadEntry(workout, entryIndex, weightStep()));
-                      setDeloaded(new Set([...deloaded, entryIndex]));
+                      setDeloaded(new Set([...deloaded, entry.exerciseId]));
                     }}
                   >
                     Lżej o 10%

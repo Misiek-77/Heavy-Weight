@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { dayKey } from '../../domain/date';
 import { formatWhole, searchKey } from '../../ui/format';
@@ -28,6 +28,13 @@ export function AddScreen() {
   const [looking, setLooking] = useState<string | null>(null);
   /** Open Food Facts search for the current words: null before asking. */
   const [online, setOnline] = useState<{ query: string; state: 'searching' | 'offline' | 'error' | FoundProduct[] } | null>(null);
+  /** Number of the barcode lookup whose answer is still wanted; anything else the person does moves it on. */
+  const lookup = useRef(0);
+  const giveUpLookup = () => {
+    lookup.current++;
+    setLooking(null);
+  };
+  useEffect(() => () => void lookup.current++, []);
   const back = `/dieta${date === dayKey(new Date()) ? '' : `?dzien=${date}`}`;
 
   // Products by when they were last eaten, most recent first; never-eaten ones after, favourites leading.
@@ -71,7 +78,9 @@ export function AddScreen() {
         return;
       }
       setLooking(code);
+      const wanted = ++lookup.current;
       const result = await lookupBarcode(code, new Date().toISOString());
+      if (wanted !== lookup.current) return;
       setLooking(null);
       if (result.kind === 'found') toForm({ draft: result.product, notice: offNotice(result.product) });
       else
@@ -94,7 +103,10 @@ export function AddScreen() {
       <p className="subtitle">Dodaj produkt do posiłku</p>
 
       <div className="add-actions">
-        <button type="button" className="btn btn-primary" onClick={() => setScanning(true)}>
+        <button type="button" className="btn btn-primary" onClick={() => {
+          giveUpLookup();
+          setScanning(true);
+        }}>
           <Icon name="barcode" />
           Skanuj kod
         </button>
@@ -125,7 +137,10 @@ export function AddScreen() {
       </div>
       {looking && (
         <p className="note" role="status" style={{ marginTop: 12 }}>
-          Szukam produktu {looking} w bazie…
+          Szukam produktu {looking} w bazie…{' '}
+          <button type="button" className="link-btn" onClick={giveUpLookup}>
+            Anuluj
+          </button>
         </p>
       )}
 
@@ -139,7 +154,10 @@ export function AddScreen() {
           <ul className="list">
             {shown.map((p) => (
               <li key={p.id}>
-                <button type="button" className="item" onClick={() => setPicked(p)}>
+                <button type="button" className="item" onClick={() => {
+                  giveUpLookup();
+                  setPicked(p);
+                }}>
                   <span className="item-main">
                     <span className="item-title">
                       {p.favorite && <span aria-label="Ulubiony">★ </span>}
@@ -167,7 +185,10 @@ export function AddScreen() {
             <ul className="list">
               {basics.map((f) => (
                 <li key={f.name}>
-                  <button type="button" className="item" onClick={() => pickBasic(f)}>
+                  <button type="button" className="item" onClick={() => {
+                    giveUpLookup();
+                    pickBasic(f);
+                  }}>
                     <span className="item-main">
                       <span className="item-title">{f.name}</span>
                       <span className="item-sub">{formatWhole(f.per100.kcal)} kcal / 100 g · wartości średnie</span>
