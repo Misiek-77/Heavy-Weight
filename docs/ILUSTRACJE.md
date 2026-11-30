@@ -51,7 +51,9 @@ Dodatkowe opcje:
 Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --reach=120 --ref=3`,
 `pull-up 0.9 --no-copy`, `barbell-curl 0.8 --no-copy`, `face-pull 0.8 --no-copy`,
 `incline-bench-press`, `close-grip-bench-press`, `db-bench-press` i `cable-fly` `0.75 --no-copy`,
-`db-fly 0.72 --no-copy --reach=120`.
+`db-fly 0.72 --no-copy --reach=120`, `dip` i `triceps-pushdown` `0.9 --no-copy`,
+`db-shoulder-press` i `arnold-press` `0.7 --no-copy`, `upright-row`, `skull-crusher` i `rope-overhead-extension`
+`0.75 --no-copy`.
 Tło nie musi być czystą magentą: siła wycinania jest liczona względem koloru w rogach arkusza.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 
@@ -81,6 +83,22 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-11-29 | `chest-press-machine` | **odrzucone** | 1. i 2. klatka takie same; poprawiona próba: limit obrazów Gemini |
 | 2026-11-29 | `push-up` | **odrzucone** | 1. i 2. klatka takie same; poprawiona próba: limit obrazów Gemini |
 | 2026-11-29 | `dip` | brak obrazu | limit obrazów Gemini |
+| 2026-11-30 | `dip` | wdrożone lokalnie z uwagami | poręcze w dolnych klatkach narysowane nieco inaczej; czat 2a7460d4bcbad1e5 |
+| 2026-11-30 | `chest-press-machine` | **odrzucone** (2 próby) | ręce rozkładają się jak w rozpiętkach zamiast wypychać |
+| 2026-11-30 | `push-up` | **odrzucone** (2 próby) | 1. i 2. klatka prawie takie same |
+| 2026-11-30 | `db-shoulder-press` | wdrożone lokalnie z uwagami | mały krok między 1. a 2. klatką; czat c54ecaef62983ba5 |
+| 2026-11-30 | `arnold-press` | wdrożone lokalnie z uwagami | w 1. klatce postać odrobinę mniejsza; czat 5baa93791918cf53 |
+| 2026-11-30 | `upright-row` | wdrożone lokalnie | czat e44125429f6c1b8c |
+| 2026-11-30 | `front-raise` | **odrzucone** (2 próby) | ręce na różnych wysokościach; potem siedem postaci zamiast czterech |
+| 2026-11-30 | `rear-delt-fly` | **odrzucone** | tułów prawie pionowy, ręce niesymetryczne |
+| 2026-11-30 | `cable-lateral-raise` | **odrzucone** | w 3. klatce ręka wyżej niż w 4. |
+| 2026-11-30 | `reverse-pec-deck` | **odrzucone** | ręce niesymetryczne, 3. i 4. klatka takie same |
+| 2026-11-30 | `skull-crusher` | wdrożone lokalnie z uwagami | ramiona nie całkiem pionowe; czat 749a8375b14c55c6 |
+| 2026-11-30 | `rope-overhead-extension` | wdrożone lokalnie z uwagami | mały krok między 1. a 2. klatką; czat 049614e09291c992 |
+| 2026-11-30 | `triceps-pushdown` | wdrożone lokalnie (4. próba) | widok z boku, kąty łokci w opisie; czat 9f4b0764a611e281 |
+| 2026-11-30 | `overhead-triceps-extension` | **odrzucone** | w 4. klatce hantel przed twarzą |
+| 2026-11-30 | `triceps-kickback` | **odrzucone** (2 próby) | 1. klatka z ramieniem pionowo w dół, reszta prawie taka sama |
+| 2026-11-30 | `bench-dip` | **odrzucone** | klatki 1–3 prawie takie same |
 
 Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
 generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
