@@ -9,7 +9,7 @@ import { Confirm } from '../../ui/Sheet';
 import { kcalFromMacros, kcalMissing, looksWrong } from '../domain/nutrients';
 import type { Meal, Nutrients, Portion, Product } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
-import { foundList, LabelPhoto } from './LabelPhoto';
+import { foundList, LabelPhoto, PORTION_NOTE, WHOLE_PORTION } from './LabelPhoto';
 
 /** What the add screen hands over when it opens this form. */
 export interface ProductDraftState {
@@ -21,6 +21,8 @@ export interface ProductDraftState {
   notice?: string;
   /** Values read from a photographed label, per 100 g. */
   label?: Partial<Nutrients>;
+  /** The label gave the values of a whole portion without its weight: they stand in for 100 g (see PORTION_NOTE). */
+  labelPortion?: boolean;
   /** The text the label reader saw, shown on request to check odd values. */
   ocrText?: string;
   /** When set, saving goes on to ask how much of it was eaten at this meal. */
@@ -59,7 +61,7 @@ function Form({ existing, state }: { existing?: Product; state: ProductDraftStat
   const [per100, setPer100] = useState<Nutrients>(start?.per100 ?? { kcal: 0, protein: 0, fat: 0, carbs: 0, ...state.label });
   const [ocrText, setOcrText] = useState(state.ocrText);
   const [labelNotice, setLabelNotice] = useState<string | null>(null);
-  const [portions, setPortions] = useState<Portion[]>(start?.portions ?? []);
+  const [portions, setPortions] = useState<Portion[]>(start?.portions ?? (state.labelPortion ? [WHOLE_PORTION] : []));
   const [favorite, setFavorite] = useState(start?.favorite ?? false);
   const [removing, setRemoving] = useState(false);
   const barcode = start?.barcode ?? state.barcode;
@@ -121,7 +123,13 @@ function Form({ existing, state }: { existing?: Product; state: ProductDraftStat
             setPer100((n) => ({ ...n, ...reading.values }));
             setOcrText(text);
             const { found, missing } = foundList(reading);
-            setLabelNotice(found ? `Odczytano: ${found}.${missing ? ` Nie znaleziono: ${missing}.` : ''} Sprawdź z etykietą.` : 'Nie znaleziono wartości na zdjęciu.');
+            const whole = reading.basis === 'portion' && found !== '';
+            if (whole) setPortions((list) => (list.some((p) => p.name === WHOLE_PORTION.name) ? list : [...list, WHOLE_PORTION]));
+            setLabelNotice(
+              found
+                ? `Odczytano: ${found}.${missing ? ` Nie znaleziono: ${missing}.` : ''}${whole ? ` ${PORTION_NOTE}` : ''} Sprawdź z etykietą.`
+                : 'Nie znaleziono wartości na zdjęciu.',
+            );
           }}
         />
         {labelNotice && <p className="note" role="status">{labelNotice}</p>}

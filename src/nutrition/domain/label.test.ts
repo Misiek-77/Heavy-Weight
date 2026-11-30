@@ -12,7 +12,7 @@ w tym cukry               8,2 g     2,5 g
 Błonnik                   6 g       1,8 g
 Białko                    10 g      3 g
 Sól                       0,9 g     0,27 g`;
-    expect(readLabel(text)).toEqual({ values: { kcal: 370, fat: 12, carbs: 50, sugar: 8.2, fiber: 6, protein: 10, salt: 0.9 } });
+    expect(readLabel(text)).toEqual({ values: { kcal: 370, fat: 12, carbs: 50, sugar: 8.2, fiber: 6, protein: 10, salt: 0.9 }, basis: 'per100' });
   });
 
   it('forgives typical OCR mistakes: misread letters, O for 0, energy split over two lines', () => {
@@ -47,7 +47,7 @@ Wartość energetyczna 100 kcal
 Tłuszcz 5 g
 Węglowodany 10 g
 Białko 2,5 g`;
-    expect(readLabel(text)).toEqual({ values: { kcal: 400, fat: 20, carbs: 40, protein: 10 }, portionGrams: 25 });
+    expect(readLabel(text)).toEqual({ values: { kcal: 400, fat: 20, carbs: 40, protein: 10 }, basis: 'per100', portionGrams: 25 });
   });
 
   it('leaves out what it cannot find instead of guessing', () => {
