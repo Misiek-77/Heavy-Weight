@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { recognizeLabel, type OcrProgress } from '../data/labelOcr';
-import { readLabel, type LabelReading } from '../domain/label';
+import { readLabelPasses, trustworthy, type LabelReading } from '../domain/label';
 
 const STAGE_TEXT: Record<OcrProgress['stage'], string> = {
   preparing: 'Przygotowuję zdjęcie…',
@@ -31,9 +31,11 @@ export function LabelPhoto({
     setError(null);
     setProgress({ stage: 'preparing' });
     try {
-      const text = await recognizeLabel(file, setProgress);
+      // A second, slower reading only when the first one does not add up.
+      const passes = await recognizeLabel(file, setProgress, (sofar) => trustworthy(readLabelPasses(sofar).reading));
       setProgress(null);
-      onRead(readLabel(text), text);
+      const { reading, text } = readLabelPasses(passes);
+      onRead(reading, text);
     } catch {
       setProgress(null);
       setError(
@@ -69,7 +71,7 @@ export function LabelPhoto({
       <Sheet open={progress !== null} onClose={() => undefined} title="Odczyt etykiety">
         {progress && (
           <div className="stack" role="status">
-            <p>{STAGE_TEXT[progress.stage]}</p>
+            <p>{progress.stage === 'reading' && (progress.pass ?? 1) > 1 ? 'Czytam jeszcze raz, inaczej…' : STAGE_TEXT[progress.stage]}</p>
             <div className="bar-track" aria-hidden="true">
               <span className="bar-fill" style={{ width: `${Math.round((progress.share ?? (progress.stage === 'preparing' ? 0.05 : 0.15)) * 100)}%` }} />
             </div>
@@ -80,6 +82,14 @@ export function LabelPhoto({
     </>
   );
 }
+
+/**
+ * A label that gives the values of a whole portion and not its weight (catering, ready meals): the values are
+ * kept as if for 100 g, with a portion of exactly 100 g, so that adding one portion adds what the label says.
+ */
+export const WHOLE_PORTION = { name: 'cała porcja', grams: 100 };
+export const PORTION_NOTE =
+  'Etykieta podaje wartości dla całej porcji, bez jej wagi. Wpisałem je w pola „na 100 g” i dodałem porcję „cała porcja” = 100 g, więc 1 porcja to dokładnie to, co na etykiecie.';
 
 /** "kcal, białko i tłuszcz" — what a reading found, for the notice on the check screen. */
 export function foundList(reading: LabelReading): { found: string; missing: string } {

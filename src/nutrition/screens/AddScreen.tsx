@@ -11,7 +11,7 @@ import { lookupBarcode, offNotice, searchProducts, type FoundProduct } from '../
 import { MEALS, type Meal, type Product } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
 import { BarcodeScanner } from './BarcodeScanner';
-import { foundList, LabelPhoto } from './LabelPhoto';
+import { foundList, LabelPhoto, PORTION_NOTE } from './LabelPhoto';
 import { AmountForm, MEAL_LABEL } from './parts';
 import type { ProductDraftState } from './ProductForm';
 
@@ -123,9 +123,10 @@ export function AddScreen() {
             const { found, missing } = foundList(reading);
             toForm({
               label: reading.values,
+              labelPortion: reading.basis === 'portion',
               ocrText: text,
               notice: found
-                ? `Odczytano z etykiety: ${found}${reading.portionGrams ? ` (przeliczone z porcji ${reading.portionGrams} g na 100 g)` : ''}.${missing ? ` Nie znaleziono: ${missing} — wpisz ręcznie.` : ''} Sprawdź wszystko z etykietą i wpisz nazwę.`
+                ? `Odczytano z etykiety: ${found}${reading.portionGrams ? ` (przeliczone z porcji ${reading.portionGrams} g na 100 g)` : ''}.${missing ? ` Nie znaleziono: ${missing} — wpisz ręcznie.` : ''}${reading.basis === 'portion' ? ` ${PORTION_NOTE}` : ''} Sprawdź wszystko z etykietą i wpisz nazwę.`
                 : 'Nie udało się znaleźć wartości na zdjęciu. Spróbuj zdjęcia samej tabeli z bliska albo wpisz wartości ręcznie.',
             });
           }}
