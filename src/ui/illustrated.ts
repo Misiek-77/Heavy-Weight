@@ -159,19 +159,26 @@ export const ANIMATED: ReadonlySet<string> = new Set([
 
 /** Those drawn on a see-through background, stored as PNG instead of JPG. */
 export const CUTOUT: ReadonlySet<string> = new Set([
+  'arnold-press',
   'barbell-curl',
   'bench-press',
   'cable-fly',
   'close-grip-bench-press',
   'db-bench-press',
   'db-fly',
+  'db-shoulder-press',
   'deadlift',
+  'dip',
   'face-pull',
   'incline-bench-press',
   'incline-db-press',
   'lateral-raise',
   'overhead-press',
   'pull-up',
+  'rope-overhead-extension',
+  'skull-crusher',
+  'triceps-pushdown',
+  'upright-row',
 ]);
 
 /** Those that have a muscle chart in public/exercises/muscles. */
