@@ -53,7 +53,8 @@ Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --rea
 `incline-bench-press`, `close-grip-bench-press`, `db-bench-press` i `cable-fly` `0.75 --no-copy`,
 `db-fly 0.72 --no-copy --reach=120`, `dip` i `triceps-pushdown` `0.9 --no-copy`,
 `db-shoulder-press` i `arnold-press` `0.7 --no-copy`, `upright-row`, `skull-crusher` i `rope-overhead-extension`
-`0.75 --no-copy`.
+`0.75 --no-copy`, `romanian-deadlift`, `goblet-squat` i `lunge` `0.9 --no-copy`,
+`bulgarian-split-squat 0.85 --no-copy`.
 Tło nie musi być czystą magentą: siła wycinania jest liczona względem koloru w rogach arkusza.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 
@@ -99,6 +100,22 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-11-30 | `overhead-triceps-extension` | **odrzucone** | w 4. klatce hantel przed twarzą |
 | 2026-11-30 | `triceps-kickback` | **odrzucone** (2 próby) | 1. klatka z ramieniem pionowo w dół, reszta prawie taka sama |
 | 2026-11-30 | `bench-dip` | **odrzucone** | klatki 1–3 prawie takie same |
+| 2026-11-30 | `romanian-deadlift` | wdrożone lokalnie z uwagami | 3. i 4. klatka bliskie; czat 79aa2de32fd6ebee |
+| 2026-11-30 | `squat` | **odrzucone** | 3. klatka wyżej niż 2.; poprawiona próba: limit Gemini |
+| 2026-11-30 | `lunge` | **odrzucone** | 1. klatka już zgięta, 3. i 4. takie same; poprawiona próba: limit Gemini |
+| 2026-11-30 | `goblet-squat` | brak obrazu | limit Gemini |
+| 2026-12-01 | `squat` | **odrzucone** (2 próby) | 2. i 3. klatka tej samej głębokości |
+| 2026-12-01 | `lunge` | wdrożone lokalnie z uwagami (2. próba) | mały krok między 2. a 3. klatką; Gemini dał dwie wersje, wybrana B; czat b050afc8dbb5eddc |
+| 2026-12-01 | `goblet-squat` | wdrożone lokalnie z uwagami | mały krok między 2. a 3. klatką; czat 70d486cfa28a084c |
+| 2026-12-01 | `bulgarian-split-squat` | wdrożone lokalnie z uwagami | mały krok między 2. a 3. klatką; czat bed1e788d9a5cf83 |
+| 2026-12-01 | `sumo-deadlift` | **odrzucone** | zwykły rozstaw stóp, klatki się powtarzają |
+| 2026-12-01 | `good-morning` | **odrzucone** | w 3. klatce tułów wraca do pionu |
+| 2026-12-01 | `hip-thrust` | **odrzucone** | biodra prawie się nie unoszą |
+| 2026-12-01 | `front-squat` | **odrzucone** | sztanga na plecach zamiast z przodu |
+| 2026-12-01 | `standing-calf-raise` | **odrzucone** | cztery prawie takie same klatki |
+| 2026-12-01 | `leg-extension` | **odrzucone** | nogi skaczą w górę i w dół |
+| 2026-12-01 | `leg-curl` | **odrzucone** | 3. klatka niżej niż 2. |
+| 2026-12-01 | `leg-press` | **odrzucone** | inna maszyna, przyciemnione tło |
 
 Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
 generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
