@@ -54,7 +54,7 @@ Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --rea
 `db-fly 0.72 --no-copy --reach=120`, `dip` i `triceps-pushdown` `0.9 --no-copy`,
 `db-shoulder-press` i `arnold-press` `0.7 --no-copy`, `upright-row`, `skull-crusher` i `rope-overhead-extension`
 `0.75 --no-copy`, `romanian-deadlift`, `goblet-squat` i `lunge` `0.9 --no-copy`,
-`bulgarian-split-squat 0.85 --no-copy`, `ez-bar-curl 0.8 --no-copy`, `barbell-row 0.9 --no-copy`.
+`bulgarian-split-squat 0.85 --no-copy`, `ez-bar-curl 0.8 --no-copy`, `barbell-row 0.9 --no-copy`, `ab-wheel` i `kettlebell-swing` `0.9 --no-copy`.
 Tło nie musi być czystą magentą: siła wycinania jest liczona względem koloru w rogach arkusza.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 
@@ -125,6 +125,12 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-12-01 | `lat-pulldown` | **odrzucone** | w 3. klatce drążek wyżej niż w 2. |
 | 2026-12-01 | `chin-up` | **odrzucone** | ciało prawie się nie unosi |
 | 2026-12-01 | `shrug` | **odrzucone** | siedem postaci zamiast czterech |
+| 2026-12-01 | `ab-wheel` | wdrożone lokalnie z uwagami | kółko stoi w miejscu, a kolana cofają się w dolnych klatkach; czat d1c649edf8cf3d83 |
+| 2026-12-01 | `kettlebell-swing` | wdrożone lokalnie | czat fd971c5c2c0f4a04 |
+| 2026-12-01 | `russian-twist` | **odrzucone po imporcie** | w 3. i 4. klatce nogi i biodra narysowane w innym miejscu, animacja skacze; 1. i 2. klatka bliskie; czat 63a4c8389f98417f |
+| 2026-12-01 | `crunch` | **odrzucone** | cztery prawie takie same klatki |
+| 2026-12-01 | `hanging-leg-raise` | **odrzucone** | 2. i 3. klatka prawie takie same, nogi nie dochodzą do poziomu |
+| 2026-12-01 | `back-extension` | **odrzucone** | ławka różna w klatkach; po nim limit Gemini (odnowienie 21:23) |
 
 Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
 generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
