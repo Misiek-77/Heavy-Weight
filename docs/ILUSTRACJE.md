@@ -54,7 +54,7 @@ Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --rea
 `db-fly 0.72 --no-copy --reach=120`, `dip` i `triceps-pushdown` `0.9 --no-copy`,
 `db-shoulder-press` i `arnold-press` `0.7 --no-copy`, `upright-row`, `skull-crusher` i `rope-overhead-extension`
 `0.75 --no-copy`, `romanian-deadlift`, `goblet-squat` i `lunge` `0.9 --no-copy`,
-`bulgarian-split-squat 0.85 --no-copy`.
+`bulgarian-split-squat 0.85 --no-copy`, `ez-bar-curl 0.8 --no-copy`, `barbell-row 0.9 --no-copy`.
 Tło nie musi być czystą magentą: siła wycinania jest liczona względem koloru w rogach arkusza.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 
@@ -116,6 +116,15 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-12-01 | `leg-extension` | **odrzucone** | nogi skaczą w górę i w dół |
 | 2026-12-01 | `leg-curl` | **odrzucone** | 3. klatka niżej niż 2. |
 | 2026-12-01 | `leg-press` | **odrzucone** | inna maszyna, przyciemnione tło |
+| 2026-12-01 | `ez-bar-curl` | wdrożone lokalnie z uwagami | mały krok między 2. a 3. klatką; czat 82e2be6c59c1455b |
+| 2026-12-01 | `barbell-row` | wdrożone lokalnie z uwagami (3. próba) | małe kroki w pierwszych klatkach, tułów stoi; czat d3e92cb05c39e5b4 |
+| 2026-12-01 | `db-curl` | **odrzucone** | 1. i 2. klatka prawie takie same, ręce niesymetryczne |
+| 2026-12-01 | `hammer-curl` | **odrzucone** | siedem postaci zamiast czterech |
+| 2026-12-01 | `preacher-curl` | **odrzucone** | 3. i 4. klatka takie same |
+| 2026-12-01 | `db-row` | **odrzucone** | 3. klatka niżej niż 2. |
+| 2026-12-01 | `lat-pulldown` | **odrzucone** | w 3. klatce drążek wyżej niż w 2. |
+| 2026-12-01 | `chin-up` | **odrzucone** | ciało prawie się nie unosi |
+| 2026-12-01 | `shrug` | **odrzucone** | siedem postaci zamiast czterech |
 
 Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
 generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
