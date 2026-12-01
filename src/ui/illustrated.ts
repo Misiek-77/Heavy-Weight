@@ -159,6 +159,7 @@ export const ANIMATED: ReadonlySet<string> = new Set([
 
 /** Those drawn on a see-through background, stored as PNG instead of JPG. */
 export const CUTOUT: ReadonlySet<string> = new Set([
+  'ab-wheel',
   'arnold-press',
   'barbell-curl',
   'barbell-row',
@@ -176,6 +177,7 @@ export const CUTOUT: ReadonlySet<string> = new Set([
   'goblet-squat',
   'incline-bench-press',
   'incline-db-press',
+  'kettlebell-swing',
   'lateral-raise',
   'lunge',
   'overhead-press',
