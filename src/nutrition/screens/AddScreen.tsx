@@ -12,7 +12,8 @@ import { MEALS, type Meal, type Product } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
 import { BarcodeScanner } from './BarcodeScanner';
 import { foundList, LabelPhoto, PORTION_NOTE } from './LabelPhoto';
-import { AmountForm, MEAL_LABEL } from './parts';
+import { AmountForm, MEAL_LABEL, QuickForm } from './parts';
+import { quickEntry } from '../domain/quick';
 import type { ProductDraftState } from './ProductForm';
 import { latestCall } from '../../ui/latestCall';
 
@@ -26,6 +27,7 @@ export function AddScreen() {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Product | null>(() => store.products.find((p) => p.id === params.get('produkt')) ?? null);
   const [scanning, setScanning] = useState(false);
+  const [quick, setQuick] = useState(false);
   const [looking, setLooking] = useState<string | null>(null);
   /** Open Food Facts search for the current words: null before asking. */
   const [beginSearch] = useState(latestCall);
@@ -140,6 +142,13 @@ export function AddScreen() {
           Nowe danie
         </button>
       </div>
+      <button type="button" className="btn btn-block quick-add" onClick={() => {
+        giveUpLookup();
+        setQuick(true);
+      }}>
+        <Icon name="bolt" />
+        Szybki wpis kcal
+      </button>
       {looking && (
         <p className="note" role="status" style={{ marginTop: 12 }}>
           Szukam produktu {looking} w bazie…{' '}
@@ -262,6 +271,17 @@ export function AddScreen() {
         )}
       </section>
 
+      <Sheet open={quick} onClose={() => setQuick(false)} title="Szybki wpis kcal">
+        {quick && (
+          <QuickForm
+            submitLabel={`Dodaj do: ${MEAL_LABEL[meal].toLowerCase()}`}
+            onSubmit={(values) => {
+              store.saveEntry(quickEntry(values, { id: newId(), date, meal, createdAt: new Date().toISOString() }));
+              navigate(back);
+            }}
+          />
+        )}
+      </Sheet>
       <Sheet open={scanning} onClose={() => setScanning(false)} title="Skanuj kod kreskowy">
         {scanning && <BarcodeScanner onCode={(code) => void onCode(code)} />}
       </Sheet>

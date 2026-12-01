@@ -1,5 +1,6 @@
 import { csvField as field } from '../../data/csvField';
 import { entryNutrients } from '../domain/nutrients';
+import { isQuick } from '../domain/quick';
 import { MEALS, type DiaryEntry } from '../domain/types';
 
 const MEAL_NAME = { breakfast: 'Śniadanie', lunch: 'Obiad', dinner: 'Kolacja', snack: 'Przekąski' } as const;
@@ -20,7 +21,8 @@ export function diaryCsv(entries: DiaryEntry[]): string {
   for (const e of sorted) {
     const n = entryNutrients(e);
     lines.push(
-      [e.date, MEAL_NAME[e.meal], e.name, decimal(e.grams), decimal(n.kcal, 0), decimal(n.protein), decimal(n.fat), decimal(n.carbs), decimal(n.fiber), decimal(n.sugar), decimal(n.salt, 2)]
+      // A quick entry has no real amount, only its energy and macros.
+      [e.date, MEAL_NAME[e.meal], e.name, isQuick(e) ? '' : decimal(e.grams),decimal(n.kcal, 0), decimal(n.protein), decimal(n.fat), decimal(n.carbs), decimal(n.fiber), decimal(n.sugar), decimal(n.salt, 2)]
         .map(field)
         .join(';'),
     );

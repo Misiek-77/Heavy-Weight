@@ -2,7 +2,8 @@ import type React from 'react';
 import { useState } from 'react';
 import { formatGrams, formatWhole } from '../../ui/format';
 import { NumberField } from '../../ui/NumberField';
-import { forGrams } from '../domain/nutrients';
+import { forGrams, kcalFromMacros } from '../domain/nutrients';
+import type { QuickValues } from '../domain/quick';
 import type { Goals, Nutrients, Product } from '../domain/types';
 
 export const MEAL_LABEL = { breakfast: 'Śniadanie', lunch: 'Obiad', dinner: 'Kolacja', snack: 'Przekąski' } as const;
@@ -123,6 +124,78 @@ export function AmountForm({
     </form>
   );
 }
+
+/** Energy and macros written in directly, for a meal out or anything without a product to pick. */
+export function QuickForm({
+  initial,
+  submitLabel,
+  onSubmit,
+  onRemove,
+}: {
+  initial?: QuickValues;
+  submitLabel: string;
+  onSubmit(values: QuickValues): void;
+  onRemove?(): void;
+}) {
+  const [v, setV] = useState<QuickValues>(() => {
+    const round = (n: number) => Math.round(n * 10) / 10;
+    return initial
+      ? { name: initial.name, kcal: Math.round(initial.kcal), protein: round(initial.protein), fat: round(initial.fat), carbs: round(initial.carbs) }
+      : { name: '', kcal: 0, protein: 0, fat: 0, carbs: 0 };
+  });
+  const set = (key: keyof Omit<QuickValues, 'name'>) => (n: number) => setV((x) => ({ ...x, [key]: n }));
+  const fromMacros = kcalFromMacros({ kcal: 0, protein: v.protein, fat: v.fat, carbs: v.carbs });
+  return (
+    <form
+      className="stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (v.kcal > 0) onSubmit(v);
+      }}
+    >
+      <label className="field">
+        <span>Co to było (opcjonalnie)</span>
+        <input className="input" type="text" placeholder="np. Pizza na mieście" value={v.name} onChange={(e) => setV((x) => ({ ...x, name: e.target.value }))} />
+      </label>
+      <label className="field">
+        <span>Energia (kcal)</span>
+        <NumberField label="Energia w kcal" value={v.kcal} onChange={set('kcal')} />
+      </label>
+      <div className="quick-macros">
+        <label className="field">
+          <span>Białko (g)</span>
+          <NumberField label="Białko w gramach" value={v.protein} onChange={set('protein')} />
+        </label>
+        <label className="field">
+          <span>Tłuszcz (g)</span>
+          <NumberField label="Tłuszcz w gramach" value={v.fat} onChange={set('fat')} />
+        </label>
+        <label className="field">
+          <span>Węglow. (g)</span>
+          <NumberField label="Węglowodany w gramach" value={v.carbs} onChange={set('carbs')} />
+        </label>
+      </div>
+      {v.kcal === 0 && fromMacros > 0 ? (
+        <button type="button" className="btn btn-quiet btn-block" onClick={() => setV((x) => ({ ...x, kcal: Math.round(fromMacros) }))}>
+          Wpisz {formatWhole(fromMacros)} kcal z makroskładników
+        </button>
+      ) : (
+        <p className="muted small">Makroskładniki są opcjonalne. Bez nich wpis liczy się tylko do kalorii.</p>
+      )}
+      <button type="submit" className="btn btn-primary btn-block" disabled={!(v.kcal > 0)}>
+        {submitLabel}
+      </button>
+      {onRemove && (
+        <button type="button" className="btn btn-danger btn-quiet btn-block" onClick={onRemove}>
+          Usuń z dziennika
+        </button>
+      )}
+    </form>
+  );
+}
+
+/** "B 32 · T 18 · W 60": the macros of a meal or entry in one short line. */
+export const macroLine = (n: Pick<Nutrients, 'protein' | 'fat' | 'carbs'>) => `B ${formatGrams(n.protein)} · T ${formatGrams(n.fat)} · W ${formatGrams(n.carbs)}`;
 
 /** An illustration with a short message, for screens with nothing on them yet. */
 export function EmptyArt({ image, title, children }: { image: 'meal' | 'products' | 'progress'; title: string; children?: React.ReactNode }) {

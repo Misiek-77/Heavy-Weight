@@ -12,7 +12,8 @@ import { dayTotals, entryNutrients, goalsForDay } from '../domain/nutrients';
 import { MEALS, type DiaryEntry, type Meal } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
 import { useTrainingLink } from '../state/training';
-import { AmountForm, EmptyArt, KcalRing, MacroBars, MEAL_LABEL } from './parts';
+import { AmountForm, EmptyArt, KcalRing, macroLine, MacroBars, MEAL_LABEL, QuickForm } from './parts';
+import { isQuick, quickEntry, quickValues } from '../domain/quick';
 
 /** The diary of one day: energy and macros against the goals, and what was eaten at each meal. */
 export function TodayScreen() {
@@ -110,7 +111,12 @@ export function TodayScreen() {
           <section className="section meal" key={meal}>
             <div className="meal-head">
               <h2 className="label">{MEAL_LABEL[meal]}</h2>
-              <span className="muted small">{formatWhole(totals.meals[meal].kcal)} kcal</span>
+              {entries.length > 0 && (
+                <span className="meal-sum">
+                  <strong>{formatWhole(totals.meals[meal].kcal)} kcal</strong>
+                  <span className="muted small">{macroLine(totals.meals[meal])}</span>
+                </span>
+              )}
             </div>
             {entries.length > 0 && (
               <ul className="list">
@@ -122,7 +128,7 @@ export function TodayScreen() {
                         <span className="item-main">
                           <span className="item-title">{e.name}</span>
                           <span className="item-sub">
-                            {formatGrams(e.grams)} g · B {formatGrams(n.protein)} · T {formatGrams(n.fat)} · W {formatGrams(n.carbs)}
+                            {isQuick(e) ? 'Szybki wpis' : `${formatGrams(e.grams)} g`} · {macroLine(n)}
                           </span>
                         </span>
                         <span className="item-end">{formatWhole(n.kcal)} kcal</span>
@@ -212,7 +218,21 @@ export function TodayScreen() {
         )}
       </Sheet>
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing?.name ?? ''}>
-        {editing && (
+        {editing && isQuick(editing) && (
+          <QuickForm
+            initial={quickValues(editing)}
+            submitLabel="Zapisz"
+            onSubmit={(values) => {
+              store.saveEntry(quickEntry(values, editing));
+              setEditing(null);
+            }}
+            onRemove={() => {
+              store.removeEntry(editing.id);
+              setEditing(null);
+            }}
+          />
+        )}
+        {editing && !isQuick(editing) && (
           <AmountForm
             product={{ name: editing.name, per100: editing.per100, portions: store.products.find((p) => p.id === editing.productId)?.portions ?? [] }}
             initialGrams={editing.grams}
