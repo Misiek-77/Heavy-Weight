@@ -14,6 +14,7 @@ import { BarcodeScanner } from './BarcodeScanner';
 import { foundList, LabelPhoto, PORTION_NOTE } from './LabelPhoto';
 import { AmountForm, MEAL_LABEL } from './parts';
 import type { ProductDraftState } from './ProductForm';
+import { latestCall } from '../../ui/latestCall';
 
 /** Picks what was eaten for a meal: from the person's products, by barcode, or as a new product. */
 export function AddScreen() {
@@ -27,6 +28,7 @@ export function AddScreen() {
   const [scanning, setScanning] = useState(false);
   const [looking, setLooking] = useState<string | null>(null);
   /** Open Food Facts search for the current words: null before asking. */
+  const [beginSearch] = useState(latestCall);
   const [online, setOnline] = useState<{ query: string; state: 'searching' | 'offline' | 'error' | FoundProduct[] } | null>(null);
   /** Number of the barcode lookup whose answer is still wanted; anything else the person does moves it on. */
   const lookup = useRef(0);
@@ -62,9 +64,11 @@ export function AddScreen() {
 
   async function searchOnline() {
     const q = query.trim();
+    const isLatest = beginSearch();
     setOnline({ query: q, state: 'searching' });
     const result = await searchProducts(q, new Date().toISOString());
-    setOnline({ query: q, state: result.kind === 'found' ? result.products : result.kind });
+    // A slower answer to an earlier search must not replace the one for the words now in the field.
+    if (isLatest()) setOnline({ query: q, state: result.kind === 'found' ? result.products : result.kind });
   }
 
   const toForm = (state: ProductDraftState) => navigate('/dieta/produkt/nowy', { state: { ...state, meal, date } });

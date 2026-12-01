@@ -9,6 +9,7 @@ import { Icon } from '../ui/Icon';
 import { saveFile } from '../ui/saveFile';
 import { drawSummaryCard } from '../ui/shareCard';
 import { useToday } from '../ui/useToday';
+import { datedFileName } from '../ui/fileName';
 
 const KIND_LABEL: Record<PeriodKind, string> = { week: 'Tydzień', month: 'Miesiąc', year: 'Rok' };
 const PREVIOUS_LABEL: Record<PeriodKind, string> = { week: 'poprzedni tydzień', month: 'poprzedni miesiąc', year: 'poprzedni rok' };
@@ -52,7 +53,7 @@ export function SummaryScreen() {
         ],
         top: summary.topExercises.map((e) => `${store.exerciseName(e.exerciseId)} · ${plural(e.sets, 'seria', 'serie', 'serii')}`),
       });
-      await saveFile(card, `trening-podsumowanie-${kind}-${period.from.toISOString().slice(0, 10)}.jpg`, `Podsumowanie: ${periodTitle(period)}`);
+      await saveFile(card, datedFileName(`trening-podsumowanie-${kind}`, period.from, 'jpg'), `Podsumowanie: ${periodTitle(period)}`);
     } finally {
       setSharing(false);
     }

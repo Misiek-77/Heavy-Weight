@@ -72,16 +72,6 @@ describe('backup', () => {
     ['an unknown muscle group', tampered((f) => (f.data.exercises[0].muscleGroup = 'łydki'))],
     ['an exercise without a name', tampered((f) => (f.data.exercises[0].name = ''))],
     ['a zero rest time', tampered((f) => (f.data.settings.restSeconds = 0))],
-    [
-      'two active workouts',
-      tampered((f) => {
-        const active = { ...f.data.workouts[0], finishedAt: undefined };
-        f.data.workouts = [
-          { ...active, id: 'a' },
-          { ...active, id: 'b' },
-        ];
-      }),
-    ],
   ])('rejects %s', (_label, text) => {
     const result = parseBackup(text);
     expect(result.ok).toBe(false);
@@ -143,5 +133,39 @@ describe('backup dates', () => {
     // Either refused or dropped: what must not happen is a date that cannot be shown.
     const dates = result.ok ? [...result.data.workouts.flatMap((w) => [w.startedAt, w.finishedAt]), result.data.settings.lastBackupAt] : [];
     expect(dates.filter((d) => d !== undefined && Number.isNaN(Date.parse(d)))).toEqual([]);
+  });
+});
+
+describe('a backup with more than one workout in progress', () => {
+  const open = (id: string, startedAt: string, done: boolean) => ({
+    id,
+    name: id,
+    startedAt,
+    updatedAt: startedAt,
+    entries: [{ exerciseId: SEED_EXERCISES[0].id, sets: [{ weight: 50, reps: 5, done }] }],
+  });
+
+  it('still imports: the newest stays in progress, older ones are closed as "Zakończ" would close them', () => {
+    const file = serializeBackup(
+      { ...data, workouts: [...data.workouts, open('old', '2026-02-10T10:00:00.000Z', true), open('new', '2026-02-12T10:00:00.000Z', false)] },
+      NOW,
+    );
+    const result = parseBackup(file);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const unfinished = result.data.workouts.filter((w) => !w.finishedAt);
+    expect(unfinished.map((w) => w.id)).toEqual(['new']);
+    const closed = result.data.workouts.find((w) => w.id === 'old');
+    expect(closed?.finishedAt).toBe('2026-02-10T10:00:00.000Z');
+    expect(closed?.entries[0].sets).toEqual([{ weight: 50, reps: 5, done: true }]);
+  });
+
+  it('drops an older one with nothing done, as finishing it would', () => {
+    const file = serializeBackup(
+      { ...data, workouts: [open('empty', '2026-02-10T10:00:00.000Z', false), open('new', '2026-02-12T10:00:00.000Z', false)] },
+      NOW,
+    );
+    const result = parseBackup(file);
+    expect(result.ok && result.data.workouts.map((w) => w.id)).toEqual(['new']);
   });
 });

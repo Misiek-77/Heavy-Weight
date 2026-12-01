@@ -10,6 +10,7 @@ import { diaryCsv } from '../data/csv';
 import { goalsFromWeight } from '../domain/nutrients';
 import type { Goals, NutritionData } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
+import { datedFileName } from '../../ui/fileName';
 
 type Message = { kind: 'ok' | 'error'; text: string } | null;
 
@@ -36,7 +37,7 @@ export function SettingsScreen() {
     const { products, entries, weights, water, settings } = store;
     const result = await saveFile(
       new Blob([serializeBackup({ products, entries, weights, water, settings }, now)], { type: 'application/json' }),
-      `dieta-kopia-${now.slice(0, 10)}.json`,
+      datedFileName('dieta-kopia', new Date(now), 'json'),
       'Kopia zapasowa diety',
     );
     if (result === 'cancelled') return;
@@ -161,7 +162,7 @@ export function SettingsScreen() {
           onClick={async () => {
             const result = await saveFile(
               new Blob([diaryCsv(store.entries)], { type: 'text/csv;charset=utf-8' }),
-              `dieta-dziennik-${new Date().toISOString().slice(0, 10)}.csv`,
+              datedFileName('dieta-dziennik', new Date(), 'csv'),
               'Dziennik diety',
             );
             if (result !== 'cancelled') setMessage({ kind: 'ok', text: 'Dziennik został zapisany jako plik CSV (do Excela lub Arkuszy Google).' });
