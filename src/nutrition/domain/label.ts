@@ -54,7 +54,7 @@ const plain = (s: string) => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD'
  * word appears inside the text, allowing for OCR slips.
  */
 function within(word: string, text: string): number {
-  let prev = new Array(text.length + 1).fill(0);
+  let prev: number[] = Array.from({ length: text.length + 1 }, () => 0);
   for (let i = 1; i <= word.length; i++) {
     const cur = [i];
     for (let j = 1; j <= text.length; j++)
@@ -158,7 +158,7 @@ function numbersIn(line: string): Token[] {
     const value = parseFloat(text);
     let unit = (m[2] ?? '').toLowerCase();
     if (unit === 'q') unit = 'g';
-    else if (unit.startsWith('k') && unit !== 'kcal' && unit !== 'kj') unit = /^kc/.test(unit) ? 'kcal' : /j/.test(unit) ? 'kj' : 'k';
+    else if (unit.startsWith('k') && unit !== 'kcal' && unit !== 'kj') unit = unit.startsWith('kc') ? 'kcal' : /j/.test(unit) ? 'kj' : 'k';
     if (Number.isFinite(value)) out.push({ text, value, unit });
   }
   return out;
@@ -281,7 +281,7 @@ export function readLabel(ocrText: string): LabelReading {
   // The energy row: by its name, or else the line with a kJ figure (its name lost at the edge of the photo).
   let energyAt = lines.findIndex((l) => lineKey(l) === 'energy' && numbersIn(l).length + numbersIn(lines[lines.indexOf(l) + 1] ?? '').length > 0);
   if (energyAt < 0) energyAt = lines.findIndex((l) => lineKey(l) === 'energy');
-  const energyUnit = (l: string) => !/menu|posilk|diet|dzienn/.test(l) && numbersIn(l).some((n) => /^k/.test(n.unit) && n.value >= 20);
+  const energyUnit = (l: string) => !/menu|posilk|diet|dzienn/.test(l) && numbersIn(l).some((n) => n.unit.startsWith('k') && n.value >= 20);
   if (energyAt < 0) energyAt = lines.findIndex(energyUnit);
   let kcal = energyAt >= 0 ? energyFrom(lines, energyAt) : undefined;
 

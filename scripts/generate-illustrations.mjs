@@ -88,7 +88,7 @@ async function requestImage(key, apiKey, reference) {
         body: JSON.stringify(body),
       });
     } catch (error) {
-      if (attempt >= ATTEMPTS) throw new Error(`network error: ${error.message}`);
+      if (attempt >= ATTEMPTS) throw new Error(`network error: ${error.message}`, { cause: error });
       await sleep(2000 * 2 ** attempt);
       continue;
     }

@@ -54,8 +54,10 @@ export async function preparePhoto(file: Blob): Promise<HTMLCanvasElement> {
   const total = d.length / 4;
   let low = 0;
   let high = 255;
-  for (let acc = 0; low < 255 && (acc += histogram[low]) < total * 0.02; ) low++;
-  for (let acc = 0; high > 0 && (acc += histogram[high]) < total * 0.02; ) high--;
+  let below = histogram[0];
+  while (low < 255 && below < total * 0.02) below += histogram[++low];
+  let above = histogram[255];
+  while (high > 0 && above < total * 0.02) above += histogram[--high];
   const span = Math.max(1, high - low);
   for (let i = 0; i < d.length; i += 4) {
     const v = Math.max(0, Math.min(255, Math.round(((d[i] - low) * 255) / span)));
