@@ -56,8 +56,13 @@ Parsery (`data/backup.ts`, `nutrition/data/backup.ts`) sprawdzają każde pole i
 
 ## Testy
 
-`npm test` sprawdza logikę i parsery. **Ekrany nie mają testów automatycznych**: zmiany w interfejsie trzeba obejrzeć
+`npm test` sprawdza logikę i parsery oraz w `src/test/app.screens.test.tsx` klika po ekranach całej aplikacji
+(jsdom, IndexedDB w pamięci): każdy główny ekran się otwiera, szybki wpis kcal trafia do posiłku, trening z planu
+da się odrzucić. Nowe testy ekranów korzystają z `renderApp` z `src/test/screens.tsx`. Wygląd i tak trzeba obejrzeć
 w przeglądarce, także przy szerokości 320 px.
+
+`npm run lint` (oxlint, ustawienia w `.oxlintrc.json`) szuka błędów w kodzie; uruchamia się też przed każdą publikacją.
+ESLint nie jest użyty, bo `typescript-eslint` nie obsługuje TypeScript 7.
 
 ## Znane ograniczenia i dług
 
@@ -68,7 +73,7 @@ w przeglądarce, także przy szerokości 320 px.
   został w wersji 5, bo odczyt etykiet jest dostrojony do jej wyników; zmiana wersji wymaga ponownego sprawdzenia
   na zdjęciach testowych. `npm audit` zgłasza kilka uwag tylko w narzędziach deweloperskich.
 - Duże pliki ekranów (`ActiveWorkout.tsx`, `Progress.tsx`, `Settings.tsx`) proszą się o podział.
-- Nie ma lintera ani automatycznego formatowania.
+- Nie ma automatycznego formatowania.
 - Paczka offline ma ok. 16 MB, głównie ilustracje.
 
 `docs/superpowers/` to pierwotny projekt i plan z początku prac; zostawione jako historia, nie opisują stanu obecnego.

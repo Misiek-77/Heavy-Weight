@@ -180,8 +180,8 @@ const aligned = frames.map((frame, i) => (i === ref ? frame : fit(frame)));
 // Below the line where nothing moves every frame takes the first one's pixels, blended over a short band.
 const SAME_FROM = Math.round(MARGIN + quarter * still);
 const BAND = 30;
-for (let i = 0; i < 4 && copyStill; i++) {
-  if (i === ref) continue;
+for (let i = 0; i < 4; i++) {
+  if (!copyStill || i === ref) continue;
   const a = aligned[i].bitmap.data;
   const r = aligned[ref].bitmap.data;
   for (let y = SAME_FROM - BAND; y < half; y++) {
