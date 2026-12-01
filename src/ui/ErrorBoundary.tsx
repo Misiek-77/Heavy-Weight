@@ -3,6 +3,7 @@ import { buildFullBackup } from '../data/fullBackup';
 import { createIdbRepository } from '../data/idbRepository';
 import { createNutritionRepository } from '../nutrition/data/repository';
 import { saveFile } from './saveFile';
+import { datedFileName } from './fileName';
 
 /**
  * Without this, one error while drawing leaves a blank page, and with it no way to reach the data. Here the
@@ -40,7 +41,7 @@ function Rescue() {
     try {
       const result = await saveFile(
         new Blob([await rescueBackup()], { type: 'application/json' }),
-        `trening-i-dieta-kopia-${new Date().toISOString().slice(0, 10)}.json`,
+        datedFileName('trening-i-dieta-kopia', new Date(), 'json'),
         'Kopia zapasowa: wszystko',
       );
       if (result !== 'cancelled') setMessage('Kopia zapisana.');

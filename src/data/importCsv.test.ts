@@ -118,3 +118,18 @@ describe('names outside the English alphabet, and rows that cannot be imported',
     expect(r.ok && [r.value.droppedSets, r.value.droppedExercises]).toEqual([2, ['Running']]);
   });
 });
+
+describe('a long history file', () => {
+  it('imports tens of thousands of rows quickly', () => {
+    const header = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE';
+    const rows: string[] = [];
+    for (let day = 0; day < 2000; day++) {
+      const date = new Date(Date.UTC(2015, 0, 1) + day * 86_400_000).toISOString().slice(0, 10);
+      for (let set = 1; set <= 20; set++) rows.push(`${date} 18:00:00,Push,1h,Bench Press (Barbell),${set},60,8,0,0,,,`);
+    }
+    const started = performance.now();
+    const result = importHistoryCsv([header, ...rows].join('\n'), { exercises: [], workouts: [] }, 'kg', '2026-01-01T00:00:00.000Z');
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(result.ok && result.value.workouts.length).toBe(2000);
+  });
+});

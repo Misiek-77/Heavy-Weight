@@ -15,6 +15,7 @@ import { formatClock, plural } from '../ui/format';
 import { Icon } from '../ui/Icon';
 import { saveFile } from '../ui/saveFile';
 import { Confirm, Sheet } from '../ui/Sheet';
+import { datedFileName } from '../ui/fileName';
 
 const REST_STEP = 15;
 const REST_MIN = 15;
@@ -69,7 +70,7 @@ export function SettingsScreen() {
     } else text = serializeBackup(data, at);
     const result = await saveFile(
       new Blob([text], { type: 'application/json' }),
-      `${both ? 'trening-i-dieta' : 'trening'}-kopia-${now.toISOString().slice(0, 10)}.json`,
+      datedFileName(`${both ? 'trening-i-dieta' : 'trening'}-kopia`, now, 'json'),
       both ? 'Kopia zapasowa: treningi i dieta' : 'Kopia zapasowa treningów',
     );
     if (result === 'cancelled') return;
@@ -86,7 +87,7 @@ export function SettingsScreen() {
     const csv = historyCsv(store.workouts, store.exercises, store.settings.unit);
     const result = await saveFile(
       new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-      `trening-historia-${new Date().toISOString().slice(0, 10)}.csv`,
+      datedFileName('trening-historia', new Date(), 'csv'),
       'Historia treningów',
     );
     if (result !== 'cancelled') setMessage({ kind: 'ok', text: 'Historia została zapisana jako plik CSV.' });

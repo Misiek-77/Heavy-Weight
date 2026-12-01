@@ -13,6 +13,7 @@ import {
   type WorkoutSet,
 } from '../domain/types';
 
+import { finishWorkout } from '../domain/workout';
 import { COMBINED_APP } from './backupFormat';
 
 const APP = 'trening';
@@ -147,6 +148,22 @@ function goal(v: unknown, exerciseIds: Set<string>): Goal {
   return { id: v.id, kind: 'frequency', perWeek: v.perWeek as number };
 }
 
+/**
+ * The app shows one workout in progress. A file with several (started in two browser tabs, say) keeps the newest
+ * one going and closes the older ones as "Zakończ" would: done sets stay, a workout with none is left out. Refusing
+ * the whole file instead would leave the person with a backup that can never be restored.
+ */
+function oneInProgress(workouts: Workout[]): Workout[] {
+  const open = workouts.filter((w) => !w.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  if (open.length <= 1) return workouts;
+  const older = new Set(open.slice(1));
+  return workouts.flatMap((w) => {
+    if (!older.has(w)) return [w];
+    const closed = finishWorkout(w, isMoment(w.updatedAt) && w.updatedAt > w.startedAt ? w.updatedAt : w.startedAt);
+    return closed ? [closed] : [];
+  });
+}
+
 /** Validates a backup file. Never throws; on failure the error is a message for the user. */
 export function parseBackup(text: string): BackupResult {
   let file: unknown;
@@ -179,10 +196,9 @@ export function parseBackup(text: string): BackupResult {
     const exercises = d.exercises.map(exercise);
     const ids = new Set(exercises.map((e) => e.id));
     check(ids.size === exercises.length, 'Plik zawiera zduplikowane ćwiczenia.');
-    const workouts = d.workouts.map((w) => workout(w, ids));
+    const workouts = oneInProgress(d.workouts.map((w) => workout(w, ids)));
     const plans = d.plans.map(plan);
     const planIds = new Set(plans.map((p) => p.id));
-    check(workouts.filter((w) => !w.finishedAt).length <= 1, 'Plik zawiera więcej niż jeden niezakończony trening.');
     // Backups made before body measurements existed simply have none.
     check(d.measurements === undefined || Array.isArray(d.measurements), 'Plik zawiera niepoprawne pomiary ciała.');
     const measurements = (d.measurements ?? []).map(measurement);

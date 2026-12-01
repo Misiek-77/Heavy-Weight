@@ -251,6 +251,12 @@ function readRows(table: string[][], strongUnit: WeightUnit): { source: CsvSourc
   return null;
 }
 
+function groupInto<T>(groups: Map<string, T[]>, key: string, item: T) {
+  const list = groups.get(key);
+  if (list) list.push(item);
+  else groups.set(key, [item]);
+}
+
 /**
  * Turns a history export from Strong or Hevy into workouts for this app. Exercises are matched to the built-in
  * ones by their English name, or to the person's own exercises by name; anything else becomes a new exercise
@@ -288,11 +294,12 @@ export function importHistoryCsv(text: string, existing: { exercises: Exercise[]
   };
 
   const rowsByExercise = new Map<string, Row[]>();
-  for (const r of read.rows) rowsByExercise.set(key(r.exercise), [...(rowsByExercise.get(key(r.exercise)) ?? []), r]);
+  // Grouped by pushing, not by copying the list each time: an export of years of training has tens of thousands of rows.
+  for (const r of read.rows) groupInto(rowsByExercise, key(r.exercise), r);
 
   const taken = new Set(existing.workouts.map((w) => w.startedAt));
   const groups = new Map<string, Row[]>();
-  for (const r of read.rows) groups.set(r.workoutKey, [...(groups.get(r.workoutKey) ?? []), r]);
+  for (const r of read.rows) groupInto(groups, r.workoutKey, r);
 
   const workouts: Workout[] = [];
   let skipped = 0;
