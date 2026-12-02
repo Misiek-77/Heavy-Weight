@@ -70,9 +70,8 @@ ESLint nie jest użyty, bo `typescript-eslint` nie obsługuje TypeScript 7.
 
 - Wyszukiwanie po nazwie w Open Food Facts zależy od ich usługi, która bywa niedostępna dla stron (503, brak CORS).
 - Silnik OCR (Tesseract) jest pobierany z jsDelivr w ustalonej wersji, bez sprawdzania sumy kontrolnej.
-- Zależności zaktualizowane 1.12.2026: React 19, React Router 7, Vite 8, Vitest 5, vite-plugin-pwa 2. Tesseract
-  został w wersji 5, bo odczyt etykiet jest dostrojony do jej wyników; zmiana wersji wymaga ponownego sprawdzenia
-  na zdjęciach testowych. `npm audit` zgłasza kilka uwag tylko w narzędziach deweloperskich.
+- Zależności zaktualizowane 1.12.2026: React 19, React Router 7, Vite 8, Vitest 5, vite-plugin-pwa 2. Tesseract 7 (od 2.12.2026): na 9 zdjęciach testowych etykiet czyta tyle samo co wersja 5 (47 z 55 wartości). Przy
+  kolejnej zmianie wersji trzeba to sprawdzić ponownie na tych samych zdjęciach. `npm audit` zgłasza kilka uwag tylko w narzędziach deweloperskich.
 - Paczka offline ma ok. 16 MB, głównie ilustracje.
 
 `docs/superpowers/` to pierwotny projekt i plan z początku prac; zostawione jako historia, nie opisują stanu obecnego.
