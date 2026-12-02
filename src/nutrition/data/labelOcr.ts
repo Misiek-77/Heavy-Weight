@@ -142,7 +142,10 @@ export async function recognizeLabel(
       passNumber = n + 1;
       await w.setParameters({ tessedit_pageseg_mode: pass.mode as never });
       const { data } = await w.recognize(scaled(canvas, pass.side), {}, { text: true, blocks: true });
-      const words = (data.words ?? []).map((x) => ({ text: x.text, ...x.bbox }));
+      // Every word with its box, from the block → paragraph → line → word tree.
+      const words = (data.blocks ?? []).flatMap((b) =>
+        b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words.map((x) => ({ text: x.text, ...x.bbox })))),
+      );
       passes.push({ text: data.text, rows: rowsFromWords(words) });
       if (enough(passes)) break;
     }
