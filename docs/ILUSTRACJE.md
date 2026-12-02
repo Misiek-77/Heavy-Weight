@@ -149,9 +149,33 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-12-02 | `cable-hammer-curl` | **odrzucone** | dodatkowy wyciąg w części klatek |
 | 2026-12-02 | `cable-crunch` | **odrzucone** | białe linie podziału i numery klatek |
 | 2026-12-02 | `shrug` | **odrzucone** (2. próba) | cztery prawie takie same klatki, w 3. brak zieleni |
+| 2026-12-02 | `stationary-bike` | przyjęte, niepobrane | małe zmiany nóg; czat 9a804836d0b7b2cc |
+| 2026-12-02 | `rowing-machine` | przyjęte, niepobrane | czat f50413f314eada7f |
+| 2026-12-02 | `boxing-bag` | przyjęte z uwagą, niepobrane | zieleń różna w klatkach; czat 5cb60a01549e8fcc |
+| 2026-12-02 | `jump-rope` | przyjęte, niepobrane | czat 21090e29f8dd64c0 |
+| 2026-12-02 | `shadow-boxing` | przyjęte, niepobrane | czat c16594a803785a9e |
+| 2026-12-02 | `brisk-walk` | przyjęte, niepobrane | czat dc56143bb1e52b8d |
+| 2026-12-02 | `outdoor-cycling` | przyjęte z uwagą, niepobrane | małe zmiany nóg; czat f190c3e958e3030c |
+| 2026-12-02 | `treadmill` | przyjęte (2. próba), niepobrane | pierwsza: dolny rząd odbity lustrzanie; czat 6721ac859c6a5e01 |
+| 2026-12-02 | `running` | przyjęte (2. próba), niepobrane | pierwsza: białe linie; czat 4ed2d6f749bc6306 |
+| 2026-12-02 | `stair-climber` | przyjęte (2. próba), niepobrane | pierwsza: postać obracała się; czat 1e8a166ab8ba44c9 |
+| 2026-12-02 | `swimming` | przyjęte z uwagą (2. próba), niepobrane | 1.=3. i 2.=4. klatka (cykl); czat 6f5bb5c5b3e13124 |
+| 2026-12-02 | `elliptical` | przyjęte (3. próba), niepobrane | wcześniej lustro i inna maszyna; czat 1799ae17ad6d6f8a |
+| 2026-12-02 | `squat` | przyjęte z uwagą (3. próba), niepobrane | białe linie między klatkami, usuwane przy imporcie; czat 330b3edb6c4b922b |
+| 2026-12-02 | `db-curl` | przyjęte z uwagą (5. próba), niepobrane | uginana jedna ręka; czat 4d38bf84b5798bd7 |
+| 2026-12-02 | `lat-pulldown` | przyjęte (2. próba), niepobrane | czat 6be26abe45cd798f |
+| 2026-12-02 | `hammer-curl` | przyjęte z uwagą (4. próba), niepobrane | uginana jedna ręka; czat f54fd9201ab06844 |
+| 2026-12-02 | `front-raise` | przyjęte z uwagą (4. próba), niepobrane | unoszona jedna ręka; czat 7a7d20f591f5c08f |
+| 2026-12-02 | `push-up` | **odrzucone** (3. próba) | numery klatek, dziwne ręce |
+| 2026-12-02 | `leg-extension` | **odrzucone** (2. próba) | białe ramki, 2. klatka bardziej wyprostowana niż 3. |
+| 2026-12-02 | `hip-thrust` | **odrzucone** (2. próba) | biodra prawie się nie unoszą |
+| 2026-12-02 | `chin-up` | **odrzucone** (2. próba) | ciało prawie stoi |
+| 2026-12-02 | `preacher-curl` | **odrzucone** (2. próba) | w 3. klatce brak sztangi |
+| 2026-12-02 | `db-row` | **odrzucone** (2. próba) | 3. klatka niżej niż 2. |
+| 2026-12-02 | `triceps-kickback` | **odrzucone** (3. próba) | napis „60°”, zła kolejność |
 
 Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
 generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
 bez drewna i kulek w stawach; szary `#d5d7d9`, talerze `#e8a33a`). Ruch rąk opisujemy kątami w każdej klatce
 (np. „łokcie zgięte 45°, 90°…”) i dopisujemy, że obie ręce ruszają się lustrzanie; opisy „jedna trzecia drogi”
-kończą się dwiema takimi samymi klatkami. Gemini zapamiętuje niewysłany tekst w polu i dokleja go do następnej prośby, więc przed wpisaniem trzeba pole wyczyścić. Konto ma dzienny limit obrazów (po ok. 15 skończył się 29.11).
+kończą się dwiema takimi samymi klatkami. Pomaga dopisać „faces RIGHT in every frame, never mirrored” i „the very same machine in all four frames”, a przy ruchu rąk widok z boku, w którym obie ręce nakładają się na siebie. Gemini zapamiętuje niewysłany tekst w polu i dokleja go do następnej prośby, więc przed wpisaniem trzeba pole wyczyścić. Konto ma dzienny limit obrazów (po ok. 15 skończył się 29.11).
