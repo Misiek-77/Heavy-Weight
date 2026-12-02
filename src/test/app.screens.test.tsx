@@ -46,4 +46,21 @@ describe('screens', () => {
     await user.click(await screen.findByRole('button', { name: 'Odrzuć trening' }));
     expect(await screen.findByRole('button', { name: 'Rozpocznij pusty trening' })).toBeInTheDocument();
   });
+
+  it('the interval timer keeps going on other screens and can be stopped from there', async () => {
+    const user = userEvent.setup();
+    renderApp('/minutnik');
+    await user.click(await screen.findByRole('button', { name: 'Tabata' }));
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    expect(await screen.findByText('Przygotuj się')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Wróć' }));
+    const bar = await screen.findByRole('timer', { name: 'Minutnik interwałowy' });
+    expect(within(bar).getByText(/Start za/)).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('interval-run')!).plan).toEqual({ workSeconds: 20, restSeconds: 10, rounds: 8 });
+
+    await user.click(within(bar).getByRole('button', { name: 'Zakończ' }));
+    expect(screen.queryByRole('timer', { name: 'Minutnik interwałowy' })).not.toBeInTheDocument();
+    expect(localStorage.getItem('interval-run')).toBeNull();
+  });
 });

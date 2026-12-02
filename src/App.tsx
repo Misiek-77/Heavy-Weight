@@ -5,10 +5,11 @@ import { HistoryScreen, WorkoutDetail } from './screens/History';
 import { HomeScreen } from './screens/HomeScreen';
 import { TrainingScreen } from './screens/TrainingScreen';
 import { NUTRITION_ROUTES } from './nutrition/routes';
+import { useIntervalTimer } from './state/intervalTimer';
 import { useResting } from './state/restTimer';
 import { useStore } from './state/store';
 import { useNutrition } from './nutrition/state/nutritionContext';
-import { RestBar, TabBar } from './ui/Chrome';
+import { IntervalBar, RestBar, TabBar } from './ui/Chrome';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Icon } from './ui/Icon';
 import { UpdateBanner } from './ui/UpdateBanner';
@@ -39,8 +40,9 @@ export function App() {
     diet.dismissError();
   };
   const resting = useResting();
-  // Leaves room at the bottom of the page for the rest bar while it is showing.
-  const style = { '--rest-space': resting ? '100px' : '0px' } as CSSProperties;
+  const intervals = useIntervalTimer().run !== null;
+  // Leaves room at the bottom of the page for the rest and interval bars while they are showing.
+  const style = { '--rest-space': resting ? '100px' : '0px', '--interval-space': intervals ? '100px' : '0px' } as CSSProperties;
 
   return (
     <HashRouter>
@@ -79,6 +81,7 @@ export function App() {
         </Routes>
         </Suspense>
         </ScreenGuard>
+        <IntervalBar />
         <RestBar />
         <TabBar />
       </div>

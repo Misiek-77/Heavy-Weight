@@ -27,6 +27,7 @@ const PATHS = {
   copy: 'M9 9h10v10H9zM5 15V5h10',
   dish: 'M3 13h18M5 13a7 7 0 0 0 14 0M12 6v2M9 4.5v1.5M15 4.5v1.5',
   bolt: 'M13 3L5 13h6l-1 8 8-10h-6z',
+  sound: 'M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
   timer: 'M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l2.5 1.5M9.5 2.5h5',
   play: 'M8 5l11 7-11 7z',
   pause: 'M8 5v14M16 5v14',
