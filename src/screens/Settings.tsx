@@ -9,25 +9,18 @@ import { parseBackup as parseDietBackup } from '../nutrition/data/backup';
 import type { NutritionData } from '../nutrition/domain/types';
 import { useNutrition } from '../nutrition/state/nutritionContext';
 import { WEIGHT_UNITS, type WeightUnit } from '../domain/types';
-import { getTheme, setTheme, useSystemDark, type Theme } from '../state/theme';
 import { Header } from '../ui/Chrome';
-import { formatClock, plural } from '../ui/format';
-import { Icon } from '../ui/Icon';
+import { plural } from '../ui/format';
 import { saveFile } from '../ui/saveFile';
 import { Confirm, Sheet } from '../ui/Sheet';
 import { datedFileName } from '../ui/fileName';
-
-const REST_STEP = 15;
-const REST_MIN = 15;
-const REST_MAX = 600;
+import { PreferenceSections } from './SettingsPreferences';
 
 type Message = { kind: 'ok' | 'error'; text: string } | null;
 
 export function SettingsScreen() {
   const store = useStore();
   const diet = useNutrition();
-  const systemDark = useSystemDark();
-  const [theme, setThemeState] = useState<Theme>(getTheme);
   /** What a backup file being imported would restore: workouts, the diet diary, or both (a full backup). */
   const [pending, setPending] = useState<{ training?: AppData; diet?: NutritionData; photos?: Photo[] } | null>(null);
   const [message, setMessage] = useState<Message>(null);
@@ -38,16 +31,7 @@ export function SettingsScreen() {
   const [csvUnit, setCsvUnit] = useState<WeightUnit>(store.settings.unit);
   const csvImport = csvText === null ? null : importHistoryCsv(csvText, store, csvUnit, new Date().toISOString());
 
-  const themes: { value: Theme; label: string }[] = [
-    { value: 'system', label: 'System' },
-    { value: 'light', label: 'Jasny' },
-    { value: 'dark', label: 'Ciemny' },
-  ];
-
   const finishedCount = store.workouts.filter((w) => w.finishedAt).length;
-
-  const setRest = (restSeconds: number) =>
-    store.saveSettings({ ...store.settings, restSeconds: Math.min(REST_MAX, Math.max(REST_MIN, restSeconds)) });
 
   async function exportData(both = false) {
     const { exercises, plans, workouts, measurements, goals, settings } = store;
@@ -169,85 +153,7 @@ export function SettingsScreen() {
       <Header back="/" />
       <h1 className="title">Ustawienia</h1>
 
-      <section className="section">
-        <h2 className="label">Motyw</h2>
-        <div className="segmented" role="group" aria-label="Motyw">
-          {themes.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              aria-pressed={theme === t.value}
-              onClick={() => {
-                setTheme(t.value);
-                setThemeState(t.value);
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        {theme === 'system' && (
-          <p className="muted small" style={{ marginTop: 8 }}>
-            Zgodnie z ustawieniem urządzenia, obecnie {systemDark ? 'ciemny' : 'jasny'}.
-          </p>
-        )}
-      </section>
-
-      <section className="section">
-        <h2 className="label">Jednostki ciężaru</h2>
-        <div className="segmented" role="group" aria-label="Jednostki ciężaru">
-          {WEIGHT_UNITS.map((unit) => (
-            <button
-              key={unit}
-              type="button"
-              aria-pressed={store.settings.unit === unit}
-              onClick={() => store.saveSettings({ ...store.settings, unit })}
-            >
-              {unit === 'kg' ? 'Kilogramy (kg)' : 'Funty (lb)'}
-            </button>
-          ))}
-        </div>
-        <p className="muted small" style={{ marginTop: 8 }}>
-          Dotyczy ciężarów, objętości i wagi ciała. Zapisane wyniki przeliczają się same; obwody zostają w centymetrach.
-        </p>
-      </section>
-
-      <section className="section">
-        <h2 className="label">Przerwa między seriami</h2>
-        <div className="item" style={{ minHeight: 0, padding: 0 }}>
-          <span className="item-main muted small">Stoper startuje po odhaczeniu serii.</span>
-          <div className="stepper" role="group" aria-label="Czas przerwy">
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label="Krótsza przerwa"
-              disabled={store.settings.restSeconds <= REST_MIN}
-              onClick={() => setRest(store.settings.restSeconds - REST_STEP)}
-            >
-              <Icon name="minus" />
-            </button>
-            <output>{formatClock(store.settings.restSeconds)}</output>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label="Dłuższa przerwa"
-              disabled={store.settings.restSeconds >= REST_MAX}
-              onClick={() => setRest(store.settings.restSeconds + REST_STEP)}
-            >
-              <Icon name="plus" />
-            </button>
-          </div>
-        </div>
-        <label className="item" style={{ minHeight: 0, padding: '14px 0 0' }}>
-          <span className="item-main muted small">Sygnał dźwiękowy po zakończeniu przerwy. Na Androidzie telefon dodatkowo zawibruje.</span>
-          <input
-            type="checkbox"
-            className="switch"
-            checked={store.settings.restSound}
-            onChange={(e) => store.saveSettings({ ...store.settings, restSound: e.target.checked })}
-          />
-        </label>
-      </section>
+      <PreferenceSections />
 
       <section className="section">
         <h2 className="label">Dane</h2>
