@@ -62,8 +62,46 @@ function keyOut(image) {
   }
 }
 
+/**
+ * The generator sometimes draws white lines or frames between the four pictures. Near-white pixels joined to the
+ * sheet's edge are made see-through; the figures (light grey) and everything inside them stay.
+ */
+function dropWhiteLines(image) {
+  const { width: w, height: h, data: d } = image.bitmap;
+  const white = (p) => d[p * 4 + 3] > 0 && Math.min(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) > 232;
+  const seen = new Uint8Array(w * h);
+  const stack = [];
+  const visit = (p) => {
+    if (!seen[p] && white(p)) {
+      seen[p] = 1;
+      stack.push(p);
+    }
+  };
+  for (let x = 0; x < w; x++) {
+    visit(x);
+    visit((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    visit(y * w);
+    visit(y * w + w - 1);
+  }
+  let n = 0;
+  while (stack.length) {
+    const p = stack.pop();
+    d[p * 4 + 3] = 0;
+    n++;
+    const x = p % w;
+    if (x > 0) visit(p - 1);
+    if (x < w - 1) visit(p + 1);
+    if (p >= w) visit(p - w);
+    if (p < w * (h - 1)) visit(p + w);
+  }
+  return n;
+}
+
 const sheet = await Jimp.fromBuffer(readFileSync(source));
 keyOut(sheet);
+if (dropWhiteLines(sheet) > 0) console.log('Removed white lines between the pictures.');
 const quarter = Math.floor(sheet.bitmap.width / 2);
 // A drawing may reach over the middle of the sheet (a plate raised overhead), so the sheet is not cut along its
 // middle lines. Each separate shape goes to the frame its centre lies in, and frames get a margin on every side.
