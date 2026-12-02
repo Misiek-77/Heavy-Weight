@@ -82,6 +82,18 @@ export const POSES = {
   // Whole body
   'farmer-walk': ['farmer walk carrying a heavy dumbbell in each hand', 'side view', 'standing upright holding heavy dumbbells at the sides, shoulders back', 'walking forward mid-stride with an upright torso, dumbbells still at the sides', 'forearms, trapezius, abs'],
   'kettlebell-swing': ['two-handed kettlebell swing', 'side view', 'hips hinged back, flat back, kettlebell swung back between the legs', 'standing fully upright with hips locked out, straight arms holding the kettlebell at chest height in front', 'glutes, hamstrings, lower back'],
+  'stationary-bike': ['riding a stationary exercise bike', 'side view', 'seated on the bike, one pedal at the top', 'the other pedal at the top, legs swapped', 'quadriceps, glutes, calves'],
+  treadmill: ['running on a treadmill', 'side view', 'running mid-stride, left foot forward', 'running mid-stride, right foot forward', 'quadriceps, glutes, calves'],
+  elliptical: ['using an elliptical cross trainer', 'side view', 'left foot forward, right handle pushed', 'right foot forward, left handle pushed', 'quadriceps, glutes, shoulders'],
+  'rowing-machine': ['rowing on a rowing machine', 'side view', 'catch position: knees bent, arms straight forward', 'finish position: legs straight, handle pulled to the lower ribs', 'lats, quadriceps, mid back'],
+  'stair-climber': ['climbing on a stair climber machine', 'side view', 'left foot on the higher step', 'right foot on the higher step', 'glutes, quadriceps, calves'],
+  'boxing-bag': ['punching a heavy boxing bag', 'three-quarter front view', 'boxing stance with the guard up beside the bag', 'straight punch landing on the bag, hips turned', 'shoulders, obliques'],
+  'shadow-boxing': ['shadow boxing', 'three-quarter front view', 'boxing stance with the guard up', 'straight punch thrown forward, hips turned', 'shoulders, obliques'],
+  'jump-rope': ['skipping with a jump rope', 'front view', 'standing on the balls of the feet, rope behind', 'small jump in the air, rope passing under the feet', 'calves, shoulders'],
+  'brisk-walk': ['brisk walking', 'side view', 'mid-stride, left foot forward', 'mid-stride, right foot forward', 'glutes, calves'],
+  running: ['running outdoors', 'side view', 'running mid-stride, left foot forward', 'running mid-stride, right foot forward', 'quadriceps, glutes, calves'],
+  'outdoor-cycling': ['riding a road bicycle', 'side view', 'seated on the bike, one pedal at the top', 'the other pedal at the top', 'quadriceps, glutes, calves'],
+  swimming: ['swimming front crawl', 'side view', 'one arm reaching forward, the other at the hip', 'arms swapped mid-stroke', 'lats, shoulders, triceps'],
   // Added November 2026
   'underhand-barbell-row': ['bent-over barbell row with an underhand (supinated) shoulder-width grip, palms facing forward', 'side view', 'torso hinged forward about 45 degrees with a flat back, knees slightly bent, barbell hanging at straight arms below the knees', 'barbell pulled to the belly button, elbows close to the body and behind the torso, back still flat', 'lats, mid back, biceps'],
   'close-grip-pulldown': ['close-grip lat pulldown with a V-handle on a cable machine, seated with the thighs under the pads', 'side view', 'arms fully extended overhead holding the V-handle, torso slightly leaning back', 'V-handle pulled down to the upper chest, elbows driven down and back beside the ribs', 'lats, mid back, biceps'],

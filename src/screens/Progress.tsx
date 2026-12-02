@@ -156,7 +156,7 @@ function MuscleGroups({ now }: { now: Date }) {
   const { workouts, exercises } = useStore();
   const load = useMemo(() => muscleLoad(workouts, exercises, now, LOAD_DAYS), [workouts, exercises, now]);
   // "Other" is only worth a row when something landed there.
-  const rows = load.filter((l) => l.group !== 'inne' || l.sets > 0);
+  const rows = load.filter((l) => (l.group !== 'inne' && l.group !== 'kardio') || l.sets > 0);
   const max = Math.max(1, ...rows.map((l) => l.sets));
 
   return (
@@ -201,7 +201,7 @@ function WeeklyLoad({ now }: { now: Date }) {
         <button type="button" className="chip" aria-pressed={group === null} onClick={() => setGroup(null)}>
           Wszystkie
         </button>
-        {MUSCLE_GROUPS.filter((g) => g !== 'inne').map((g) => (
+        {MUSCLE_GROUPS.filter((g) => g !== 'inne' && g !== 'kardio').map((g) => (
           <button key={g} type="button" className="chip" aria-pressed={group === g} onClick={() => setGroup(g)}>
             {capitalize(g)}
           </button>

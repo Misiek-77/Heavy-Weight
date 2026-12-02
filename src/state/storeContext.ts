@@ -13,6 +13,8 @@ export interface Store extends AppData {
   exerciseName(id: string): string;
   /** Ids of exercises held for time, whose sets count seconds. */
   timedIds: ReadonlySet<string>;
+  /** Cardio exercises: logged in minutes, with no weight. */
+  cardioIds: ReadonlySet<string>;
   saveExercise(exercise: Exercise): void;
   savePlan(plan: Plan): void;
   removePlan(id: string): void;

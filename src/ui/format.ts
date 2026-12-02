@@ -53,7 +53,19 @@ export const formatSet = (weight: number, reps: number) => `${formatWeight(weigh
 /** A logged set: "80 kg × 8", or for a timed exercise "45 s" / "40 kg × 45 s". */
 export function formatEntrySet(set: { weight: number; reps: number }, timed = false): string {
   if (!timed) return formatSet(set.weight, set.reps);
-  return set.weight > 0 ? `${formatWeight(set.weight)} ${unit} × ${set.reps} s` : `${set.reps} s`;
+  return set.weight > 0 ? `${formatWeight(set.weight)} ${unit} × ${formatSeconds(set.reps)}` : formatSeconds(set.reps);
+}
+
+/** Minutes shown for a cardio set, which is stored in seconds like any timed set: 1800 → 30, 150 → 2.5. */
+export const minutesOf = (seconds: number) => Math.round((seconds / 60) * 100) / 100;
+export const secondsOf = (minutes: number) => Math.round(minutes * 60);
+
+/** A held or cardio time: "45 s", "30 min", "2 min 30 s". */
+export function formatSeconds(seconds: number): string {
+  if (seconds < 60) return `${seconds} s`;
+  const min = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return s ? `${min} min ${s} s` : `${min} min`;
 }
 
 /** Target range: "8–10 powt.", "10 powt.", "30–60 s"; empty when there is no target. */

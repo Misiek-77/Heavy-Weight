@@ -23,7 +23,7 @@ import { useStore } from '../state/store';
 import { ExercisePicker } from '../ui/ExerciseBrowser';
 import { ExerciseGuide } from '../ui/ExerciseGuide';
 import { ExerciseThumb } from '../ui/ExerciseThumb';
-import { displayWeight, formatClock, formatEntrySet, formatRange, formatWeight, fromUnit, weightStep, weightUnit } from '../ui/format';
+import { displayWeight, formatClock, formatEntrySet, formatRange, formatWeight, fromUnit, minutesOf, secondsOf, weightStep, weightUnit } from '../ui/format';
 import { Icon } from '../ui/Icon';
 import { NoteField } from '../ui/NoteField';
 import { NumberField } from '../ui/NumberField';
@@ -110,8 +110,8 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
     if (set.done) return;
     const entry = workout.entries[entryIndex];
     const exercise = exercises.get(entry.exerciseId);
-    // In a superset the rest comes only after the last exercise of the group.
-    if (!entry.linkNext) rest.start(exercise?.restSeconds ?? store.settings.restSeconds, store.settings.restSound);
+    // In a superset the rest comes only after the last exercise of the group; cardio is done in one go, without one.
+    if (!entry.linkNext && exercise?.muscleGroup !== 'kardio') rest.start(exercise?.restSeconds ?? store.settings.restSeconds, store.settings.restSound);
     const kind = liveRecord(next, entryIndex, setIndex, history, exercise?.timed);
     if (kind) {
       setRecord(`${RECORD_LABEL[kind]}: ${store.exerciseName(entry.exerciseId)}, ${formatEntrySet(set, exercise?.timed)}`);
@@ -175,6 +175,7 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
       {workout.entries.map((entry, entryIndex) => {
         const exercise = exercises.get(entry.exerciseId);
         const timed = exercise?.timed ?? false;
+        const cardio = exercise?.muscleGroup === 'kardio';
         const previous = previousSets.get(entry.exerciseId) ?? [];
         const name = store.exerciseName(entry.exerciseId);
         const range = formatRange(entry.repMin, entry.repMax, timed);
@@ -242,8 +243,8 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                 <div className="sets-head" aria-hidden="true">
                   <span>#</span>
                   <span>Poprzednio</span>
-                  <span>{weightUnit()}</span>
-                  <span>{timed ? 'Sek.' : 'Powt.'}</span>
+                  <span>{cardio ? '' : weightUnit()}</span>
+                  <span>{cardio ? 'Min.' : timed ? 'Sek.' : 'Powt.'}</span>
                   <span />
                 </div>
                 {entry.sets.map((set, setIndex) => {
@@ -265,17 +266,29 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                         {set.rir !== undefined && <small className="rir">@{rirLabel(set.rir)}</small>}
                       </button>
                       <span className="set-prev">{prev ? formatEntrySet(prev, timed) : '—'}</span>
-                      <NumberField
-                        label={`${name}, seria ${n}, ciężar w ${weightUnit()}`}
-                        value={displayWeight(set.weight)}
-                        onChange={(weight) => save(updateSet(workout, entryIndex, setIndex, { weight: fromUnit(weight) }))}
-                      />
-                      <NumberField
-                        integer
-                        label={`${name}, seria ${n}, ${timed ? 'czas w sekundach' : 'powtórzenia'}`}
-                        value={set.reps}
-                        onChange={(reps) => save(updateSet(workout, entryIndex, setIndex, { reps }))}
-                      />
+                      {cardio ? (
+                        <span />
+                      ) : (
+                        <NumberField
+                          label={`${name}, seria ${n}, ciężar w ${weightUnit()}`}
+                          value={displayWeight(set.weight)}
+                          onChange={(weight) => save(updateSet(workout, entryIndex, setIndex, { weight: fromUnit(weight) }))}
+                        />
+                      )}
+                      {cardio ? (
+                        <NumberField
+                          label={`${name}, seria ${n}, czas w minutach`}
+                          value={minutesOf(set.reps)}
+                          onChange={(minutes) => save(updateSet(workout, entryIndex, setIndex, { reps: secondsOf(minutes) }))}
+                        />
+                      ) : (
+                        <NumberField
+                          integer
+                          label={`${name}, seria ${n}, ${timed ? 'czas w sekundach' : 'powtórzenia'}`}
+                          value={set.reps}
+                          onChange={(reps) => save(updateSet(workout, entryIndex, setIndex, { reps }))}
+                        />
+                      )}
                       <button
                         type="button"
                         className="check"

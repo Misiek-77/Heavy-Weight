@@ -31,3 +31,15 @@ describe('bringing an older install up to date', () => {
     expect(find('seed-side-plank').timed).toBe(true);
   });
 });
+
+describe('cardio', () => {
+  it('has its own group of timed built-in exercises', () => {
+    const all = SEED_EXERCISES;
+    const cardio = all.filter((e) => e.muscleGroup === 'kardio');
+    expect(cardio.map((e) => e.name)).toEqual(expect.arrayContaining(['Rower stacjonarny', 'Boks na worku', 'Bieżnia', 'Skakanka']));
+    expect(cardio.every((e) => e.timed)).toBe(true);
+    // An existing install without them gets them added.
+    const older = all.filter((e) => e.muscleGroup !== 'kardio');
+    expect(seedUpdates(older).map((e) => e.id).sort()).toEqual(cardio.map((e) => e.id).sort());
+  });
+});
