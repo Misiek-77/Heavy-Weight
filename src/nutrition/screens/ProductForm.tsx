@@ -81,7 +81,8 @@ function Form({ existing, state }: { existing?: Product; state: ProductDraftStat
       updatedAt: new Date().toISOString(),
     };
     store.saveProduct(product);
-    if (state.meal && state.date) navigate(`/dieta/dodaj?posilek=${state.meal}&dzien=${state.date}&produkt=${product.id}`, { replace: true });
+    if (state.meal && state.date)
+      navigate(`/dieta/dodaj?posilek=${state.meal}&dzien=${state.date}&produkt=${product.id}`, { replace: true });
     else navigate('/dieta/produkty');
   }
 
@@ -95,7 +96,11 @@ function Form({ existing, state }: { existing?: Product; state: ProductDraftStat
         )}
       </Header>
       <h1 className="title">{existing ? 'Edytuj produkt' : 'Nowy produkt'}</h1>
-      {state.notice && !existing && <p className="note" style={{ marginTop: 12 }}>{state.notice}</p>}
+      {state.notice && !existing && (
+        <p className="note" style={{ marginTop: 12 }}>
+          {state.notice}
+        </p>
+      )}
 
       <form
         className="section stack"
@@ -132,7 +137,11 @@ function Form({ existing, state }: { existing?: Product; state: ProductDraftStat
             );
           }}
         />
-        {labelNotice && <p className="note" role="status">{labelNotice}</p>}
+        {labelNotice && (
+          <p className="note" role="status">
+            {labelNotice}
+          </p>
+        )}
         <div className="measure-grid">
           {FIELDS.map(([key, label, required]) => (
             <label className="field" key={key}>
@@ -162,8 +171,8 @@ function Form({ existing, state }: { existing?: Product; state: ProductDraftStat
         )}
         {suspicious && (
           <p className="note error" role="status">
-            Kalorie nie zgadzają się z makro: z białka, tłuszczu i węglowodanów wychodzi około {formatWhole(kcalFromMacros(per100))} kcal. Sprawdź, czy
-            wszystko przepisane jest dobrze.
+            Kalorie nie zgadzają się z makro: z białka, tłuszczu i węglowodanów wychodzi około {formatWhole(kcalFromMacros(per100))} kcal.
+            Sprawdź, czy wszystko przepisane jest dobrze.
           </p>
         )}
 
@@ -186,9 +195,18 @@ function Form({ existing, state }: { existing?: Product; state: ProductDraftStat
               maxLength={40}
               onChange={(e) => setPortions((list) => list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
             />
-            <NumberField label={`Porcja ${i + 1}: gramy`} value={p.grams} onChange={(grams) => setPortions((list) => list.map((x, j) => (j === i ? { ...x, grams } : x)))} />
+            <NumberField
+              label={`Porcja ${i + 1}: gramy`}
+              value={p.grams}
+              onChange={(grams) => setPortions((list) => list.map((x, j) => (j === i ? { ...x, grams } : x)))}
+            />
             <span className="muted small">g</span>
-            <button type="button" className="icon-btn" aria-label={`Usuń porcję ${i + 1}`} onClick={() => setPortions((list) => list.filter((_, j) => j !== i))}>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={`Usuń porcję ${i + 1}`}
+              onClick={() => setPortions((list) => list.filter((_, j) => j !== i))}
+            >
               <Icon name="close" />
             </button>
           </div>

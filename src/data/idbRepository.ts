@@ -57,7 +57,7 @@ export function createIdbRepository(): Repository {
     }),
   );
   /** Runs one database operation, on a fresh connection if the old one was closed. */
-  const withDb = <R,>(op: (db: IDBPDatabase<Schema>) => Promise<R>) => connection.run(op);
+  const withDb = <R>(op: (db: IDBPDatabase<Schema>) => Promise<R>) => connection.run(op);
 
   return {
     async loadAll() {

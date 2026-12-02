@@ -39,9 +39,12 @@ export function productFromOff(json: unknown, barcode: string, now: string): Fou
   const carbs = num(n['carbohydrates_100g']);
   if (kcal === undefined && protein === undefined && fat === undefined && carbs === undefined) return null;
 
-  const missing = [kcal === undefined && 'energia', protein === undefined && 'białko', fat === undefined && 'tłuszcz', carbs === undefined && 'węglowodany'].filter(
-    (x): x is string => !!x,
-  );
+  const missing = [
+    kcal === undefined && 'energia',
+    protein === undefined && 'białko',
+    fat === undefined && 'tłuszcz',
+    carbs === undefined && 'węglowodany',
+  ].filter((x): x is string => !!x);
   const per100: Nutrients = { kcal: kcal ?? 0, protein: protein ?? 0, fat: fat ?? 0, carbs: carbs ?? 0 };
   const fiber = num(n['fiber_100g']);
   const sugar = num(n['sugars_100g']);
@@ -76,7 +79,9 @@ export async function lookupBarcode(barcode: string, now: string): Promise<Looku
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
   try {
-    const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json?fields=${FIELDS}`, { signal: controller.signal });
+    const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json?fields=${FIELDS}`, {
+      signal: controller.signal,
+    });
     if (res.status === 404) return { kind: 'unknown' };
     if (!res.ok) return { kind: 'error' };
     const product = productFromOff(await res.json(), barcode, now);

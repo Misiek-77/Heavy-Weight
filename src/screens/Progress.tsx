@@ -68,9 +68,7 @@ export function ProgressScreen() {
               <Link className="item" to={to}>
                 <span className="item-main">
                   <span className="item-title">{title}</span>
-                  <span className="item-sub">
-                    {sub}
-                  </span>
+                  <span className="item-sub">{sub}</span>
                 </span>
                 <span className="item-end">
                   <Icon name="forward" />
@@ -220,7 +218,11 @@ function WeeklyLoad({ now }: { now: Date }) {
       ) : (
         <>
           <div className="stats" style={{ marginTop: 16 }}>
-            <Stat value={metric === 'sets' ? thisWeek : formatVolume(weeks.at(-1)!.volume)} unit={metric === 'sets' ? undefined : weightUnit()} label="Ten tydzień" />
+            <Stat
+              value={metric === 'sets' ? thisWeek : formatVolume(weeks.at(-1)!.volume)}
+              unit={metric === 'sets' ? undefined : weightUnit()}
+              label="Ten tydzień"
+            />
             <Stat
               value={metric === 'sets' ? formatNumber(Math.round(average * 10) / 10) : formatNumber(Math.round(average))}
               unit={metric === 'sets' ? undefined : weightUnit()}

@@ -6,7 +6,11 @@ const find = (id: string) => SEED_EXERCISES.find((e) => e.id === id)!;
 describe('bringing an older install up to date', () => {
   it('adds built-in exercises that are missing', () => {
     const old = SEED_EXERCISES.filter((e) => e.id !== 'seed-side-plank' && e.id !== 'seed-db-pullover');
-    expect(seedUpdates(old).map((e) => e.id).sort()).toEqual(['seed-db-pullover', 'seed-side-plank']);
+    expect(
+      seedUpdates(old)
+        .map((e) => e.id)
+        .sort(),
+    ).toEqual(['seed-db-pullover', 'seed-side-plank']);
   });
 
   it('renames an exercise still under its old name, keeping everything else about it', () => {
@@ -40,6 +44,10 @@ describe('cardio', () => {
     expect(cardio.every((e) => e.timed)).toBe(true);
     // An existing install without them gets them added.
     const older = all.filter((e) => e.muscleGroup !== 'kardio');
-    expect(seedUpdates(older).map((e) => e.id).sort()).toEqual(cardio.map((e) => e.id).sort());
+    expect(
+      seedUpdates(older)
+        .map((e) => e.id)
+        .sort(),
+    ).toEqual(cardio.map((e) => e.id).sort());
   });
 });

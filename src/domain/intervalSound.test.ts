@@ -53,6 +53,8 @@ describe('the remembered workout', () => {
   it('is gone once finished or unreadable', () => {
     expect(readInterval(JSON.stringify({ plan, startedAt: 0, pausedAt: null }), 10_000_000)).toBeNull();
     expect(readInterval('{oops', 0)).toBeNull();
-    expect(readInterval(JSON.stringify({ plan: { workSeconds: 0, restSeconds: 0, rounds: 1 }, startedAt: 0, pausedAt: null }), 1)).toBeNull();
+    expect(
+      readInterval(JSON.stringify({ plan: { workSeconds: 0, restSeconds: 0, rounds: 1 }, startedAt: 0, pausedAt: null }), 1),
+    ).toBeNull();
   });
 });

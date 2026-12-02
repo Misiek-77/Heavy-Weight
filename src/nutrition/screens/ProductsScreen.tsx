@@ -40,7 +40,14 @@ export function ProductsScreen() {
         </EmptyArt>
       )}
       <section className="section">
-        <input className="input" type="search" placeholder="Szukaj" aria-label="Szukaj produktu" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input
+          className="input"
+          type="search"
+          placeholder="Szukaj"
+          aria-label="Szukaj produktu"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         <ul className="list">
           {shown.map((p) => (
             <li key={p.id}>

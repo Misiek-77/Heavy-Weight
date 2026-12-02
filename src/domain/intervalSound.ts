@@ -20,7 +20,8 @@ export function signals(plan: IntervalPlan): Signal[] {
       out.push({ at: s, times: 3, frequency: 660 });
       break;
     }
-    if (p.remaining === p.length && p.kind !== 'prep') out.push({ at: s, times: p.kind === 'work' ? 2 : 1, frequency: p.kind === 'work' ? 990 : 660 });
+    if (p.remaining === p.length && p.kind !== 'prep')
+      out.push({ at: s, times: p.kind === 'work' ? 2 : 1, frequency: p.kind === 'work' ? 990 : 660 });
     else if (p.remaining <= 3 && p.remaining > 0) out.push({ at: s, times: 1, frequency: 440 });
   }
   return out;

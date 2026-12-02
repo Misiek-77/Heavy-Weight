@@ -16,7 +16,10 @@ describe('generatePlans', () => {
         expect(schedule.filter(Boolean)).toEqual(plans.map((p) => p.id));
         for (const p of plans) {
           expect(p.items.length).toBeGreaterThanOrEqual(5);
-          expect(p.items.every((i) => ids.has(i.exerciseId) && i.targetSets > 0 && i.repMin! <= i.repMax!), p.name).toBe(true);
+          expect(
+            p.items.every((i) => ids.has(i.exerciseId) && i.targetSets > 0 && i.repMin! <= i.repMax!),
+            p.name,
+          ).toBe(true);
         }
       }
     }

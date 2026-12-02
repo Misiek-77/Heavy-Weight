@@ -113,7 +113,8 @@ export function IntervalTimerProvider({ children }: { children: ReactNode }) {
         () => setPlaying(true),
         () => setPlaying(false),
       );
-      if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Minutnik interwałowy', artist: 'GymLab' });
+      if ('mediaSession' in navigator)
+        navigator.mediaSession.metadata = new MediaMetadata({ title: 'Minutnik interwałowy', artist: 'GymLab' });
     } catch {
       setPlaying(false);
     }

@@ -35,7 +35,9 @@ export function TrainingScreen() {
         </Link>
       </Header>
       <h1 className="title">Trening</h1>
-      <p className="subtitle">{last ? `Ostatnio ${last.name}, ${formatDay(last.startedAt)}` : 'Zacznij pusty trening albo wybierz plan.'}</p>
+      <p className="subtitle">
+        {last ? `Ostatnio ${last.name}, ${formatDay(last.startedAt)}` : 'Zacznij pusty trening albo wybierz plan.'}
+      </p>
 
       <div className="section">
         <button type="button" className="btn btn-primary btn-block" onClick={() => start()}>
@@ -47,9 +49,7 @@ export function TrainingScreen() {
       <section className="section">
         <h2 className="label">Zacznij z planu</h2>
         {store.plans.length === 0 ? (
-          <p className="empty">
-            Nie masz jeszcze planów. Dodaj pierwszy w „Planach” niżej.
-          </p>
+          <p className="empty">Nie masz jeszcze planów. Dodaj pierwszy w „Planach” niżej.</p>
         ) : (
           <ul className="list">
             {store.plans.map((plan) => (
@@ -57,9 +57,7 @@ export function TrainingScreen() {
                 <button type="button" className="item" onClick={() => start(plan)}>
                   <span className="item-main">
                     <span className="item-title">{plan.name}</span>
-                    <span className="item-sub">
-                      {plural(plan.items.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}
-                    </span>
+                    <span className="item-sub">{plural(plan.items.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}</span>
                     {plan.note && <span className="item-sub plan-note-line">{plan.note}</span>}
                   </span>
                   <span className="item-end">

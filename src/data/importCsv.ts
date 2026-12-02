@@ -57,7 +57,11 @@ export function parseCsv(text: string): string[][] {
 }
 
 /** Lower case, letters and digits of any alphabet only: "Bench Press (Barbell)" → "benchpressbarbell". */
-const key = (name: string) => name.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const key = (name: string) =>
+  name
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '');
 
 /** English names Strong and Hevy use, for the built-in exercises (id without `seed-`). */
 const KNOWN: Record<string, string[]> = {
@@ -198,7 +202,16 @@ function readRows(table: string[][], strongUnit: WeightUnit): { source: CsvSourc
 
   if (col('exercise name') >= 0 && col('set order') >= 0) {
     const [date, name, duration, exercise, order, weight, reps, seconds, notes, workoutNotes] = [
-      'date', 'workout name', 'duration', 'exercise name', 'set order', 'weight', 'reps', 'seconds', 'notes', 'workout notes',
+      'date',
+      'workout name',
+      'duration',
+      'exercise name',
+      'set order',
+      'weight',
+      'reps',
+      'seconds',
+      'notes',
+      'workout notes',
     ].map(col);
     const toKg = strongUnit === 'lb' ? KG_PER_LB : 1;
     const rows: Row[] = [];
@@ -225,7 +238,17 @@ function readRows(table: string[][], strongUnit: WeightUnit): { source: CsvSourc
 
   if (col('exercise_title') >= 0 && col('start_time') >= 0) {
     const [title, start, end, description, exercise, notes, type, kg, lbs, reps, seconds] = [
-      'title', 'start_time', 'end_time', 'description', 'exercise_title', 'exercise_notes', 'set_type', 'weight_kg', 'weight_lbs', 'reps', 'duration_seconds',
+      'title',
+      'start_time',
+      'end_time',
+      'description',
+      'exercise_title',
+      'exercise_notes',
+      'set_type',
+      'weight_kg',
+      'weight_lbs',
+      'reps',
+      'duration_seconds',
     ].map(col);
     const rows: Row[] = [];
     for (const l of lines) {
@@ -262,7 +285,12 @@ function groupInto<T>(groups: Map<string, T[]>, key: string, item: T) {
  * ones by their English name, or to the person's own exercises by name; anything else becomes a new exercise
  * of the person's. Weights in a Strong file are in the unit that app was set to (`strongUnit`); Hevy names it.
  */
-export function importHistoryCsv(text: string, existing: { exercises: Exercise[]; workouts: Workout[] }, strongUnit: WeightUnit, now: string): CsvImportResult {
+export function importHistoryCsv(
+  text: string,
+  existing: { exercises: Exercise[]; workouts: Workout[] },
+  strongUnit: WeightUnit,
+  now: string,
+): CsvImportResult {
   const read = readRows(parseCsv(text), strongUnit);
   if (!read) return { ok: false, error: 'Nie rozpoznano pliku. Wybierz eksport historii z aplikacji Strong albo Hevy (plik CSV).' };
   if (read.rows.length === 0) return { ok: false, error: 'Plik nie zawiera żadnych serii.' };
@@ -352,6 +380,13 @@ export function importHistoryCsv(text: string, existing: { exercises: Exercise[]
   const used = new Set(workouts.flatMap((w) => w.entries.map((e) => e.exerciseId)));
   return {
     ok: true,
-    value: { source: read.source, workouts, newExercises: [...ownNew.values()].filter((e) => used.has(e.id)), skipped, droppedSets, droppedExercises: [...dropped] },
+    value: {
+      source: read.source,
+      workouts,
+      newExercises: [...ownNew.values()].filter((e) => used.has(e.id)),
+      skipped,
+      droppedSets,
+      droppedExercises: [...dropped],
+    },
   };
 }

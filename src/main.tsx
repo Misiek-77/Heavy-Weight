@@ -20,15 +20,15 @@ const repository = createIdbRepository();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-    <StoreProvider repository={repository}>
-      <NutritionProvider repository={createNutritionRepository()}>
-        <RestTimerProvider>
-          <IntervalTimerProvider>
-            <App />
-          </IntervalTimerProvider>
-        </RestTimerProvider>
-      </NutritionProvider>
-    </StoreProvider>
+      <StoreProvider repository={repository}>
+        <NutritionProvider repository={createNutritionRepository()}>
+          <RestTimerProvider>
+            <IntervalTimerProvider>
+              <App />
+            </IntervalTimerProvider>
+          </RestTimerProvider>
+        </NutritionProvider>
+      </StoreProvider>
     </ErrorBoundary>
   </StrictMode>,
 );

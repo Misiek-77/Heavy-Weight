@@ -13,7 +13,15 @@ describe('Open Food Facts answers', () => {
           product_name_pl: 'Płatki owsiane górskie',
           brands: 'Melvit, Inna',
           serving_quantity: 40,
-          nutriments: { 'energy-kcal_100g': 372, proteins_100g: 13.5, fat_100g: 7, carbohydrates_100g: 58.7, fiber_100g: 10, sugars_100g: 1.1, salt_100g: '0,01' },
+          nutriments: {
+            'energy-kcal_100g': 372,
+            proteins_100g: 13.5,
+            fat_100g: 7,
+            carbohydrates_100g: 58.7,
+            fiber_100g: 10,
+            sugars_100g: 1.1,
+            salt_100g: '0,01',
+          },
         },
       },
       '5906827001229',
@@ -30,7 +38,11 @@ describe('Open Food Facts answers', () => {
   });
 
   it('works out kcal from kJ when only those are given', () => {
-    const p = productFromOff({ status: 1, product: { product_name: 'X', nutriments: { energy_100g: 1674, proteins_100g: 5 } } }, '12345678', NOW);
+    const p = productFromOff(
+      { status: 1, product: { product_name: 'X', nutriments: { energy_100g: 1674, proteins_100g: 5 } } },
+      '12345678',
+      NOW,
+    );
     expect(p?.per100.kcal).toBe(400);
   });
 
@@ -51,7 +63,11 @@ describe('searching Open Food Facts by name', () => {
   it('keeps products with a nutrition table and a real barcode', () => {
     const json = {
       products: [
-        { code: '5900000000001', product_name: 'Skyr', nutriments: { 'energy-kcal_100g': 63, proteins_100g: 11, fat_100g: 0.2, carbohydrates_100g: 4 } },
+        {
+          code: '5900000000001',
+          product_name: 'Skyr',
+          nutriments: { 'energy-kcal_100g': 63, proteins_100g: 11, fat_100g: 0.2, carbohydrates_100g: 4 },
+        },
         { code: '5900000000002', product_name: 'Bez tabeli', nutriments: {} },
         { code: 'abc', product_name: 'Bez kodu', nutriments: { 'energy-kcal_100g': 100 } },
       ],

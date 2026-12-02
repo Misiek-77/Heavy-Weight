@@ -60,28 +60,29 @@ export function HistoryScreen() {
           <p className="empty">Zakończ pierwszy trening, żeby zobaczyć go w historii.</p>
         ) : (
           byMonth(finished).map((group) => (
-          <section key={group.label} className="history-month">
-          <h2 className="label">
-            {group.label} · {plural(group.workouts.length, 'trening', 'treningi', 'treningów')}
-          </h2>
-          <ul className="list">
-            {group.workouts.map((w) => (
-              <li key={w.id}>
-                <Link className="item" to={`/historia/${w.id}`}>
-                  <span className="item-main">
-                    <span className="item-title">{w.name}</span>
-                    <span className="item-sub">
-                      {formatDay(w.startedAt)} · {formatDuration(durationOf(w))} · {formatVolume(workoutVolume(w, timedIds))} {weightUnit()}
-                    </span>
-                  </span>
-                  <span className="item-end">
-                    <Icon name="forward" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          </section>
+            <section key={group.label} className="history-month">
+              <h2 className="label">
+                {group.label} · {plural(group.workouts.length, 'trening', 'treningi', 'treningów')}
+              </h2>
+              <ul className="list">
+                {group.workouts.map((w) => (
+                  <li key={w.id}>
+                    <Link className="item" to={`/historia/${w.id}`}>
+                      <span className="item-main">
+                        <span className="item-title">{w.name}</span>
+                        <span className="item-sub">
+                          {formatDay(w.startedAt)} · {formatDuration(durationOf(w))} · {formatVolume(workoutVolume(w, timedIds))}{' '}
+                          {weightUnit()}
+                        </span>
+                      </span>
+                      <span className="item-end">
+                        <Icon name="forward" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))
         )}
       </div>
@@ -143,7 +144,8 @@ export function WorkoutDetail() {
           {(entry.repMax || entry.linkNext) && (
             <p className="entry-target">
               {[
-                formatRange(entry.repMin, entry.repMax, store.timedIds.has(entry.exerciseId)) && `Cel: ${formatRange(entry.repMin, entry.repMax, store.timedIds.has(entry.exerciseId))}`,
+                formatRange(entry.repMin, entry.repMax, store.timedIds.has(entry.exerciseId)) &&
+                  `Cel: ${formatRange(entry.repMin, entry.repMax, store.timedIds.has(entry.exerciseId))}`,
                 entry.linkNext && 'super seria z następnym',
               ]
                 .filter(Boolean)
@@ -233,7 +235,12 @@ function WorkoutEditor({ workout, onDone }: { workout: Workout; onDone(): void }
         onChange={(e) => setDraft({ ...draft, name: e.target.value })}
       />
       <p className="subtitle">{formatDay(draft.startedAt)} · popraw wyniki i zapisz</p>
-      <NoteField label="Notatka do treningu" placeholder="Notatka do treningu" value={draft.note ?? ''} onChange={(note) => setDraft({ ...draft, note })} />
+      <NoteField
+        label="Notatka do treningu"
+        placeholder="Notatka do treningu"
+        value={draft.note ?? ''}
+        onChange={(note) => setDraft({ ...draft, note })}
+      />
       {!revised && <p className="note error">Nie zostało nic do zapisania. Jeśli trening jest zbędny, usuń go zamiast edytować.</p>}
 
       {draft.entries.map((entry, entryIndex) => {
@@ -247,7 +254,12 @@ function WorkoutEditor({ workout, onDone }: { workout: Workout; onDone(): void }
                 <ExerciseThumb exerciseId={entry.exerciseId} />
                 {name}
               </h2>
-              <button type="button" className="icon-btn" aria-label={`Usuń ćwiczenie: ${name}`} onClick={() => setDraft(removeEntry(draft, entryIndex))}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={`Usuń ćwiczenie: ${name}`}
+                onClick={() => setDraft(removeEntry(draft, entryIndex))}
+              >
                 <Icon name="close" />
               </button>
             </div>

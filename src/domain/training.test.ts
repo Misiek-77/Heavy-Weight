@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { exerciseRecords, liveRecord, newRecordExerciseIds, progressSeries, workoutVolume } from './stats';
 import type { Plan, Workout, WorkoutSet } from './types';
-import { addEntry, addSet, createWorkout, finishWorkout, removeEntry, repeatWorkout, reviseWorkout, shouldIncrease, swapExercise, toggleLink, updateSet } from './workout';
+import {
+  addEntry,
+  addSet,
+  createWorkout,
+  finishWorkout,
+  removeEntry,
+  repeatWorkout,
+  reviseWorkout,
+  shouldIncrease,
+  swapExercise,
+  toggleLink,
+  updateSet,
+} from './workout';
 
 const NOW = '2026-02-01T10:00:00.000Z';
 const set = (weight: number, reps: number, done = true): WorkoutSet => ({ weight, reps, done });
@@ -30,7 +42,9 @@ describe('rep range progression', () => {
   it('repeats last time when a set fell short, or when the plan has no range', () => {
     const short = [finished('a', '10', 'bench', [set(80, 10), set(80, 9)])];
     expect(shouldIncrease(short[0].entries[0].sets, 10)).toBe(false);
-    expect(start(plan([{ exerciseId: 'bench', targetSets: 2, repMin: 8, repMax: 10 }]), short).entries[0].sets[0]).toEqual(set(80, 10, false));
+    expect(start(plan([{ exerciseId: 'bench', targetSets: 2, repMin: 8, repMax: 10 }]), short).entries[0].sets[0]).toEqual(
+      set(80, 10, false),
+    );
     expect(start(plan([{ exerciseId: 'bench', targetSets: 1 }]), history).entries[0].sets[0].weight).toBe(40);
     expect(shouldIncrease([], 10)).toBe(false);
   });
@@ -39,9 +53,13 @@ describe('rep range progression', () => {
 describe('adding a set after a weight increase', () => {
   const history = [finished('a', '10', 'bench', [set(80, 10), set(80, 10), set(80, 10)])];
 
-  it('follows the set above instead of last time\'s lighter set', () => {
+  it("follows the set above instead of last time's lighter set", () => {
     const w = addSet(start(plan([{ exerciseId: 'bench', targetSets: 2, repMin: 8, repMax: 10 }]), history), 0, history);
-    expect(w.entries[0].sets.map((s) => [s.weight, s.reps])).toEqual([[82.5, 8], [82.5, 8], [82.5, 8]]);
+    expect(w.entries[0].sets.map((s) => [s.weight, s.reps])).toEqual([
+      [82.5, 8],
+      [82.5, 8],
+      [82.5, 8],
+    ]);
   });
 
   it('still uses last time when there was no increase', () => {
@@ -60,10 +78,17 @@ describe('finishing a workout with supersets', () => {
   const links = (w: Workout | null) => w?.entries.map((e) => [e.exerciseId, !!e.linkNext]);
 
   it('keeps links between exercises that were both done', () => {
-    expect(links(finishWorkout(done(start(p), 0, 1, 2), NOW))).toEqual([['a', true], ['b', true], ['c', false]]);
+    expect(links(finishWorkout(done(start(p), 0, 1, 2), NOW))).toEqual([
+      ['a', true],
+      ['b', true],
+      ['c', false],
+    ]);
   });
   it('bridges a skipped exercise in the middle', () => {
-    expect(links(finishWorkout(done(start(p), 0, 2), NOW))).toEqual([['a', true], ['c', false]]);
+    expect(links(finishWorkout(done(start(p), 0, 2), NOW))).toEqual([
+      ['a', true],
+      ['c', false],
+    ]);
   });
   it('does not link across two skipped exercises when the second one ended the superset', () => {
     const four = plan([
@@ -72,7 +97,10 @@ describe('finishing a workout with supersets', () => {
       { exerciseId: 'c', targetSets: 1 },
       { exerciseId: 'd', targetSets: 1 },
     ]);
-    expect(links(finishWorkout(done(start(four), 0, 3), NOW))).toEqual([['a', false], ['d', false]]);
+    expect(links(finishWorkout(done(start(four), 0, 3), NOW))).toEqual([
+      ['a', false],
+      ['d', false],
+    ]);
   });
   it('bridges two skipped exercises inside one superset', () => {
     const four = plan([
@@ -81,10 +109,16 @@ describe('finishing a workout with supersets', () => {
       { exerciseId: 'c', targetSets: 1, linkNext: true },
       { exerciseId: 'd', targetSets: 1 },
     ]);
-    expect(links(finishWorkout(done(start(four), 0, 3), NOW))).toEqual([['a', true], ['d', false]]);
+    expect(links(finishWorkout(done(start(four), 0, 3), NOW))).toEqual([
+      ['a', true],
+      ['d', false],
+    ]);
   });
   it('never leaves a link on the last exercise', () => {
-    expect(links(finishWorkout(done(start(p), 0, 1), NOW))).toEqual([['a', true], ['b', false]]);
+    expect(links(finishWorkout(done(start(p), 0, 1), NOW))).toEqual([
+      ['a', true],
+      ['b', false],
+    ]);
     expect(links(finishWorkout(done(start(p), 0), NOW))).toEqual([['a', false]]);
   });
 });
@@ -101,7 +135,12 @@ describe('supersets', () => {
   });
 
   it('toggles a link, except on the last exercise', () => {
-    const w = start(plan([{ exerciseId: 'a', targetSets: 1 }, { exerciseId: 'b', targetSets: 1 }]));
+    const w = start(
+      plan([
+        { exerciseId: 'a', targetSets: 1 },
+        { exerciseId: 'b', targetSets: 1 },
+      ]),
+    );
     expect(toggleLink(w, 0).entries[0].linkNext).toBe(true);
     expect(toggleLink(toggleLink(w, 0), 0).entries[0].linkNext).toBe(false);
     expect(toggleLink(w, 1)).toBe(w);
@@ -179,7 +218,14 @@ describe('repeating a past workout', () => {
     updatedAt: '2026-01-10T11:00:00.000Z',
     note: 'dobry dzień',
     entries: [
-      { exerciseId: 'bench', repMin: 8, repMax: 10, linkNext: true, note: 'łokcie', sets: [{ ...set(40, 10), kind: 'warmup' }, set(80, 8), set(80, 8)] },
+      {
+        exerciseId: 'bench',
+        repMin: 8,
+        repMax: 10,
+        linkNext: true,
+        note: 'łokcie',
+        sets: [{ ...set(40, 10), kind: 'warmup' }, set(80, 8), set(80, 8)],
+      },
       { exerciseId: 'row', sets: [set(60, 10)] },
     ],
   };
@@ -232,8 +278,24 @@ describe('correcting a finished workout', () => {
 
 describe('reps in reserve', () => {
   it('adds weight without a rep range once every working set was clearly too light', () => {
-    expect(shouldIncrease([{ ...set(80, 8), rir: 3 }, { ...set(80, 8), rir: 4 }], undefined)).toBe(true);
-    expect(shouldIncrease([{ ...set(80, 8), rir: 3 }, { ...set(80, 8), rir: 2 }], undefined)).toBe(false);
+    expect(
+      shouldIncrease(
+        [
+          { ...set(80, 8), rir: 3 },
+          { ...set(80, 8), rir: 4 },
+        ],
+        undefined,
+      ),
+    ).toBe(true);
+    expect(
+      shouldIncrease(
+        [
+          { ...set(80, 8), rir: 3 },
+          { ...set(80, 8), rir: 2 },
+        ],
+        undefined,
+      ),
+    ).toBe(false);
     expect(shouldIncrease([set(80, 8)], undefined)).toBe(false);
   });
 

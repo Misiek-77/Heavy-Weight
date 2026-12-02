@@ -50,7 +50,12 @@ function keyOut(image) {
   // Corners, and points a little inside them in case the generator drew a white frame around the sheet.
   const points = [];
   for (const f of [0, 0.03, 0.06])
-    for (const [fx, fy] of [[f, f], [1 - f, f], [f, 1 - f], [1 - f, 1 - f]])
+    for (const [fx, fy] of [
+      [f, f],
+      [1 - f, f],
+      [f, 1 - f],
+      [1 - f, 1 - f],
+    ])
       points.push(Math.min(h - 1, Math.round(fy * (h - 1))) * w + Math.min(w - 1, Math.round(fx * (w - 1))));
   const samples = points.map((p) => magenta(d, p * 4)).sort((a, b) => a - b);
   const background = samples[Math.floor(samples.length * 0.75)];
@@ -226,7 +231,11 @@ function fit(frame) {
   best = { ...best, c: Infinity };
   search(range(rough.s - 0.015, rough.s + 0.015, 0.005), range(rough.dx - 16, rough.dx + 16, 2), range(rough.dy - 16, rough.dy + 16, 2), 3);
   const moved = new Jimp({ width: half, height: half, color: 0x00000000 });
-  moved.composite(frame.clone().resize({ w: Math.round(half * best.s), h: Math.round(half * best.s) }), Math.round(best.dx), Math.round(best.dy));
+  moved.composite(
+    frame.clone().resize({ w: Math.round(half * best.s), h: Math.round(half * best.s) }),
+    Math.round(best.dx),
+    Math.round(best.dy),
+  );
   return moved;
 }
 
@@ -272,7 +281,11 @@ const pose = new Jimp({ width: 960, height: 480, color: 0x00000000 });
 const thumb = new Jimp({ width: 320, height: 239, color: 0x00000000 });
 thumb.composite(done[0].clone().resize({ w: 239, h: 239 }), 40, 0);
 
-for (const [folder, image] of [['frames', strip], ['', pose], ['thumbs', thumb]]) {
+for (const [folder, image] of [
+  ['frames', strip],
+  ['', pose],
+  ['thumbs', thumb],
+]) {
   mkdirSync(join(DIR, folder), { recursive: true });
   writeFileSync(join(DIR, folder, `${id}.png`), await image.getBuffer('image/png'));
   rmSync(join(DIR, folder, `${id}.jpg`), { force: true });

@@ -27,7 +27,10 @@ export function OneRepMax({ initial }: { initial?: { weight: number; reps: numbe
       ) : max > 0 ? (
         <>
           <p>
-            Szacowane maksimum: <strong>{formatWeight(Math.round(max * 10) / 10)} {weightUnit()}</strong>
+            Szacowane maksimum:{' '}
+            <strong>
+              {formatWeight(Math.round(max * 10) / 10)} {weightUnit()}
+            </strong>
           </p>
           <table className="compare percent-table">
             <thead>

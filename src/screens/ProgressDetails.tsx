@@ -12,7 +12,6 @@ import { Icon } from '../ui/Icon';
 import { Confirm } from '../ui/Sheet';
 import { useToday } from '../ui/useToday';
 
-
 /** Best results of every exercise, and the list of times a best was beaten. */
 export function RecordsScreen() {
   const store = useStore();

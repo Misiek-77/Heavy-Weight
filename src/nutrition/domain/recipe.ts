@@ -16,7 +16,13 @@ export function recipePer100(ingredients: Ingredient[], cookedGrams?: number): N
   if (weight <= 0) return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
   const per100 = forGrams(recipeTotals(ingredients), (100 / weight) * 100);
   const round = (n: number) => Math.round(n * 10) / 10;
-  const out: Nutrients = { kcal: Math.round(per100.kcal), protein: round(per100.protein), fat: round(per100.fat), carbs: round(per100.carbs) };
-  for (const k of ['fiber', 'sugar', 'salt'] as const) if (per100[k] !== undefined) out[k] = k === 'salt' ? Math.round(per100[k]! * 100) / 100 : round(per100[k]!);
+  const out: Nutrients = {
+    kcal: Math.round(per100.kcal),
+    protein: round(per100.protein),
+    fat: round(per100.fat),
+    carbs: round(per100.carbs),
+  };
+  for (const k of ['fiber', 'sugar', 'salt'] as const)
+    if (per100[k] !== undefined) out[k] = k === 'salt' ? Math.round(per100[k]! * 100) / 100 : round(per100[k]!);
   return out;
 }

@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { NutritionRepository } from '../data/repository';
-import { DEFAULT_SETTINGS, type DiaryEntry, type NutritionData, type NutritionSettings, type Product, type WaterDay, type WeightEntry } from '../domain/types';
+import {
+  DEFAULT_SETTINGS,
+  type DiaryEntry,
+  type NutritionData,
+  type NutritionSettings,
+  type Product,
+  type WaterDay,
+  type WeightEntry,
+} from '../domain/types';
 import { NutritionContext, type NutritionStore } from './nutritionContext';
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
@@ -39,34 +47,65 @@ export function NutritionProvider({ repository, children }: { repository: Nutrit
   }, [repository]);
 
   const failed = state.status === 'failed';
-  const commit = useCallback((change: (d: NutritionData) => NutritionData, persist: () => Promise<void>) => {
-    // Writing over a database that was never read could destroy what is in it.
-    if (failed) return setError(UNAVAILABLE);
-    setState((s) => (s.status === 'ready' ? { status: 'ready', data: change(s.data) } : s));
-    // A failure stays on screen until dismissed: a later successful save must not hide that something was lost.
-    persist().catch(() => setError(SAVE_ERROR));
-  }, [failed]);
+  const commit = useCallback(
+    (change: (d: NutritionData) => NutritionData, persist: () => Promise<void>) => {
+      // Writing over a database that was never read could destroy what is in it.
+      if (failed) return setError(UNAVAILABLE);
+      setState((s) => (s.status === 'ready' ? { status: 'ready', data: change(s.data) } : s));
+      // A failure stays on screen until dismissed: a later successful save must not hide that something was lost.
+      persist().catch(() => setError(SAVE_ERROR));
+    },
+    [failed],
+  );
 
   const actions = useMemo(
     () => ({
       dismissError: () => setError(null),
-      saveProduct: (p: Product) => commit((d) => ({ ...d, products: upsert(d.products, p) }), () => repository.putProduct(p)),
-      removeProduct: (id: string) => commit((d) => ({ ...d, products: d.products.filter((p) => p.id !== id) }), () => repository.deleteProduct(id)),
-      saveEntry: (e: DiaryEntry) => commit((d) => ({ ...d, entries: upsert(d.entries, e) }), () => repository.putEntry(e)),
-      removeEntry: (id: string) => commit((d) => ({ ...d, entries: d.entries.filter((e) => e.id !== id) }), () => repository.deleteEntry(id)),
+      saveProduct: (p: Product) =>
+        commit(
+          (d) => ({ ...d, products: upsert(d.products, p) }),
+          () => repository.putProduct(p),
+        ),
+      removeProduct: (id: string) =>
+        commit(
+          (d) => ({ ...d, products: d.products.filter((p) => p.id !== id) }),
+          () => repository.deleteProduct(id),
+        ),
+      saveEntry: (e: DiaryEntry) =>
+        commit(
+          (d) => ({ ...d, entries: upsert(d.entries, e) }),
+          () => repository.putEntry(e),
+        ),
+      removeEntry: (id: string) =>
+        commit(
+          (d) => ({ ...d, entries: d.entries.filter((e) => e.id !== id) }),
+          () => repository.deleteEntry(id),
+        ),
       saveEntries: (list: DiaryEntry[]) =>
         commit(
           (d) => ({ ...d, entries: list.reduce(upsert, d.entries) }),
           () => Promise.all(list.map((e) => repository.putEntry(e))).then(() => undefined),
         ),
-      saveWeight: (w: WeightEntry) => commit((d) => ({ ...d, weights: upsert(d.weights, w) }), () => repository.putWeight(w)),
-      removeWeight: (id: string) => commit((d) => ({ ...d, weights: d.weights.filter((w) => w.id !== id) }), () => repository.deleteWeight(id)),
+      saveWeight: (w: WeightEntry) =>
+        commit(
+          (d) => ({ ...d, weights: upsert(d.weights, w) }),
+          () => repository.putWeight(w),
+        ),
+      removeWeight: (id: string) =>
+        commit(
+          (d) => ({ ...d, weights: d.weights.filter((w) => w.id !== id) }),
+          () => repository.deleteWeight(id),
+        ),
       setWater: (day: WaterDay) =>
         commit(
           (d) => ({ ...d, water: [...d.water.filter((w) => w.date !== day.date), ...(day.ml > 0 ? [day] : [])] }),
           () => repository.putWater(day),
         ),
-      saveSettings: (s: NutritionSettings) => commit((d) => ({ ...d, settings: s }), () => repository.putSettings(s)),
+      saveSettings: (s: NutritionSettings) =>
+        commit(
+          (d) => ({ ...d, settings: s }),
+          () => repository.putSettings(s),
+        ),
       replaceAll: async (data: NutritionData) => {
         if (failed) throw new Error(UNAVAILABLE);
         await repository.replaceAll(data);

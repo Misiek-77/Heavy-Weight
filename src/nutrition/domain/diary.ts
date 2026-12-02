@@ -25,7 +25,12 @@ export function pastMeals(entries: DiaryEntry[], date: string, meal: Meal, days 
   return [...byMeal.entries()]
     .map(([key, list]) => {
       const [d, m] = key.split('|') as [string, Meal];
-      return { date: d, meal: m, entries: list.sort((a, b) => a.createdAt.localeCompare(b.createdAt)), totals: sum(list.map(entryNutrients)) };
+      return {
+        date: d,
+        meal: m,
+        entries: list.sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+        totals: sum(list.map(entryNutrients)),
+      };
     })
     .filter((p) => p.meal === meal || p.date === yesterday)
     .sort((a, b) => Number(b.meal === meal) - Number(a.meal === meal) || b.date.localeCompare(a.date));
@@ -49,7 +54,11 @@ export function pastDays(entries: DiaryEntry[], date: string, days = 14): PastDa
   for (const e of entries) if (e.date < date && e.date >= from) byDay.set(e.date, [...(byDay.get(e.date) ?? []), e]);
   return [...byDay.entries()]
     .sort(([a], [b]) => b.localeCompare(a))
-    .map(([d, list]) => ({ date: d, entries: list.sort((a, b) => a.createdAt.localeCompare(b.createdAt)), totals: sum(list.map(entryNutrients)) }));
+    .map(([d, list]) => ({
+      date: d,
+      entries: list.sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+      totals: sum(list.map(entryNutrients)),
+    }));
 }
 
 /** Copies of a whole day for `date`, each thing at the meal it was eaten at. */

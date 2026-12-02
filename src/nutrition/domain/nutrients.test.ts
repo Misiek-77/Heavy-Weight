@@ -26,7 +26,12 @@ describe('nutrients', () => {
   });
 
   it('totals a day and each meal, leaving other days out', () => {
-    const entries = [entry('2026-11-20', 'breakfast', oats, 50), entry('2026-11-20', 'breakfast', milk, 200), entry('2026-11-20', 'dinner', milk, 100), entry('2026-11-19', 'lunch', oats, 100)];
+    const entries = [
+      entry('2026-11-20', 'breakfast', oats, 50),
+      entry('2026-11-20', 'breakfast', milk, 200),
+      entry('2026-11-20', 'dinner', milk, 100),
+      entry('2026-11-19', 'lunch', oats, 100),
+    ];
     const t = dayTotals(entries, '2026-11-20');
     expect(t.day.kcal).toBe(335);
     expect(t.meals.breakfast.kcal).toBe(285);

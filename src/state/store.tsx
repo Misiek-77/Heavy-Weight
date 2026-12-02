@@ -72,31 +72,61 @@ export function StoreProvider({ repository, children }: { repository: Repository
     () => ({
       dismissError: () => setError(null),
       saveExercise: (e: Exercise) =>
-        commit((d) => ({ ...d, exercises: upsert(d.exercises, e) }), () => repository.putExercise(e)),
-      savePlan: (p: Plan) => commit((d) => ({ ...d, plans: upsert(d.plans, p) }), () => repository.putPlan(p)),
+        commit(
+          (d) => ({ ...d, exercises: upsert(d.exercises, e) }),
+          () => repository.putExercise(e),
+        ),
+      savePlan: (p: Plan) =>
+        commit(
+          (d) => ({ ...d, plans: upsert(d.plans, p) }),
+          () => repository.putPlan(p),
+        ),
       removePlan: (id: string) =>
-        commit((d) => ({ ...d, plans: d.plans.filter((p) => p.id !== id) }), () => repository.deletePlan(id)),
+        commit(
+          (d) => ({ ...d, plans: d.plans.filter((p) => p.id !== id) }),
+          () => repository.deletePlan(id),
+        ),
       saveWorkout: (w: Workout) =>
-        commit((d) => ({ ...d, workouts: upsert(d.workouts, w) }), () => repository.putWorkout(w)),
+        commit(
+          (d) => ({ ...d, workouts: upsert(d.workouts, w) }),
+          () => repository.putWorkout(w),
+        ),
       removeWorkout: (id: string) =>
-        commit((d) => ({ ...d, workouts: d.workouts.filter((w) => w.id !== id) }), () => repository.deleteWorkout(id)),
+        commit(
+          (d) => ({ ...d, workouts: d.workouts.filter((w) => w.id !== id) }),
+          () => repository.deleteWorkout(id),
+        ),
       saveMeasurement: (m: Measurement) =>
-        commit((d) => ({ ...d, measurements: upsert(d.measurements, m) }), () => repository.putMeasurement(m)),
+        commit(
+          (d) => ({ ...d, measurements: upsert(d.measurements, m) }),
+          () => repository.putMeasurement(m),
+        ),
       removeMeasurement: (id: string) =>
         commit(
           (d) => ({ ...d, measurements: d.measurements.filter((m) => m.id !== id) }),
           () => repository.deleteMeasurement(id),
         ),
-      saveGoal: (g: Goal) => commit((d) => ({ ...d, goals: upsert(d.goals, g) }), () => repository.putGoal(g)),
+      saveGoal: (g: Goal) =>
+        commit(
+          (d) => ({ ...d, goals: upsert(d.goals, g) }),
+          () => repository.putGoal(g),
+        ),
       removeGoal: (id: string) =>
-        commit((d) => ({ ...d, goals: d.goals.filter((g) => g.id !== id) }), () => repository.deleteGoal(id)),
+        commit(
+          (d) => ({ ...d, goals: d.goals.filter((g) => g.id !== id) }),
+          () => repository.deleteGoal(id),
+        ),
       photos: {
         list: () => repository.listPhotos(),
         save: (p: Photo) => repository.putPhoto(p),
         remove: (id: string) => repository.deletePhoto(id),
         replace: (list: Photo[]) => repository.replacePhotos(list),
       },
-      saveSettings: (s: Settings) => commit((d) => ({ ...d, settings: s }), () => repository.putSettings(s)),
+      saveSettings: (s: Settings) =>
+        commit(
+          (d) => ({ ...d, settings: s }),
+          () => repository.putSettings(s),
+        ),
       addImported: (exercises: Exercise[], workouts: Workout[]) =>
         commit(
           (d) => ({ ...d, exercises: [...d.exercises, ...exercises], workouts: [...d.workouts, ...workouts] }),
@@ -139,8 +169,7 @@ export function StoreProvider({ repository, children }: { repository: Repository
         <main className="screen">
           <h1 className="title">Nie udało się wczytać danych</h1>
           <p className="subtitle">
-            Przeglądarka nie pozwoliła otworzyć lokalnej bazy danych. Sprawdź, czy nie korzystasz z trybu prywatnego, i
-            odśwież stronę.
+            Przeglądarka nie pozwoliła otworzyć lokalnej bazy danych. Sprawdź, czy nie korzystasz z trybu prywatnego, i odśwież stronę.
           </p>
         </main>
       </div>

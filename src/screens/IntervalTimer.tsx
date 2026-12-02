@@ -33,7 +33,8 @@ export function IntervalTimerScreen() {
   const [mode, setMode] = useState<IntervalMode>(saved.mode);
   const [custom, setCustom] = useState<IntervalPlan>(saved.custom);
   const [emomRounds, setEmomRounds] = useState(INTERVAL_PRESETS.emom.rounds);
-  const plan: IntervalPlan = mode === 'custom' ? custom : mode === 'emom' ? { ...INTERVAL_PRESETS.emom, rounds: emomRounds } : INTERVAL_PRESETS.tabata;
+  const plan: IntervalPlan =
+    mode === 'custom' ? custom : mode === 'emom' ? { ...INTERVAL_PRESETS.emom, rounds: emomRounds } : INTERVAL_PRESETS.tabata;
   const valid = plan.workSeconds > 0 && plan.rounds > 0;
 
   const timer = useIntervalTimer();
@@ -79,11 +80,21 @@ export function IntervalTimerScreen() {
             <div className="measure-grid">
               <label className="field">
                 <span>Praca (s)</span>
-                <NumberField integer label="Czas pracy w sekundach" value={custom.workSeconds} onChange={(workSeconds) => setCustom({ ...custom, workSeconds })} />
+                <NumberField
+                  integer
+                  label="Czas pracy w sekundach"
+                  value={custom.workSeconds}
+                  onChange={(workSeconds) => setCustom({ ...custom, workSeconds })}
+                />
               </label>
               <label className="field">
                 <span>Przerwa (s)</span>
-                <NumberField integer label="Czas przerwy w sekundach" value={custom.restSeconds} onChange={(restSeconds) => setCustom({ ...custom, restSeconds })} />
+                <NumberField
+                  integer
+                  label="Czas przerwy w sekundach"
+                  value={custom.restSeconds}
+                  onChange={(restSeconds) => setCustom({ ...custom, restSeconds })}
+                />
               </label>
               <label className="field">
                 <span>Rundy</span>

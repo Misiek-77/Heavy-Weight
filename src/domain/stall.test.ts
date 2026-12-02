@@ -6,7 +6,14 @@ import { deloadEntry } from './workout';
 const set = (weight: number, reps: number, extra: Partial<WorkoutSet> = {}): WorkoutSet => ({ weight, reps, done: true, ...extra });
 const session = (day: number, weight: number, reps = 5): Workout => {
   const at = new Date(2026, 9, day, 18).toISOString();
-  return { id: String(day), name: 'x', startedAt: at, finishedAt: at, updatedAt: at, entries: [{ exerciseId: 'bench', sets: [set(weight, reps)] }] };
+  return {
+    id: String(day),
+    name: 'x',
+    startedAt: at,
+    finishedAt: at,
+    updatedAt: at,
+    entries: [{ exerciseId: 'bench', sets: [set(weight, reps)] }],
+  };
 };
 
 describe('stalled progress', () => {

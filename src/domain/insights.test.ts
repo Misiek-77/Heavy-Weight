@@ -82,7 +82,9 @@ describe('goalProgress', () => {
   });
 
   it('measures a frequency goal by workouts since Monday', () => {
-    expect(goalProgress({ id: 'g', kind: 'frequency', perWeek: 3 }, [...history, workout(d(10), 'bench', [set(80, 5)])], NOW)).toMatchObject({
+    expect(
+      goalProgress({ id: 'g', kind: 'frequency', perWeek: 3 }, [...history, workout(d(10), 'bench', [set(80, 5)])], NOW),
+    ).toMatchObject({
       current: 2,
       target: 3,
       reached: false,

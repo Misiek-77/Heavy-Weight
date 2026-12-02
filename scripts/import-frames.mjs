@@ -34,7 +34,12 @@ const MARGIN = 0.06;
 
 /** Ids given to an option like `--top-row=a,b`. */
 const listOption = (name) =>
-  new Set((process.argv.find((a) => a.startsWith(`--${name}=`)) ?? '').slice(name.length + 3).split(',').filter(Boolean));
+  new Set(
+    (process.argv.find((a) => a.startsWith(`--${name}=`)) ?? '')
+      .slice(name.length + 3)
+      .split(',')
+      .filter(Boolean),
+  );
 /** `--top-row=a,b` reads those sheets as a 4 by 2 grid and uses only its top row. */
 const TOP_ROW = listOption('top-row');
 /** `--one-row=a,b` reads those sheets as four frames in a single row. */
@@ -70,7 +75,10 @@ function toPaper(image) {
 
 /** Bounding box of everything in the region that is not paper, relative to the region; null when it is empty. */
 function contentBox({ data, width }, region) {
-  let left = Infinity, top = Infinity, right = -1, bottom = -1;
+  let left = Infinity,
+    top = Infinity,
+    right = -1,
+    bottom = -1;
   for (let y = 0; y < region.h; y++) {
     for (let x = 0; x < region.w; x++) {
       const i = ((region.y + y) * width + region.x + x) * 4;
@@ -119,7 +127,10 @@ async function importOne(key) {
   const fh = Math.round(bh * scale);
 
   const frames = cells.map((cell) =>
-    sheet.clone().crop({ x: cell.x + box.left, y: cell.y + box.top, w: bw, h: bh }).resize({ w: fw, h: fh }),
+    sheet
+      .clone()
+      .crop({ x: cell.x + box.left, y: cell.y + box.top, w: bw, h: bh })
+      .resize({ w: fw, h: fh }),
   );
   const strip = new Jimp({ width: FRAME * 4, height: FRAME, color: PAPER_HEX });
   frames.forEach((frame, n) => strip.composite(frame, n * FRAME + Math.round((FRAME - fw) / 2), Math.round((FRAME - fh) / 2)));
@@ -133,7 +144,10 @@ async function importOne(key) {
   const still = new Jimp({ width: STILL.w, height: STILL.h, color: PAPER_HEX });
   [0, 3].forEach((n, side) => {
     const cell = cells[n];
-    const pose = sheet.clone().crop({ x: cell.x + box.left, y: cell.y + box.top, w: bw, h: bh }).resize({ w: sw, h: sh });
+    const pose = sheet
+      .clone()
+      .crop({ x: cell.x + box.left, y: cell.y + box.top, w: bw, h: bh })
+      .resize({ w: sw, h: sh });
     still.composite(pose, side * half + Math.round((half - sw) / 2), Math.round((STILL.h - sh) / 2));
   });
   writeFileSync(join(OUT_DIR, `${key}.jpg`), await still.getBuffer('image/jpeg', { quality: 84 }));

@@ -88,7 +88,15 @@ describe('reps in reserve in a backup', () => {
         data: {
           exercises: [{ id: 'e', name: 'E', muscleGroup: 'klatka', equipment: 'sztanga' }],
           plans: [],
-          workouts: [{ id: 'w', name: 'W', startedAt: '2026-01-01T10:00:00.000Z', finishedAt: '2026-01-01T11:00:00.000Z', entries: [{ exerciseId: 'e', sets: [{ weight: 50, reps: 5, done: true, rir }] }] }],
+          workouts: [
+            {
+              id: 'w',
+              name: 'W',
+              startedAt: '2026-01-01T10:00:00.000Z',
+              finishedAt: '2026-01-01T11:00:00.000Z',
+              entries: [{ exerciseId: 'e', sets: [{ weight: 50, reps: 5, done: true, rir }] }],
+            },
+          ],
           settings: { restSeconds: 90 },
         },
       });
@@ -147,7 +155,10 @@ describe('a backup with more than one workout in progress', () => {
 
   it('still imports: the newest stays in progress, older ones are closed as "Zakończ" would close them', () => {
     const file = serializeBackup(
-      { ...data, workouts: [...data.workouts, open('old', '2026-02-10T10:00:00.000Z', true), open('new', '2026-02-12T10:00:00.000Z', false)] },
+      {
+        ...data,
+        workouts: [...data.workouts, open('old', '2026-02-10T10:00:00.000Z', true), open('new', '2026-02-12T10:00:00.000Z', false)],
+      },
       NOW,
     );
     const result = parseBackup(file);

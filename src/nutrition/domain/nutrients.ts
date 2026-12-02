@@ -30,7 +30,10 @@ export const entryNutrients = (e: DiaryEntry) => forGrams(e.per100, e.grams);
 export function dayTotals(entries: DiaryEntry[], date: string): { day: Nutrients; meals: Record<Meal, Nutrients> } {
   const today = entries.filter((e) => e.date === date);
   const of = (meal: Meal) => sum(today.filter((e) => e.meal === meal).map(entryNutrients));
-  return { day: sum(today.map(entryNutrients)), meals: { breakfast: of('breakfast'), lunch: of('lunch'), dinner: of('dinner'), snack: of('snack') } };
+  return {
+    day: sum(today.map(entryNutrients)),
+    meals: { breakfast: of('breakfast'), lunch: of('lunch'), dinner: of('dinner'), snack: of('snack') },
+  };
 }
 
 /**

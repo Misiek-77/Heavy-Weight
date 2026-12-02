@@ -55,12 +55,14 @@ export function verdict(change: number, weightKg: number, plan: WeightPlan): Tre
   const share = change / weightKg;
   if (plan === 'lose') {
     if (share > -0.0025) return { tone: 'adjust', text: 'Waga prawie stoi. Żeby chudnąć, zjadaj około 200 kcal mniej dziennie.' };
-    if (share < -0.01) return { tone: 'adjust', text: 'Spadek jest bardzo szybki. Żeby nie tracić mięśni, zjadaj około 200 kcal więcej dziennie.' };
+    if (share < -0.01)
+      return { tone: 'adjust', text: 'Spadek jest bardzo szybki. Żeby nie tracić mięśni, zjadaj około 200 kcal więcej dziennie.' };
     return { tone: 'good', text: 'Dobre tempo chudnięcia. Tak trzymaj.' };
   }
   if (plan === 'gain') {
     if (share < 0.001) return { tone: 'adjust', text: 'Waga nie rośnie. Żeby budować masę, zjadaj około 200 kcal więcej dziennie.' };
-    if (share > 0.005) return { tone: 'adjust', text: 'Waga rośnie szybko, część to pewnie tłuszcz. Zjadaj około 200 kcal mniej dziennie.' };
+    if (share > 0.005)
+      return { tone: 'adjust', text: 'Waga rośnie szybko, część to pewnie tłuszcz. Zjadaj około 200 kcal mniej dziennie.' };
     return { tone: 'good', text: 'Dobre tempo budowania masy. Tak trzymaj.' };
   }
   if (Math.abs(share) <= 0.0025) return { tone: 'good', text: 'Waga stabilna, zgodnie z celem.' };

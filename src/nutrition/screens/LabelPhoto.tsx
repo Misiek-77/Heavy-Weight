@@ -73,7 +73,10 @@ export function LabelPhoto({
           <div className="stack" role="status">
             <p>{progress.stage === 'reading' && (progress.pass ?? 1) > 1 ? 'Czytam jeszcze raz, inaczej…' : STAGE_TEXT[progress.stage]}</p>
             <div className="bar-track" aria-hidden="true">
-              <span className="bar-fill" style={{ width: `${Math.round((progress.share ?? (progress.stage === 'preparing' ? 0.05 : 0.15)) * 100)}%` }} />
+              <span
+                className="bar-fill"
+                style={{ width: `${Math.round((progress.share ?? (progress.stage === 'preparing' ? 0.05 : 0.15)) * 100)}%` }}
+              />
             </div>
             <p className="muted small">Najlepiej działa zdjęcie samej tabeli z bliska, prosto i bez odblasków.</p>
           </div>
@@ -104,6 +107,9 @@ export function foundList(reading: LabelReading): { found: string; missing: stri
   ];
   const join = (list: string[]) => (list.length <= 1 ? list.join('') : `${list.slice(0, -1).join(', ')} i ${list.at(-1)}`);
   const found = names.filter(([k]) => reading.values[k] !== undefined).map(([, n]) => n);
-  const missing = names.slice(0, 4).filter(([k]) => reading.values[k] === undefined).map(([, n]) => n);
+  const missing = names
+    .slice(0, 4)
+    .filter(([k]) => reading.values[k] === undefined)
+    .map(([, n]) => n);
   return { found: join(found), missing: join(missing) };
 }

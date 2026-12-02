@@ -4,7 +4,17 @@ import { PERIOD_KINDS, periodAt, summarizePeriod, type Period, type PeriodKind, 
 import { useStore } from '../state/store';
 import { Header } from '../ui/Chrome';
 import { ExerciseThumb } from '../ui/ExerciseThumb';
-import { capitalize, formatDay, formatDuration, formatNumber, formatVolume, formatWeight, formatWhole, plural, weightUnit } from '../ui/format';
+import {
+  capitalize,
+  formatDay,
+  formatDuration,
+  formatNumber,
+  formatVolume,
+  formatWeight,
+  formatWhole,
+  plural,
+  weightUnit,
+} from '../ui/format';
 import { Icon } from '../ui/Icon';
 import { saveFile } from '../ui/saveFile';
 import { drawSummaryCard } from '../ui/shareCard';
@@ -34,7 +44,11 @@ export function SummaryScreen() {
   const [offset, setOffset] = useState(0);
   const period = periodAt(kind, now, offset);
   const before = periodAt(kind, now, offset - 1);
-  const summary = useMemo(() => summarizePeriod(store.workouts, store.exercises, period), [store.workouts, store.exercises, period.from.getTime(), kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  const summary = useMemo(
+    () => summarizePeriod(store.workouts, store.exercises, period),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store.workouts, store.exercises, period.from.getTime(), kind],
+  );
   const [sharing, setSharing] = useState(false);
 
   async function share() {
@@ -49,7 +63,10 @@ export function SummaryScreen() {
           [formatDuration(summary.duration), 'Czas'],
           [`${formatVolume(summary.volume)} ${weightUnit()}`, 'Objętość'],
           [formatWhole(summary.sets), 'Serie robocze'],
-          [formatWhole(summary.records.length), capitalize(plural(summary.records.length, 'rekord', 'rekordy', 'rekordów').replace(/^\d+ /, ''))],
+          [
+            formatWhole(summary.records.length),
+            capitalize(plural(summary.records.length, 'rekord', 'rekordy', 'rekordów').replace(/^\d+ /, '')),
+          ],
         ],
         top: summary.topExercises.map((e) => `${store.exerciseName(e.exerciseId)} · ${plural(e.sets, 'seria', 'serie', 'serii')}`),
       });
@@ -59,7 +76,11 @@ export function SummaryScreen() {
     }
   }
 
-  const previous = useMemo(() => summarizePeriod(store.workouts, store.exercises, before), [store.workouts, store.exercises, before.from.getTime(), kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  const previous = useMemo(
+    () => summarizePeriod(store.workouts, store.exercises, before),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store.workouts, store.exercises, before.from.getTime(), kind],
+  );
 
   return (
     <main className="screen">

@@ -37,7 +37,12 @@ export function TabBar() {
     <div className="tabbar">
       <nav aria-label="Główna nawigacja">
         {TABS.map((tab) => (
-          <Link key={tab.to} to={tab.to} className={current === tab.to ? 'tab active' : 'tab'} aria-current={pathname === tab.to ? 'page' : undefined}>
+          <Link
+            key={tab.to}
+            to={tab.to}
+            className={current === tab.to ? 'tab active' : 'tab'}
+            aria-current={pathname === tab.to ? 'page' : undefined}
+          >
             <Icon name={tab.icon} />
             {tab.label}
             {tab.to === '/trening' && activeWorkout && (
@@ -62,7 +67,10 @@ export function IntervalBar() {
   const { phase, run } = timer;
   return (
     <div className="restbar intervalbar" role="timer" aria-label="Minutnik interwałowy">
-      <div className="restbar-progress" style={{ width: `${phase.length > 0 ? Math.min(100, (phase.remaining / phase.length) * 100) : 0}%` }} />
+      <div
+        className="restbar-progress"
+        style={{ width: `${phase.length > 0 ? Math.min(100, (phase.remaining / phase.length) * 100) : 0}%` }}
+      />
       <div className="restbar-inner">
         <Link className="restbar-time" to="/minutnik">
           <small>

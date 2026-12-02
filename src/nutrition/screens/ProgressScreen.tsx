@@ -25,7 +25,9 @@ export function ProgressScreen() {
   const link = useTrainingLink();
   const [monday, setMonday] = useState(() => weekStart(today));
   const { goals, trainingBonusKcal } = store.settings;
-  const week = weekSummary(store.entries, store.water, monday, today, (d) => goalsForDay(goals, trainingBonusKcal, link.workoutDays.has(d)));
+  const week = weekSummary(store.entries, store.water, monday, today, (d) =>
+    goalsForDay(goals, trainingBonusKcal, link.workoutDays.has(d)),
+  );
   const current = monday === weekStart(today);
   const sunday = shiftDay(monday, 6);
 
@@ -40,7 +42,13 @@ export function ProgressScreen() {
             <Icon name="back" />
           </button>
           <h2>{current ? 'Ten tydzień' : `${formatDayMonth(monday)} – ${formatDayMonth(sunday)}`}</h2>
-          <button type="button" className="icon-btn" aria-label="Następny tydzień" disabled={current} onClick={() => setMonday(shiftDay(monday, 7))}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Następny tydzień"
+            disabled={current}
+            onClick={() => setMonday(shiftDay(monday, 7))}
+          >
             <Icon name="forward" />
           </button>
         </div>
@@ -105,9 +113,26 @@ function WeekChart({ days, monday }: { days: WeekDay[]; monday: string }) {
         return (
           <g key={l}>
             {d && d.totals.kcal > 0 && (
-              <rect x={x} y={y(d.totals.kcal)} width={w} height={top + inner - y(d.totals.kcal)} rx={4} fill={over ? 'var(--danger)' : 'var(--accent)'} />
+              <rect
+                x={x}
+                y={y(d.totals.kcal)}
+                width={w}
+                height={top + inner - y(d.totals.kcal)}
+                rx={4}
+                fill={over ? 'var(--danger)' : 'var(--accent)'}
+              />
             )}
-            {d && <line x1={x - 3} x2={x + w + 3} y1={y(d.goals.kcal)} y2={y(d.goals.kcal)} stroke="var(--ink)" strokeWidth={2} strokeDasharray="3 2" />}
+            {d && (
+              <line
+                x1={x - 3}
+                x2={x + w + 3}
+                y1={y(d.goals.kcal)}
+                y2={y(d.goals.kcal)}
+                stroke="var(--ink)"
+                strokeWidth={2}
+                strokeDasharray="3 2"
+              />
+            )}
             <text x={x + w / 2} y={H - 6} textAnchor="middle">
               {l}
             </text>
@@ -163,7 +188,13 @@ function WeightSection({ today, fromTraining }: { today: string; fromTraining: W
 
       <div className="chips" role="group" aria-label="Cel" style={{ marginTop: 12 }}>
         {WEIGHT_PLANS.map((p) => (
-          <button key={p} type="button" className="chip" aria-pressed={plan === p} onClick={() => store.saveSettings({ ...store.settings, weightPlan: p })}>
+          <button
+            key={p}
+            type="button"
+            className="chip"
+            aria-pressed={plan === p}
+            onClick={() => store.saveSettings({ ...store.settings, weightPlan: p })}
+          >
             {PLAN_LABEL[p]}
           </button>
         ))}
@@ -173,7 +204,11 @@ function WeightSection({ today, fromTraining }: { today: string; fromTraining: W
         <>
           <div className="stats" style={{ marginTop: 16 }}>
             <Stat value={formatGrams(toUnit(latest.kg))} unit={weightUnit()} label={formatShortDay(latest.date)} />
-            <Stat value={change === null ? '—' : signed(toUnit(change))} unit={change === null ? undefined : weightUnit()} label="Na tydzień (średnia 7 dni)" />
+            <Stat
+              value={change === null ? '—' : signed(toUnit(change))}
+              unit={change === null ? undefined : weightUnit()}
+              label="Na tydzień (średnia 7 dni)"
+            />
             <span />
           </div>
           {recent.length > 1 && <WeightChart points={recent} />}
@@ -203,7 +238,12 @@ function WeightSection({ today, fromTraining }: { today: string; fromTraining: W
                         </span>
                       </span>
                       {own && (
-                        <button type="button" className="icon-btn" aria-label={`Usuń wagę z dnia ${formatShortDay(p.date)}`} onClick={() => setRemoving(own)}>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={`Usuń wagę z dnia ${formatShortDay(p.date)}`}
+                          onClick={() => setRemoving(own)}
+                        >
                           <Icon name="trash" />
                         </button>
                       )}

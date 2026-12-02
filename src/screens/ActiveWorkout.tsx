@@ -23,7 +23,18 @@ import { useStore } from '../state/store';
 import { ExercisePicker } from '../ui/ExerciseBrowser';
 import { ExerciseGuide } from '../ui/ExerciseGuide';
 import { ExerciseThumb } from '../ui/ExerciseThumb';
-import { displayWeight, formatClock, formatEntrySet, formatRange, formatWeight, fromUnit, minutesOf, secondsOf, weightStep, weightUnit } from '../ui/format';
+import {
+  displayWeight,
+  formatClock,
+  formatEntrySet,
+  formatRange,
+  formatWeight,
+  fromUnit,
+  minutesOf,
+  secondsOf,
+  weightStep,
+  weightUnit,
+} from '../ui/format';
 import { Icon } from '../ui/Icon';
 import { NoteField } from '../ui/NoteField';
 import { NumberField } from '../ui/NumberField';
@@ -111,7 +122,8 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
     const entry = workout.entries[entryIndex];
     const exercise = exercises.get(entry.exerciseId);
     // In a superset the rest comes only after the last exercise of the group; cardio is done in one go, without one.
-    if (!entry.linkNext && exercise?.muscleGroup !== 'kardio') rest.start(exercise?.restSeconds ?? store.settings.restSeconds, store.settings.restSound);
+    if (!entry.linkNext && exercise?.muscleGroup !== 'kardio')
+      rest.start(exercise?.restSeconds ?? store.settings.restSeconds, store.settings.restSound);
     const kind = liveRecord(next, entryIndex, setIndex, history, exercise?.timed);
     if (kind) {
       setRecord(`${RECORD_LABEL[kind]}: ${store.exerciseName(entry.exerciseId)}, ${formatEntrySet(set, exercise?.timed)}`);
@@ -187,7 +199,13 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
             <section className={['entry', entry.linkNext && 'linked', isCurrent && 'current'].filter(Boolean).join(' ')}>
               {isCurrent && guideFor(entry.exerciseId) && (
                 // The name below opens the same instructions, so the picture is left out of the keyboard order.
-                <button type="button" className="hero-picture" tabIndex={-1} aria-hidden="true" onClick={() => setGuideId(entry.exerciseId)}>
+                <button
+                  type="button"
+                  className="hero-picture"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onClick={() => setGuideId(entry.exerciseId)}
+                >
                   <ExerciseThumb exerciseId={entry.exerciseId} hero />
                 </button>
               )}
@@ -365,9 +383,7 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                 )}
               </div>
             </section>
-            {entry.linkNext && !isLast && (
-              <p className="superset-link">Super seria · bez przerwy, od razu następne ćwiczenie</p>
-            )}
+            {entry.linkNext && !isLast && <p className="superset-link">Super seria · bez przerwy, od razu następne ćwiczenie</p>}
           </Fragment>
         );
       })}
@@ -415,7 +431,8 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                 aria-pressed={current === rir}
                 onClick={() => {
                   // Tapping the chosen value again clears it.
-                  if (kindTarget) save(updateSet(workout, kindTarget.entryIndex, kindTarget.setIndex, { rir: current === rir ? undefined : rir }));
+                  if (kindTarget)
+                    save(updateSet(workout, kindTarget.entryIndex, kindTarget.setIndex, { rir: current === rir ? undefined : rir }));
                 }}
               >
                 {rirLabel(rir)}
@@ -426,8 +443,7 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
         <h3 className="label">Rodzaj serii</h3>
         <ul className="list">
           {SET_KINDS.map((kind) => {
-            const current =
-              kindTarget && (workout.entries[kindTarget.entryIndex]?.sets[kindTarget.setIndex]?.kind ?? 'normal');
+            const current = kindTarget && (workout.entries[kindTarget.entryIndex]?.sets[kindTarget.setIndex]?.kind ?? 'normal');
             return (
               <li key={kind}>
                 <button
@@ -444,9 +460,7 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                   </span>
                   <span className="item-main">
                     <span className="item-title">{SET_KIND_INFO[kind].label}</span>
-                    <span className="item-sub">
-                      {SET_KIND_INFO[kind].hint}
-                    </span>
+                    <span className="item-sub">{SET_KIND_INFO[kind].hint}</span>
                   </span>
                   {current === kind && (
                     <span className="item-end">
@@ -473,11 +487,7 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
       <Sheet open={guideId !== null} onClose={() => setGuideId(null)} title={guideId ? store.exerciseName(guideId) : ''}>
         {guideId && <ExerciseGuide exerciseId={guideId} name={store.exerciseName(guideId)} />}
       </Sheet>
-      <ExercisePicker
-        open={dialog === 'picker'}
-        onClose={() => setDialog(null)}
-        onPick={(id) => save(addEntry(workout, id, history))}
-      />
+      <ExercisePicker open={dialog === 'picker'} onClose={() => setDialog(null)} onPick={(id) => save(addEntry(workout, id, history))} />
       <Confirm
         open={dialog === 'finish'}
         onClose={() => setDialog(null)}
@@ -529,7 +539,13 @@ function SupersetChoice({
   const before = entries[entryIndex - 1];
   if (!entry) return null;
   // The link to toggle: this exercise's own, or the previous one's when this is the last exercise.
-  const linkIndex = entry.linkNext ? entryIndex : before?.linkNext ? entryIndex - 1 : entryIndex < entries.length - 1 ? entryIndex : entryIndex - 1;
+  const linkIndex = entry.linkNext
+    ? entryIndex
+    : before?.linkNext
+      ? entryIndex - 1
+      : entryIndex < entries.length - 1
+        ? entryIndex
+        : entryIndex - 1;
   const partner = entries[linkIndex === entryIndex ? entryIndex + 1 : entryIndex - 1];
   const linked = linkIndex >= 0 && !!entries[linkIndex]?.linkNext;
   const disabled = entries.length < 2 || linkIndex < 0;

@@ -73,7 +73,10 @@ const allowance = (n: number) => (n <= 3 ? 0 : n <= 5 ? 1 : n <= 8 ? 2 : 3);
  * the photo or the fold of the package ("lowodany", "tlus").
  */
 function matchKeyword(name: string, keyword: string): number {
-  const compact = name.replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const compact = name
+    .replace(/[^a-z ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!compact) return Infinity;
   let best = Infinity;
   const errors = within(keyword, compact);
@@ -129,7 +132,7 @@ function repairNumbers(line: string): string {
     line
       // Letters inside an amount with a decimal part ("ba.27" for "84.27", "2o,5" for "20,5").
       .replace(/(?<![a-z\d])([\dobasz]{1,3})([.,]\d{1,2}(?![\d])| \d{2}(?=\s*[gq9]\b))/g, (all, whole: string, rest: string) =>
-        /[obasz]/.test(whole) && /\d|^[ob]/.test(whole) || /^[ba]{2}$/.test(whole)
+        (/[obasz]/.test(whole) && /\d|^[ob]/.test(whole)) || /^[ba]{2}$/.test(whole)
           ? whole.replace(/o/g, '0').replace(/b/g, '8').replace(/a/g, '4').replace(/s/g, '5').replace(/z/g, '2') + rest
           : all,
       )
@@ -202,7 +205,8 @@ function readings(t: Token, decimals: 1 | 2, nineIsG = false): { value: number; 
   for (const [s, e] of variants) {
     add(s, e);
     if (!s.includes('.') && s.length >= 2) {
-      for (let at = 1; at < s.length && at <= 3; at++) if (s.length - at <= decimals || at <= 2) add(`${s.slice(0, at)}.${s.slice(at)}`, e + 1);
+      for (let at = 1; at < s.length && at <= 3; at++)
+        if (s.length - at <= decimals || at <= 2) add(`${s.slice(0, at)}.${s.slice(at)}`, e + 1);
       if (s.length === 3 && s[1] === '8') add(`${s[0]}.${s[2]}`, e + 2);
     }
   }
@@ -238,7 +242,8 @@ function portionSize(text: string): number | undefined {
 }
 
 /** Whether the table has a 100 g (or 100 ml) column. */
-const hasPer100 = (text: string) => /(w|na|per|\/)\s*100\s*(g|ml)|100\s*(g|ml)\s*(produktu|zawiera)/.test(text) || /^\s*100\s*g\s*$/m.test(text);
+const hasPer100 = (text: string) =>
+  /(w|na|per|\/)\s*100\s*(g|ml)|100\s*(g|ml)\s*(produktu|zawiera)/.test(text) || /^\s*100\s*g\s*$/m.test(text);
 
 /** Whether two amounts agree within a share of the second. */
 const near = (a: number, b: number, share: number) => b > 0 && Math.abs(a - b) <= share * b;
@@ -269,7 +274,8 @@ function energyFrom(lines: string[], at: number): number | undefined {
 }
 
 /** Lines that end the table: dates, storage, the maker. */
-const TABLE_END = /\d{1,2}[.,]\d{1,2}[.,]\d{4}|masa netto|net weight|netto|przechowyw|najlepiej spozyc|nalezy spozyc|data produkcji|produkcji|rekomendujemy|wyprodukowan|spozyc do/;
+const TABLE_END =
+  /\d{1,2}[.,]\d{1,2}[.,]\d{4}|masa netto|net weight|netto|przechowyw|najlepiej spozyc|nalezy spozyc|data produkcji|produkcji|rekomendujemy|wyprodukowan|spozyc do/;
 
 export function readLabel(ocrText: string): LabelReading {
   const all = plain(ocrText);
@@ -279,7 +285,9 @@ export function readLabel(ocrText: string): LabelReading {
     .filter(Boolean);
 
   // The energy row: by its name, or else the line with a kJ figure (its name lost at the edge of the photo).
-  let energyAt = lines.findIndex((l) => lineKey(l) === 'energy' && numbersIn(l).length + numbersIn(lines[lines.indexOf(l) + 1] ?? '').length > 0);
+  let energyAt = lines.findIndex(
+    (l) => lineKey(l) === 'energy' && numbersIn(l).length + numbersIn(lines[lines.indexOf(l) + 1] ?? '').length > 0,
+  );
   if (energyAt < 0) energyAt = lines.findIndex((l) => lineKey(l) === 'energy');
   const energyUnit = (l: string) => !/menu|posilk|diet|dzienn/.test(l) && numbersIn(l).some((n) => n.unit.startsWith('k') && n.value >= 20);
   if (energyAt < 0) energyAt = lines.findIndex(energyUnit);
@@ -384,7 +392,10 @@ export function readLabel(ocrText: string): LabelReading {
   for (const k of macros) {
     if (values[k] !== undefined) continue;
     const row = rows.get(k)!;
-    values[k] = row.first.unit === 'mg' ? row.first.value / 1000 : readings(row.first, decimals).filter((r) => r.value <= limit)[0]?.value ?? row.first.value;
+    values[k] =
+      row.first.unit === 'mg'
+        ? row.first.value / 1000
+        : (readings(row.first, decimals).filter((r) => r.value <= limit)[0]?.value ?? row.first.value);
   }
 
   // The energy from the macronutrients, when the energy row could not be read but all three were.

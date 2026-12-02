@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { rowsFromWords, type PlacedWord } from './labelLayout';
 
 /** A word of a given height at a place, as Tesseract reports it. */
-const word = (text: string, x: number, y: number, w = text.length * 20, h = 30): PlacedWord => ({ text, x0: x, y0: y, x1: x + w, y1: y + h });
+const word = (text: string, x: number, y: number, w = text.length * 20, h = 30): PlacedWord => ({
+  text,
+  x0: x,
+  y0: y,
+  x1: x + w,
+  y1: y + h,
+});
 
 describe('rebuilding table rows from word positions', () => {
   it('puts each amount back next to its name when the names and the numbers came as separate blocks', () => {
@@ -39,7 +45,13 @@ describe('rebuilding table rows from word positions', () => {
   });
 
   it('keeps small print and a large heading on their own lines', () => {
-    const words = [word('Wartość', 0, 0, 200, 60), word('odżywcza', 220, 0, 240, 60), word('w', 0, 70), word('100', 40, 70), word('g', 120, 70)];
+    const words = [
+      word('Wartość', 0, 0, 200, 60),
+      word('odżywcza', 220, 0, 240, 60),
+      word('w', 0, 70),
+      word('100', 40, 70),
+      word('g', 120, 70),
+    ];
     expect(rowsFromWords(words)).toBe('Wartość odżywcza\nw 100 g');
   });
 

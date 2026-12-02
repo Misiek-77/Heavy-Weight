@@ -76,12 +76,8 @@ export function PlansScreen() {
                 <div className="item">
                   <span className="item-main">
                     <span className="item-title">{template.name}</span>
-                    <span className="item-sub">
-                      {template.description}
-                    </span>
-                    <span className="item-sub">
-                      {template.plans.map((p) => p.name).join(' · ')}
-                    </span>
+                    <span className="item-sub">{template.description}</span>
+                    <span className="item-sub">{template.plans.map((p) => p.name).join(' · ')}</span>
                   </span>
                   <button
                     type="button"
@@ -166,13 +162,7 @@ function PlanForm({ existing }: { existing?: Plan }) {
       <div className="section">
         <label className="field">
           <span>Nazwa planu</span>
-          <input
-            className="input"
-            value={name}
-            placeholder="np. Góra A"
-            maxLength={60}
-            onChange={(e) => setName(e.target.value)}
-          />
+          <input className="input" value={name} placeholder="np. Góra A" maxLength={60} onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="field" style={{ marginTop: 12 }}>
           <span>Notatka do planu (opcjonalnie)</span>
@@ -185,7 +175,9 @@ function PlanForm({ existing }: { existing?: Plan }) {
             onChange={(e) => setNote(e.target.value)}
           />
         </label>
-        <p className="muted small" style={{ marginTop: 6 }}>Pokaże się przy starcie treningu z tego planu. Dobre miejsce na progresję na dany tydzień.</p>
+        <p className="muted small" style={{ marginTop: 6 }}>
+          Pokaże się przy starcie treningu z tego planu. Dobre miejsce na progresję na dany tydzień.
+        </p>
       </div>
 
       <section className="section">
@@ -227,10 +219,24 @@ function PlanForm({ existing }: { existing?: Plan }) {
                         serie
                       </span>
                     </div>
-                    <div className="range" role="group" aria-label={`${exercise}: zakres ${store.timedIds.has(item.exerciseId) ? 'sekund' : 'powtórzeń'}`}>
-                      <NumberField integer label={`${exercise}: od`} value={item.repMin ?? 0} onChange={(repMin) => patch(index, { repMin: repMin || undefined })} />
+                    <div
+                      className="range"
+                      role="group"
+                      aria-label={`${exercise}: zakres ${store.timedIds.has(item.exerciseId) ? 'sekund' : 'powtórzeń'}`}
+                    >
+                      <NumberField
+                        integer
+                        label={`${exercise}: od`}
+                        value={item.repMin ?? 0}
+                        onChange={(repMin) => patch(index, { repMin: repMin || undefined })}
+                      />
                       <span aria-hidden="true">–</span>
-                      <NumberField integer label={`${exercise}: do`} value={item.repMax ?? 0} onChange={(repMax) => patch(index, { repMax: repMax || undefined })} />
+                      <NumberField
+                        integer
+                        label={`${exercise}: do`}
+                        value={item.repMax ?? 0}
+                        onChange={(repMax) => patch(index, { repMax: repMax || undefined })}
+                      />
                       <span className="muted small">{store.timedIds.has(item.exerciseId) ? 's' : 'powt.'}</span>
                     </div>
                     <span className="spacer" style={{ flex: 1 }} />
