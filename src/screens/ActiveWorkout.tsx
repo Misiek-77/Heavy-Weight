@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { guideFor } from '../domain/guides';
 import { isStalled, lastPerformance, liveRecord, newRecordExerciseIds, STALL_SESSIONS } from '../domain/stats';
-import { RIR_VALUES, SET_KINDS, type Workout, type WorkoutEntry, type WorkoutSet } from '../domain/types';
+import type { Workout, WorkoutEntry, WorkoutSet } from '../domain/types';
 import {
   addEntry,
   addWarmup,
@@ -23,40 +23,14 @@ import { useStore } from '../state/store';
 import { ExercisePicker } from '../ui/ExerciseBrowser';
 import { ExerciseGuide } from '../ui/ExerciseGuide';
 import { ExerciseThumb } from '../ui/ExerciseThumb';
-import {
-  displayWeight,
-  formatClock,
-  formatEntrySet,
-  formatRange,
-  formatWeight,
-  fromUnit,
-  minutesOf,
-  secondsOf,
-  weightStep,
-  weightUnit,
-} from '../ui/format';
+import { formatEntrySet, formatRange, formatWeight, fromUnit, weightStep, weightUnit } from '../ui/format';
 import { Icon } from '../ui/Icon';
 import { NoteField } from '../ui/NoteField';
-import { NumberField } from '../ui/NumberField';
 import { PlateCalculator } from '../ui/PlateCalculator';
-import { rirLabel, SET_KIND_INFO } from '../ui/setKinds';
 import { Confirm, Sheet } from '../ui/Sheet';
 import { useWakeLock } from '../ui/useWakeLock';
+import { Clock, SetKindSheet, SetRow } from './ActiveWorkoutParts';
 import type { WorkoutSummary } from './TrainingScreen';
-
-/** Time since the workout started. Its own component, so the tick redraws one line and not the whole screen. */
-function Clock({ startedAt }: { startedAt: string }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <p className="clock" role="timer" aria-label="Czas treningu">
-      {formatClock((now - Date.parse(startedAt)) / 1000)}
-    </p>
-  );
-}
 
 /** Warm-up sets can be suggested once a working weight is typed and none have been added yet. */
 const canWarmUp = (entry: WorkoutEntry, timed: boolean) =>
@@ -270,57 +244,23 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
                   // Position, for field labels that must stay unique. What is shown counts working sets from 1.
                   const n = setIndex + 1;
                   return (
-                    <div
-                      className={set.done ? 'set-row done' : isCurrent && current?.set === setIndex ? 'set-row now' : 'set-row'}
+                    <SetRow
                       key={setIndex}
-                    >
-                      <button
-                        type="button"
-                        className={set.kind && set.kind !== 'normal' ? `set-index kind-${set.kind}` : 'set-index'}
-                        aria-label={`${name}, seria ${n}: rodzaj serii i zapas powtórzeń, teraz ${SET_KIND_INFO[set.kind ?? 'normal'].label.toLowerCase()}${set.rir !== undefined ? `, zapas ${rirLabel(set.rir)}` : ''}`}
-                        onClick={() => setKindTarget({ entryIndex, setIndex })}
-                      >
-                        {SET_KIND_INFO[set.kind ?? 'normal'].mark || labels[setIndex]}
-                        {set.rir !== undefined && <small className="rir">@{rirLabel(set.rir)}</small>}
-                      </button>
-                      <span className="set-prev">{prev ? formatEntrySet(prev, timed) : '—'}</span>
-                      {cardio ? (
-                        <span />
-                      ) : (
-                        <NumberField
-                          label={`${name}, seria ${n}, ciężar w ${weightUnit()}`}
-                          value={displayWeight(set.weight)}
-                          onChange={(weight) => save(updateSet(workout, entryIndex, setIndex, { weight: fromUnit(weight) }))}
-                        />
-                      )}
-                      {cardio ? (
-                        <NumberField
-                          label={`${name}, seria ${n}, czas w minutach`}
-                          value={minutesOf(set.reps)}
-                          onChange={(minutes) => save(updateSet(workout, entryIndex, setIndex, { reps: secondsOf(minutes) }))}
-                        />
-                      ) : (
-                        <NumberField
-                          integer
-                          label={`${name}, seria ${n}, ${timed ? 'czas w sekundach' : 'powtórzenia'}`}
-                          value={set.reps}
-                          onChange={(reps) => save(updateSet(workout, entryIndex, setIndex, { reps }))}
-                        />
-                      )}
-                      <button
-                        type="button"
-                        className="check"
-                        aria-pressed={set.done}
-                        aria-label={`${name}, seria ${n}: zrobiona`}
-                        disabled={!set.done && set.reps === 0}
-                        onClick={(e) => {
-                          anchor.current = { element: e.currentTarget, top: e.currentTarget.getBoundingClientRect().top };
-                          toggleDone(entryIndex, setIndex, set);
-                        }}
-                      >
-                        <Icon name="check" />
-                      </button>
-                    </div>
+                      name={name}
+                      n={n}
+                      set={set}
+                      prev={prev}
+                      label={labels[setIndex]}
+                      timed={timed}
+                      cardio={cardio}
+                      now={isCurrent && current?.set === setIndex}
+                      onKind={() => setKindTarget({ entryIndex, setIndex })}
+                      onChange={(patch) => save(updateSet(workout, entryIndex, setIndex, patch))}
+                      onDone={(button) => {
+                        anchor.current = { element: button, top: button.getBoundingClientRect().top };
+                        toggleDone(entryIndex, setIndex, set);
+                      }}
+                    />
                   );
                 })}
               </div>
@@ -415,75 +355,14 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
         filter={swapped ? (e) => e.muscleGroup === swapped.muscleGroup && e.id !== swapped.id : undefined}
         onPick={(id) => swapIndex !== null && save(swapExercise(workout, swapIndex, id, history, weightStep()))}
       />
-      <Sheet open={kindTarget !== null} onClose={() => setKindTarget(null)} title="Seria">
-        <h3 className="label">Zapas powtórzeń (RIR)</h3>
-        <p className="muted small" style={{ marginTop: 4 }}>
-          Ile powtórzeń dałbyś jeszcze radę zrobić. Gdy przy każdej serii zostają 3 lub więcej, następnym razem aplikacja doda ciężar.
-        </p>
-        <div className="chips" role="group" aria-label="Zapas powtórzeń" style={{ marginBottom: 18 }}>
-          {RIR_VALUES.map((rir) => {
-            const current = kindTarget && workout.entries[kindTarget.entryIndex]?.sets[kindTarget.setIndex]?.rir;
-            return (
-              <button
-                key={rir}
-                type="button"
-                className="chip"
-                aria-pressed={current === rir}
-                onClick={() => {
-                  // Tapping the chosen value again clears it.
-                  if (kindTarget)
-                    save(updateSet(workout, kindTarget.entryIndex, kindTarget.setIndex, { rir: current === rir ? undefined : rir }));
-                }}
-              >
-                {rirLabel(rir)}
-              </button>
-            );
-          })}
-        </div>
-        <h3 className="label">Rodzaj serii</h3>
-        <ul className="list">
-          {SET_KINDS.map((kind) => {
-            const current = kindTarget && (workout.entries[kindTarget.entryIndex]?.sets[kindTarget.setIndex]?.kind ?? 'normal');
-            return (
-              <li key={kind}>
-                <button
-                  type="button"
-                  className="item"
-                  aria-pressed={current === kind}
-                  onClick={() => {
-                    if (kindTarget) save(updateSet(workout, kindTarget.entryIndex, kindTarget.setIndex, { kind }));
-                    setKindTarget(null);
-                  }}
-                >
-                  <span className={`set-index kind-${kind}`} aria-hidden="true">
-                    {SET_KIND_INFO[kind].mark || '1'}
-                  </span>
-                  <span className="item-main">
-                    <span className="item-title">{SET_KIND_INFO[kind].label}</span>
-                    <span className="item-sub">{SET_KIND_INFO[kind].hint}</span>
-                  </span>
-                  {current === kind && (
-                    <span className="item-end">
-                      <Icon name="check" />
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-          {kindTarget && (
-            <SupersetChoice
-              workout={workout}
-              entryIndex={kindTarget.entryIndex}
-              name={store.exerciseName}
-              onToggle={(i) => {
-                save(toggleLink(workout, i));
-                setKindTarget(null);
-              }}
-            />
-          )}
-        </ul>
-      </Sheet>
+      <SetKindSheet
+        workout={workout}
+        target={kindTarget}
+        name={store.exerciseName}
+        onClose={() => setKindTarget(null)}
+        onChange={(patch) => kindTarget && save(updateSet(workout, kindTarget.entryIndex, kindTarget.setIndex, patch))}
+        onToggleLink={(i) => save(toggleLink(workout, i))}
+      />
       <Sheet open={guideId !== null} onClose={() => setGuideId(null)} title={guideId ? store.exerciseName(guideId) : ''}>
         {guideId && <ExerciseGuide exerciseId={guideId} name={store.exerciseName(guideId)} />}
       </Sheet>
@@ -516,61 +395,5 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
         cancelLabel="Wróć do treningu"
       />
     </main>
-  );
-}
-
-/**
- * "Łączona (super seria)" among the set kinds: a superset joins whole exercises, done in turns with the rest
- * only after both, so choosing it links this exercise with the next one (the last one with the one before).
- */
-function SupersetChoice({
-  workout,
-  entryIndex,
-  name,
-  onToggle,
-}: {
-  workout: Workout;
-  entryIndex: number;
-  name(exerciseId: string): string;
-  onToggle(linkIndex: number): void;
-}) {
-  const entries = workout.entries;
-  const entry = entries[entryIndex];
-  const before = entries[entryIndex - 1];
-  if (!entry) return null;
-  // The link to toggle: this exercise's own, or the previous one's when this is the last exercise.
-  const linkIndex = entry.linkNext
-    ? entryIndex
-    : before?.linkNext
-      ? entryIndex - 1
-      : entryIndex < entries.length - 1
-        ? entryIndex
-        : entryIndex - 1;
-  const partner = entries[linkIndex === entryIndex ? entryIndex + 1 : entryIndex - 1];
-  const linked = linkIndex >= 0 && !!entries[linkIndex]?.linkNext;
-  const disabled = entries.length < 2 || linkIndex < 0;
-  return (
-    <li>
-      <button type="button" className="item" aria-pressed={linked} disabled={disabled} onClick={() => onToggle(linkIndex)}>
-        <span className="set-index kind-superset" aria-hidden="true">
-          S
-        </span>
-        <span className="item-main">
-          <span className="item-title">Łączona (super seria)</span>
-          <span className="item-sub">
-            {disabled
-              ? 'Dodaj drugie ćwiczenie, żeby połączyć je w super serię.'
-              : linked
-                ? `Połączone z: ${name(partner.exerciseId)}. Dotknij, żeby rozłączyć.`
-                : `Na zmianę z: ${name(partner.exerciseId)}, przerwa dopiero po obu ćwiczeniach.`}
-          </span>
-        </span>
-        {linked && (
-          <span className="item-end">
-            <Icon name="check" />
-          </span>
-        )}
-      </button>
-    </li>
   );
 }
