@@ -47,8 +47,13 @@ const magenta = (d, i) => Math.max(0, Math.min(d[i], d[i + 2]) - d[i + 1]);
  */
 function keyOut(image) {
   const { width: w, height: h, data: d } = image.bitmap;
-  const corners = [0, w - 1, (h - 1) * w, h * w - 1].map((p) => magenta(d, p * 4)).sort((a, b) => a - b);
-  const background = corners[2];
+  // Corners, and points a little inside them in case the generator drew a white frame around the sheet.
+  const points = [];
+  for (const f of [0, 0.03, 0.06])
+    for (const [fx, fy] of [[f, f], [1 - f, f], [f, 1 - f], [1 - f, 1 - f]])
+      points.push(Math.min(h - 1, Math.round(fy * (h - 1))) * w + Math.min(w - 1, Math.round(fx * (w - 1))));
+  const samples = points.map((p) => magenta(d, p * 4)).sort((a, b) => a - b);
+  const background = samples[Math.floor(samples.length * 0.75)];
   if (background < 40) throw new Error('The sheet background is not magenta');
   const scale = Math.max(1, 230 / background);
   for (let i = 0; i < d.length; i += 4) {
@@ -88,7 +93,6 @@ function dropWhiteLines(image) {
   let n = 0;
   while (stack.length) {
     const p = stack.pop();
-    d[p * 4 + 3] = 0;
     n++;
     const x = p % w;
     if (x > 0) visit(p - 1);
@@ -96,6 +100,19 @@ function dropWhiteLines(image) {
     if (p >= w) visit(p - w);
     if (p < w * (h - 1)) visit(p + w);
   }
+  if (n === 0) return 0;
+  // The lines' soft edges against the magenta are grey rather than white: clear a few pixels around them too.
+  const R = 4;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (!seen[y * w + x]) continue;
+      for (let dy = -R; dy <= R; dy++)
+        for (let dx = -R; dx <= R; dx++) {
+          const yy = y + dy;
+          const xx = x + dx;
+          if (yy >= 0 && yy < h && xx >= 0 && xx < w) d[(yy * w + xx) * 4 + 3] = 0;
+        }
+    }
   return n;
 }
 
