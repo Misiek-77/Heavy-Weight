@@ -54,7 +54,8 @@ Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --rea
 `db-fly 0.72 --no-copy --reach=120`, `dip` i `triceps-pushdown` `0.9 --no-copy`,
 `db-shoulder-press` i `arnold-press` `0.7 --no-copy`, `upright-row`, `skull-crusher` i `rope-overhead-extension`
 `0.75 --no-copy`, `romanian-deadlift`, `goblet-squat` i `lunge` `0.9 --no-copy`,
-`bulgarian-split-squat 0.85 --no-copy`, `ez-bar-curl 0.8 --no-copy`, `barbell-row 0.9 --no-copy`, `ab-wheel` i `kettlebell-swing` `0.9 --no-copy`.
+`bulgarian-split-squat 0.85 --no-copy`, `ez-bar-curl 0.8 --no-copy`, `barbell-row 0.9 --no-copy`, `ab-wheel` i `kettlebell-swing` `0.9 --no-copy`,
+`underhand-barbell-row 0.9 --no-copy`, `cable-curl 0.8 --no-copy`, `farmer-walk 0.6 --no-copy --reach=60`.
 Tło nie musi być czystą magentą: siła wycinania jest liczona względem koloru w rogach arkusza.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 
@@ -131,9 +132,23 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-12-01 | `crunch` | **odrzucone** | cztery prawie takie same klatki |
 | 2026-12-01 | `hanging-leg-raise` | **odrzucone** | 2. i 3. klatka prawie takie same, nogi nie dochodzą do poziomu |
 | 2026-12-01 | `back-extension` | **odrzucone** | ławka różna w klatkach; po nim limit Gemini (odnowienie 21:23) |
+| 2026-12-01 | `underhand-barbell-row` | wdrożone lokalnie z uwagami | mały krok między 1. a 2. klatką, w 1. klatce brak zieleni na plecach; czat 407d42341f8e9eb9 (pierwszy obraz) |
+| 2026-12-01 | `farmer-walk` | wdrożone lokalnie z uwagami | cykl kroku w miejscu, w 1. klatce mniej zieleni na tułowiu; czat d87d5ec82603a60e |
+| 2026-12-01 | `cable-curl` | wdrożone lokalnie z uwagami | małe kroki drążka, wyciąg lekko przesuwa się między klatkami; czat f7d06714f8107a02 |
+| 2026-12-01 | `concentration-curl` | **odrzucone** | 2. i 3. klatka prawie takie same |
+| 2026-12-01 | `db-curl` | **odrzucone** (3. i 4. próba) | ręce niesymetryczne, 1. i 2. klatka takie same |
+| 2026-12-01 | `incline-db-curl` | **odrzucone** | 3. klatka niżej niż 2.; pierwsza próba utknęła |
+| 2026-12-01 | `plank` | **odrzucone** | 1. i 2. klatka takie same, w 3. skręcona noga |
+| 2026-12-01 | `straight-arm-pulldown` | **odrzucone** | wyciąg inny w każdej klatce |
+| 2026-12-01 | `seated-cable-row` | **odrzucone** | klatki 2–4 prawie takie same |
+| 2026-12-01 | `db-pullover` | **odrzucone** (2 próby) | białe linie podziału; potem ławka w innym ujęciu w dolnym rzędzie |
+| 2026-12-01 | `t-bar-row` | **odrzucone** | 3. klatka niżej niż 2. |
+| 2026-12-01 | `side-plank` | **odrzucone** | biodra prawie się nie unoszą |
+| 2026-12-01 | `hammer-curl` | **odrzucone** (3. próba) | 2. i 3. klatka takie same |
+| 2026-12-01 | `front-raise` | **odrzucone** (3. próba) | klatki 2–4 prawie takie same |
 
 Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
 generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
 bez drewna i kulek w stawach; szary `#d5d7d9`, talerze `#e8a33a`). Ruch rąk opisujemy kątami w każdej klatce
 (np. „łokcie zgięte 45°, 90°…”) i dopisujemy, że obie ręce ruszają się lustrzanie; opisy „jedna trzecia drogi”
-kończą się dwiema takimi samymi klatkami. Konto ma dzienny limit obrazów (po ok. 15 skończył się 29.11).
+kończą się dwiema takimi samymi klatkami. Gemini zapamiętuje niewysłany tekst w polu i dokleja go do następnej prośby, więc przed wpisaniem trzeba pole wyczyścić. Konto ma dzienny limit obrazów (po ok. 15 skończył się 29.11).
