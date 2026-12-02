@@ -8,7 +8,10 @@ const seedKeys = SEED_EXERCISES.map((e) => e.id.slice('seed-'.length)).sort();
 
 /** Names without extension of the pictures in a folder; cut-out drawings are PNG, the older ones JPG. */
 const names = (dir: string, ext: RegExp = /\.(jpg|png)$/) =>
-  (existsSync(dir) ? readdirSync(dir) : []).filter((f) => ext.test(f)).map((f) => f.replace(ext, '')).sort();
+  (existsSync(dir) ? readdirSync(dir) : [])
+    .filter((f) => ext.test(f))
+    .map((f) => f.replace(ext, ''))
+    .sort();
 
 describe('exercise illustrations', () => {
   it('lists exactly the images present in public/exercises, each once', () => {

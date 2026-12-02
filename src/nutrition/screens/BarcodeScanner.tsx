@@ -25,9 +25,14 @@ export function BarcodeScanner({ onCode }: { onCode(code: string): void }) {
         return;
       }
       try {
-        const [{ BrowserMultiFormatReader }, { BarcodeFormat, DecodeHintType }] = await Promise.all([import('@zxing/browser'), import('@zxing/library')]);
+        const [{ BrowserMultiFormatReader }, { BarcodeFormat, DecodeHintType }] = await Promise.all([
+          import('@zxing/browser'),
+          import('@zxing/library'),
+        ]);
         if (cancelled || !video.current) return;
-        const hints = new Map([[DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E]]]);
+        const hints = new Map([
+          [DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E]],
+        ]);
         const reader = new BrowserMultiFormatReader(hints);
         const controls = await reader.decodeFromConstraints(
           { video: { facingMode: { ideal: 'environment' } }, audio: false },
@@ -64,7 +69,9 @@ export function BarcodeScanner({ onCode }: { onCode(code: string): void }) {
         {camera === 'running' && <span className="scanner-frame" aria-hidden="true" />}
         {camera === 'starting' && <p className="scanner-note">Włączam aparat…</p>}
         {camera === 'denied' && (
-          <p className="scanner-note">Brak dostępu do aparatu. Zezwól na niego w ustawieniach Safari dla tej strony albo wpisz kod poniżej.</p>
+          <p className="scanner-note">
+            Brak dostępu do aparatu. Zezwól na niego w ustawieniach Safari dla tej strony albo wpisz kod poniżej.
+          </p>
         )}
         {camera === 'unavailable' && <p className="scanner-note">Aparat nie jest dostępny. Wpisz cyfry spod kodu kreskowego poniżej.</p>}
       </div>

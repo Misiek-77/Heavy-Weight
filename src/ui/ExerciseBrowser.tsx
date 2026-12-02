@@ -7,7 +7,6 @@ import { searchKey, capitalize } from './format';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 
-
 /** Searchable, filterable list of the exercises that are not archived. */
 export function ExerciseBrowser({ onSelect, filter }: { onSelect(exercise: Exercise): void; filter?(exercise: Exercise): boolean }) {
   const { exercises } = useStore();

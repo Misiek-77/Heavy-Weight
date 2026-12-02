@@ -18,7 +18,19 @@ const time = (date: Date) => `${String(date.getHours()).padStart(2, '0')}:${Stri
  */
 export function historyCsv(workouts: Workout[], exercises: Exercise[], unit: WeightUnit): string {
   const byId = new Map(exercises.map((e) => [e.id, e]));
-  const header = ['Data', 'Godzina', 'Trening', 'Ćwiczenie', 'Seria', 'Rodzaj', `Ciężar (${unit})`, 'Powtórzenia', 'Czas (s)', 'RIR', 'Notatka'];
+  const header = [
+    'Data',
+    'Godzina',
+    'Trening',
+    'Ćwiczenie',
+    'Seria',
+    'Rodzaj',
+    `Ciężar (${unit})`,
+    'Powtórzenia',
+    'Czas (s)',
+    'RIR',
+    'Notatka',
+  ];
   const lines = [header.map(field).join(';')];
   for (const w of finishedWorkouts(workouts).reverse()) {
     const started = new Date(w.startedAt);

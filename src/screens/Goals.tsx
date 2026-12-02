@@ -91,55 +91,63 @@ function GoalForm({ onDone }: { onDone(): void }) {
 
   return (
     <>
-    <form
-      className="stack"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!valid) return;
-        store.saveGoal(
-          kind === 'lift' ? { id: newId(), kind, exerciseId: exerciseId!, targetWeight: fromUnit(targetWeight) } : { id: newId(), kind, perWeek },
-        );
-        onDone();
-      }}
-    >
-      <div className="chips" role="group" aria-label="Rodzaj celu">
-        <button type="button" className="chip" aria-pressed={kind === 'lift'} onClick={() => setKind('lift')}>
-          Ciężar w ćwiczeniu
-        </button>
-        <button type="button" className="chip" aria-pressed={kind === 'frequency'} onClick={() => setKind('frequency')}>
-          Treningi w tygodniu
-        </button>
-      </div>
-
-      {kind === 'lift' ? (
-        <>
-          <button type="button" className="btn btn-block" onClick={() => setPicking(true)}>
-            {exerciseId ? store.exerciseName(exerciseId) : 'Wybierz ćwiczenie'}
+      <form
+        className="stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!valid) return;
+          store.saveGoal(
+            kind === 'lift'
+              ? { id: newId(), kind, exerciseId: exerciseId!, targetWeight: fromUnit(targetWeight) }
+              : { id: newId(), kind, perWeek },
+          );
+          onDone();
+        }}
+      >
+        <div className="chips" role="group" aria-label="Rodzaj celu">
+          <button type="button" className="chip" aria-pressed={kind === 'lift'} onClick={() => setKind('lift')}>
+            Ciężar w ćwiczeniu
           </button>
-          <label className="field">
-            <span>Docelowy ciężar ({weightUnit()})</span>
-            <NumberField label={`Docelowy ciężar w ${weightUnit()}`} value={targetWeight} onChange={setTargetWeight} />
-          </label>
-        </>
-      ) : (
-        <div className="item" style={{ minHeight: 0, padding: 0 }}>
-          <span className="item-main">Treningów w tygodniu</span>
-          <div className="stepper" role="group" aria-label="Liczba treningów w tygodniu">
-            <button type="button" className="icon-btn" aria-label="Mniej" disabled={perWeek <= 1} onClick={() => setPerWeek(perWeek - 1)}>
-              <Icon name="minus" />
-            </button>
-            <output>{perWeek}</output>
-            <button type="button" className="icon-btn" aria-label="Więcej" disabled={perWeek >= 7} onClick={() => setPerWeek(perWeek + 1)}>
-              <Icon name="plus" />
-            </button>
-          </div>
+          <button type="button" className="chip" aria-pressed={kind === 'frequency'} onClick={() => setKind('frequency')}>
+            Treningi w tygodniu
+          </button>
         </div>
-      )}
 
-      <button type="submit" className="btn btn-primary btn-block" disabled={!valid}>
-        Zapisz cel
-      </button>
-    </form>
+        {kind === 'lift' ? (
+          <>
+            <button type="button" className="btn btn-block" onClick={() => setPicking(true)}>
+              {exerciseId ? store.exerciseName(exerciseId) : 'Wybierz ćwiczenie'}
+            </button>
+            <label className="field">
+              <span>Docelowy ciężar ({weightUnit()})</span>
+              <NumberField label={`Docelowy ciężar w ${weightUnit()}`} value={targetWeight} onChange={setTargetWeight} />
+            </label>
+          </>
+        ) : (
+          <div className="item" style={{ minHeight: 0, padding: 0 }}>
+            <span className="item-main">Treningów w tygodniu</span>
+            <div className="stepper" role="group" aria-label="Liczba treningów w tygodniu">
+              <button type="button" className="icon-btn" aria-label="Mniej" disabled={perWeek <= 1} onClick={() => setPerWeek(perWeek - 1)}>
+                <Icon name="minus" />
+              </button>
+              <output>{perWeek}</output>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Więcej"
+                disabled={perWeek >= 7}
+                onClick={() => setPerWeek(perWeek + 1)}
+              >
+                <Icon name="plus" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <button type="submit" className="btn btn-primary btn-block" disabled={!valid}>
+          Zapisz cel
+        </button>
+      </form>
       <ExercisePicker open={picking} onClose={() => setPicking(false)} title="Ćwiczenie dla celu" onPick={setExerciseId} />
     </>
   );

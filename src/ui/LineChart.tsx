@@ -27,7 +27,15 @@ export function LineChart({ points, unit }: { points: { date: string; value: num
       <line x1={PAD.left} x2={W - PAD.right} y1={H - PAD.bottom} y2={H - PAD.bottom} stroke="var(--line)" />
       <path d={path} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
       {points.map((p, i) => (
-        <circle key={i} cx={x(i)} cy={y(p.value)} r={i === last ? 5 : 2.5} fill={i === last ? 'var(--accent)' : 'var(--ink)'} stroke={i === last ? 'var(--ink)' : 'none'} strokeWidth="1.5" />
+        <circle
+          key={i}
+          cx={x(i)}
+          cy={y(p.value)}
+          r={i === last ? 5 : 2.5}
+          fill={i === last ? 'var(--accent)' : 'var(--ink)'}
+          stroke={i === last ? 'var(--ink)' : 'none'}
+          strokeWidth="1.5"
+        />
       ))}
       <text x={PAD.left} y={H - 6}>
         {formatDay(points[0].date)}

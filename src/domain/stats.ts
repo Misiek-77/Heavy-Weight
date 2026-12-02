@@ -30,9 +30,7 @@ const NONE: Ids = new Set();
  * timed exercises, whose sets count seconds rather than repetitions.
  */
 export function workoutVolume(w: Workout, timedIds: Ids = NONE): number {
-  return volume(
-    w.entries.filter((e) => !timedIds.has(e.exerciseId)).flatMap((e) => doneSets(e.sets).filter((s) => s.kind !== 'warmup')),
-  );
+  return volume(w.entries.filter((e) => !timedIds.has(e.exerciseId)).flatMap((e) => doneSets(e.sets).filter((s) => s.kind !== 'warmup')));
 }
 
 /** Finished workouts, newest first. */
@@ -109,17 +107,14 @@ export type LiveRecord = 'weight' | 'oneRepMax' | 'time';
  * Only for exercises done before, so a first session is not one long row of records, and only when
  * the set also beats every other done set of the exercise in this workout. Warm-ups never count.
  */
-export function liveRecord(
-  workout: Workout,
-  entryIndex: number,
-  setIndex: number,
-  history: Workout[],
-  timed = false,
-): LiveRecord | null {
+export function liveRecord(workout: Workout, entryIndex: number, setIndex: number, history: Workout[], timed = false): LiveRecord | null {
   const entry = workout.entries[entryIndex];
   const set = entry?.sets[setIndex];
   if (!entry || !set || set.kind === 'warmup' || set.reps <= 0) return null;
-  const records = exerciseRecords(history.filter((w) => w.id !== workout.id), entry.exerciseId);
+  const records = exerciseRecords(
+    history.filter((w) => w.id !== workout.id),
+    entry.exerciseId,
+  );
   if (!records.maxWeight || !records.best1RM || !records.longest) return null;
 
   const others = workout.entries.flatMap((e, i) =>

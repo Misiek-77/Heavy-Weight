@@ -1,14 +1,4 @@
-export const MUSCLE_GROUPS = [
-  'klatka',
-  'plecy',
-  'nogi',
-  'barki',
-  'biceps',
-  'triceps',
-  'brzuch',
-  'kardio',
-  'inne',
-] as const;
+export const MUSCLE_GROUPS = ['klatka', 'plecy', 'nogi', 'barki', 'biceps', 'triceps', 'brzuch', 'kardio', 'inne'] as const;
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 
 export const EQUIPMENT = ['sztanga', 'hantle', 'maszyna', 'wyciąg', 'masa ciała', 'inne'] as const;
@@ -100,8 +90,7 @@ export interface Measurement {
 
 /** Something to work towards: a weight on one exercise, or a number of workouts every week. */
 export type Goal =
-  | { id: string; kind: 'lift'; exerciseId: string; targetWeight: number }
-  | { id: string; kind: 'frequency'; perWeek: number };
+  { id: string; kind: 'lift'; exerciseId: string; targetWeight: number } | { id: string; kind: 'frequency'; perWeek: number };
 
 /** A physique photo. Kept only on the device: photos are too large for the backup file. */
 export interface Photo {

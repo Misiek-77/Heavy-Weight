@@ -3,11 +3,39 @@ import { DEFAULT_SETTINGS, type NutritionData } from '../domain/types';
 import { parseBackup, serializeBackup } from './backup';
 
 const data: NutritionData = {
-  products: [{ id: 'p', name: 'Płatki', barcode: '5906827001229', per100: { kcal: 372, protein: 13.5, fat: 7, carbs: 58.7, fiber: 10 }, portions: [{ name: '1 porcja', grams: 40 }], source: 'openfoodfacts', favorite: true, updatedAt: 'x' }],
-  entries: [{ id: 'e', date: '2026-11-20', meal: 'breakfast', productId: 'p', name: 'Płatki', grams: 60, per100: { kcal: 372, protein: 13.5, fat: 7, carbs: 58.7 }, createdAt: 'y' }],
+  products: [
+    {
+      id: 'p',
+      name: 'Płatki',
+      barcode: '5906827001229',
+      per100: { kcal: 372, protein: 13.5, fat: 7, carbs: 58.7, fiber: 10 },
+      portions: [{ name: '1 porcja', grams: 40 }],
+      source: 'openfoodfacts',
+      favorite: true,
+      updatedAt: 'x',
+    },
+  ],
+  entries: [
+    {
+      id: 'e',
+      date: '2026-11-20',
+      meal: 'breakfast',
+      productId: 'p',
+      name: 'Płatki',
+      grams: 60,
+      per100: { kcal: 372, protein: 13.5, fat: 7, carbs: 58.7 },
+      createdAt: 'y',
+    },
+  ],
   weights: [{ id: 'w', date: '2026-11-20', kg: 81.4, updatedAt: 'x' }],
   water: [{ date: '2026-11-20', ml: 1750 }],
-  settings: { goals: { kcal: 2500, protein: 160, fat: 70, carbs: 300 }, waterGoalMl: 2500, trainingBonusKcal: 300, weightPlan: 'lose', lastBackupAt: 'z' },
+  settings: {
+    goals: { kcal: 2500, protein: 160, fat: 70, carbs: 300 },
+    waterGoalMl: 2500,
+    trainingBonusKcal: 300,
+    weightPlan: 'lose',
+    lastBackupAt: 'z',
+  },
 };
 data.products.push({
   id: 'd',

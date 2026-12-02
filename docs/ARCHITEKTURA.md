@@ -64,6 +64,8 @@ w przeglądarce, także przy szerokości 320 px.
 `npm run lint` (oxlint, ustawienia w `.oxlintrc.json`) szuka błędów w kodzie; uruchamia się też przed każdą publikacją.
 ESLint nie jest użyty, bo `typescript-eslint` nie obsługuje TypeScript 7.
 
+`npm run format` (Prettier, `.prettierrc.json`) układa kod; `npm run format:check` sprawdza to przed publikacją.
+
 ## Znane ograniczenia i dług
 
 - Wyszukiwanie po nazwie w Open Food Facts zależy od ich usługi, która bywa niedostępna dla stron (503, brak CORS).
@@ -72,7 +74,6 @@ ESLint nie jest użyty, bo `typescript-eslint` nie obsługuje TypeScript 7.
   został w wersji 5, bo odczyt etykiet jest dostrojony do jej wyników; zmiana wersji wymaga ponownego sprawdzenia
   na zdjęciach testowych. `npm audit` zgłasza kilka uwag tylko w narzędziach deweloperskich.
 - Duże pliki ekranów (`ActiveWorkout.tsx`, `Progress.tsx`, `Settings.tsx`) proszą się o podział.
-- Nie ma automatycznego formatowania.
 - Paczka offline ma ok. 16 MB, głównie ilustracje.
 
 `docs/superpowers/` to pierwotny projekt i plan z początku prac; zostawione jako historia, nie opisują stanu obecnego.

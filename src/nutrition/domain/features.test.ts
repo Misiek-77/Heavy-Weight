@@ -34,7 +34,13 @@ describe('a dish made of products', () => {
 });
 
 describe('copying a meal', () => {
-  const entries = [entry('2026-11-19', 'breakfast'), entry('2026-11-20', 'breakfast', 80), entry('2026-11-20', 'dinner'), entry('2026-11-18', 'dinner'), entry('2026-11-21', 'breakfast')];
+  const entries = [
+    entry('2026-11-19', 'breakfast'),
+    entry('2026-11-20', 'breakfast', 80),
+    entry('2026-11-20', 'dinner'),
+    entry('2026-11-18', 'dinner'),
+    entry('2026-11-21', 'breakfast'),
+  ];
   it('offers the same meal on earlier days, newest first, then the rest of yesterday', () => {
     const list = pastMeals(entries, '2026-11-21', 'breakfast');
     expect(list.map((p) => `${p.date} ${p.meal}`)).toEqual(['2026-11-20 breakfast', '2026-11-19 breakfast', '2026-11-20 dinner']);
@@ -61,7 +67,13 @@ describe('the week summary', () => {
   });
   it('averages only the days with something logged and counts days on target', () => {
     const goals = { kcal: 370, protein: 13, fat: 7, carbs: 60 };
-    const s = weekSummary([entry('2026-11-16', 'lunch'), entry('2026-11-17', 'lunch', 50)], [{ date: '2026-11-16', ml: 1500 }], '2026-11-16', '2026-11-18', () => goals);
+    const s = weekSummary(
+      [entry('2026-11-16', 'lunch'), entry('2026-11-17', 'lunch', 50)],
+      [{ date: '2026-11-16', ml: 1500 }],
+      '2026-11-16',
+      '2026-11-18',
+      () => goals,
+    );
     expect(s.days).toHaveLength(3);
     expect(s.loggedDays).toBe(2);
     expect(s.average?.kcal).toBeCloseTo(277.5);
@@ -74,7 +86,10 @@ describe('the week summary', () => {
 describe('body weight', () => {
   const at = (date: string, kg: number, updatedAt = date): WeightPoint => ({ date, kg, updatedAt });
   it('keeps one reading a day, the latest change winning', () => {
-    expect(mergeWeights([at('2026-11-01', 80, 'a')], [at('2026-11-01', 81, 'b'), at('2026-10-31', 82)])).toEqual([at('2026-10-31', 82), at('2026-11-01', 81, 'b')]);
+    expect(mergeWeights([at('2026-11-01', 80, 'a')], [at('2026-11-01', 81, 'b'), at('2026-10-31', 82)])).toEqual([
+      at('2026-10-31', 82),
+      at('2026-11-01', 81, 'b'),
+    ]);
   });
   it('measures the weekly change of the 7-day average', () => {
     const points = Array.from({ length: 21 }, (_, i) => at(`2026-11-${String(i + 1).padStart(2, '0')}`, 80 - i * 0.1));
@@ -91,7 +106,12 @@ describe('body weight', () => {
 });
 
 describe('copying a whole day', () => {
-  const entries = [entry('2026-11-19', 'breakfast'), entry('2026-11-20', 'lunch'), entry('2026-11-20', 'dinner'), entry('2026-11-21', 'snack')];
+  const entries = [
+    entry('2026-11-19', 'breakfast'),
+    entry('2026-11-20', 'lunch'),
+    entry('2026-11-20', 'dinner'),
+    entry('2026-11-21', 'snack'),
+  ];
   it('offers earlier days, newest first, and keeps each meal', () => {
     const days = pastDays(entries, '2026-11-21');
     expect(days.map((d) => [d.date, d.entries.length])).toEqual([

@@ -34,14 +34,20 @@ const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().le
 const isAmount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
 function nutrients(v: unknown, where: string): Nutrients {
-  check(isObject(v) && isAmount(v.kcal) && isAmount(v.protein) && isAmount(v.fat) && isAmount(v.carbs), `${where}: niepoprawne wartości odżywcze.`);
+  check(
+    isObject(v) && isAmount(v.kcal) && isAmount(v.protein) && isAmount(v.fat) && isAmount(v.carbs),
+    `${where}: niepoprawne wartości odżywcze.`,
+  );
   const out: Nutrients = { kcal: v.kcal, protein: v.protein, fat: v.fat, carbs: v.carbs };
   for (const k of ['fiber', 'sugar', 'salt'] as const) if (isAmount(v[k])) out[k] = v[k] as number;
   return out;
 }
 
 function ingredient(v: unknown, dish: string): Ingredient {
-  check(isObject(v) && isText(v.productId) && isText(v.name) && isAmount(v.grams) && v.grams > 0, `Danie „${dish}” ma niepoprawny składnik.`);
+  check(
+    isObject(v) && isText(v.productId) && isText(v.name) && isAmount(v.grams) && v.grams > 0,
+    `Danie „${dish}” ma niepoprawny składnik.`,
+  );
   return { productId: v.productId, name: v.name, grams: v.grams, per100: nutrients(v.per100, `Składnik „${v.name}”`) };
 }
 
@@ -71,7 +77,9 @@ function product(v: unknown): Product {
     portions: portions.map((p) => ({ name: p.name, grams: p.grams })),
     source: (PRODUCT_SOURCES as readonly unknown[]).includes(v.source) ? (v.source as Product['source']) : 'manual',
     ...(v.favorite === true ? { favorite: true } : {}),
-    ...(Array.isArray(v.ingredients) && v.ingredients.length ? { ingredients: v.ingredients.map((i) => ingredient(i, v.name as string)) } : {}),
+    ...(Array.isArray(v.ingredients) && v.ingredients.length
+      ? { ingredients: v.ingredients.map((i) => ingredient(i, v.name as string)) }
+      : {}),
     ...(isAmount(v.cookedGrams) && v.cookedGrams > 0 ? { cookedGrams: v.cookedGrams } : {}),
     updatedAt: isText(v.updatedAt) ? v.updatedAt : new Date(0).toISOString(),
   };
@@ -79,7 +87,14 @@ function product(v: unknown): Product {
 
 function entry(v: unknown): DiaryEntry {
   check(
-    isObject(v) && isText(v.id) && isText(v.date) && /^\d{4}-\d{2}-\d{2}$/.test(v.date) && isText(v.productId) && isText(v.name) && isAmount(v.grams) && v.grams > 0,
+    isObject(v) &&
+      isText(v.id) &&
+      isText(v.date) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(v.date) &&
+      isText(v.productId) &&
+      isText(v.name) &&
+      isAmount(v.grams) &&
+      v.grams > 0,
     'Plik zawiera niepoprawny wpis w dzienniku.',
   );
   check((MEALS as readonly unknown[]).includes(v.meal), 'Plik zawiera wpis z nieznanym posiłkiem.');
@@ -132,7 +147,9 @@ export function parseBackup(text: string): BackupResult {
       goals,
       waterGoalMl: isAmount(st.waterGoalMl) && st.waterGoalMl > 0 ? st.waterGoalMl : DEFAULT_SETTINGS.waterGoalMl,
       trainingBonusKcal: isAmount(st.trainingBonusKcal) ? st.trainingBonusKcal : DEFAULT_SETTINGS.trainingBonusKcal,
-      weightPlan: (WEIGHT_PLANS as readonly unknown[]).includes(st.weightPlan) ? (st.weightPlan as NutritionData['settings']['weightPlan']) : DEFAULT_SETTINGS.weightPlan,
+      weightPlan: (WEIGHT_PLANS as readonly unknown[]).includes(st.weightPlan)
+        ? (st.weightPlan as NutritionData['settings']['weightPlan'])
+        : DEFAULT_SETTINGS.weightPlan,
       ...last,
     };
     // Backups from before body weight and water existed simply have none.

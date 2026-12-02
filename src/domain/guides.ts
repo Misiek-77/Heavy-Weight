@@ -237,11 +237,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
   shrug: g(
     ['czworoboczny (góra)'],
     ['przedramiona'],
-    [
-      'Stań prosto z hantlami po bokach.',
-      'Unieś barki pionowo w stronę uszu.',
-      'Zatrzymaj na chwilę i opuść powoli.',
-    ],
+    ['Stań prosto z hantlami po bokach.', 'Unieś barki pionowo w stronę uszu.', 'Zatrzymaj na chwilę i opuść powoli.'],
     ['Krążenie barkami.', 'Zginanie łokci.', 'Wysuwanie głowy do przodu.'],
   ),
 
@@ -433,11 +429,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
   'front-raise': g(
     ['przednie barki'],
     ['górna część klatki'],
-    [
-      'Stań prosto z hantlami przed udami.',
-      'Unieś ramiona przed siebie do wysokości barków.',
-      'Opuść powoli.',
-    ],
+    ['Stań prosto z hantlami przed udami.', 'Unieś ramiona przed siebie do wysokości barków.', 'Opuść powoli.'],
     ['Bujanie tułowiem.', 'Unoszenie powyżej barków.', 'Zbyt duży ciężar.'],
   ),
   'rear-delt-fly': g(
@@ -495,21 +487,13 @@ const GUIDES: Record<string, ExerciseGuide> = {
   'hammer-curl': g(
     ['biceps', 'ramienno-promieniowy'],
     ['przedramiona'],
-    [
-      'Stań z hantlami po bokach, dłonie skierowane do siebie.',
-      'Ugnij ramiona bez obracania dłoni.',
-      'Opuść powoli.',
-    ],
+    ['Stań z hantlami po bokach, dłonie skierowane do siebie.', 'Ugnij ramiona bez obracania dłoni.', 'Opuść powoli.'],
     ['Bujanie tułowiem.', 'Wysuwanie łokci do przodu.', 'Zbyt duży ciężar.'],
   ),
   'preacher-curl': g(
     ['biceps'],
     ['przedramiona'],
-    [
-      'Usiądź, ramiona oprzyj całą długością o podpórkę.',
-      'Ugnij ramiona, unosząc sztangę.',
-      'Opuść powoli do prawie pełnego wyprostu.',
-    ],
+    ['Usiądź, ramiona oprzyj całą długością o podpórkę.', 'Ugnij ramiona, unosząc sztangę.', 'Opuść powoli do prawie pełnego wyprostu.'],
     ['Odrywanie ramion od podpórki.', 'Gwałtowny wyprost w dole.', 'Skracanie ruchu.'],
   ),
   'cable-curl': g(
@@ -557,11 +541,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
   'overhead-triceps-extension': g(
     ['triceps'],
     [],
-    [
-      'Usiądź lub stań, hantlę trzymaj oburącz nad głową.',
-      'Opuść hantlę za głowę, łokcie skierowane w górę.',
-      'Wyprostuj ramiona.',
-    ],
+    ['Usiądź lub stań, hantlę trzymaj oburącz nad głową.', 'Opuść hantlę za głowę, łokcie skierowane w górę.', 'Wyprostuj ramiona.'],
     ['Rozchodzenie się łokci.', 'Wyginanie odcinka lędźwiowego.', 'Skracanie ruchu.'],
   ),
   'close-grip-bench-press': g(
@@ -619,11 +599,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
   'hanging-leg-raise': g(
     ['brzuch', 'zginacze bioder'],
     ['przedramiona'],
-    [
-      'Zawiśnij na drążku, barki aktywne.',
-      'Unieś nogi do poziomu lub wyżej, podwijając miednicę.',
-      'Opuść powoli bez bujania.',
-    ],
+    ['Zawiśnij na drążku, barki aktywne.', 'Unieś nogi do poziomu lub wyżej, podwijając miednicę.', 'Opuść powoli bez bujania.'],
     ['Bujanie ciałem.', 'Unoszenie nóg bez podwijania miednicy.', 'Opuszczanie bez kontroli.'],
   ),
   'cable-crunch': g(
@@ -682,21 +658,13 @@ const GUIDES: Record<string, ExerciseGuide> = {
   // ---------- added November 2026 ----------
   'underhand-barbell-row': g(
     ['najszerszy grzbietu', 'środek pleców'],
-    [
-      'biceps',
-      'tylne barki',
-      'prostowniki grzbietu',
-    ],
+    ['biceps', 'tylne barki', 'prostowniki grzbietu'],
     [
       'Chwyć sztangę podchwytem, na szerokość barków. Ugnij lekko kolana i pochyl tułów do około 45° z prostymi plecami.',
       'Przyciągnij sztangę do pępka, prowadząc łokcie blisko tułowia i do tyłu.',
       'Ściągnij łopatki w górze, a potem opuść sztangę powoli do wyprostu ramion.',
     ],
-    [
-      'Zaokrąglone plecy.',
-      'Prostowanie tułowia przy każdym powtórzeniu.',
-      'Przyciąganie samymi bicepsami, bez pracy łopatek.',
-    ],
+    ['Zaokrąglone plecy.', 'Prostowanie tułowia przy każdym powtórzeniu.', 'Przyciąganie samymi bicepsami, bez pracy łopatek.'],
   ),
   'close-grip-pulldown': g(
     ['najszerszy grzbietu'],
@@ -706,11 +674,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
       'Odchyl lekko tułów i ściągnij uchwyt do górnej części klatki, prowadząc łokcie w dół i do tyłu.',
       'Zatrzymaj ruch na chwilę ze ściągniętymi łopatkami i wróć powoli do pełnego wyprostu ramion.',
     ],
-    [
-      'Mocne odchylanie się do tyłu i szarpanie ciężaru.',
-      'Niepełny zakres w górze.',
-      'Unoszenie barków do uszu.',
-    ],
+    ['Mocne odchylanie się do tyłu i szarpanie ciężaru.', 'Niepełny zakres w górze.', 'Unoszenie barków do uszu.'],
   ),
   'db-pullover': g(
     ['najszerszy grzbietu'],
@@ -727,27 +691,15 @@ const GUIDES: Record<string, ExerciseGuide> = {
     ],
   ),
   'sumo-deadlift': g(
-    [
-      'pośladki',
-      'czworogłowe uda',
-      'prostowniki grzbietu',
-    ],
-    [
-      'tył ud',
-      'czworoboczny',
-      'przedramiona',
-    ],
+    ['pośladki', 'czworogłowe uda', 'prostowniki grzbietu'],
+    ['tył ud', 'czworoboczny', 'przedramiona'],
     [
       'Stań szeroko, palce stóp skierowane na zewnątrz, sztanga nad środkiem stóp. Chwyć ją wąsko, między kolanami.',
       'Wypchnij kolana na boki, opuść biodra, wyprostuj plecy i napnij brzuch.',
       'Odepchnij podłogę nogami i prowadź sztangę blisko ciała, aż staniesz prosto.',
       'Opuść sztangę, cofając biodra i uginając kolana, z prostymi plecami.',
     ],
-    [
-      'Kolana uciekające do środka.',
-      'Zaokrąglone plecy.',
-      'Biodra unoszone szybciej niż barki.',
-    ],
+    ['Kolana uciekające do środka.', 'Zaokrąglone plecy.', 'Biodra unoszone szybciej niż barki.'],
   ),
   'good-morning': g(
     ['tył ud', 'prostowniki grzbietu'],
@@ -757,11 +709,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
       'Cofając biodra, pochyl tułów z prostymi plecami, aż będzie prawie równoległy do podłogi lub poczujesz mocne rozciąganie tyłu ud.',
       'Wróć do pozycji stojącej, wypychając biodra w przód.',
     ],
-    [
-      'Zaokrąglone plecy.',
-      'Zbyt duży ciężar – to ćwiczenie robi się lekko i technicznie.',
-      'Uginanie kolan jak w przysiadzie.',
-    ],
+    ['Zaokrąglone plecy.', 'Zbyt duży ciężar – to ćwiczenie robi się lekko i technicznie.', 'Uginanie kolan jak w przysiadzie.'],
   ),
   'reverse-pec-deck': g(
     ['tylne barki'],
@@ -771,11 +719,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
       'Chwyć uchwyty prawie prostymi rękami i odprowadź je szeroko na boki, aż ramiona znajdą się w linii z tułowiem.',
       'Wróć powoli, nie pozwalając ciężarkom opaść.',
     ],
-    [
-      'Ściąganie łopatek zamiast pracy tylnych barków.',
-      'Zbyt duży ciężar i szarpanie.',
-      'Unoszenie barków do uszu.',
-    ],
+    ['Ściąganie łopatek zamiast pracy tylnych barków.', 'Zbyt duży ciężar i szarpanie.', 'Unoszenie barków do uszu.'],
   ),
   'ez-bar-curl': g(
     ['biceps'],
@@ -785,11 +729,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
       'Ugnij ramiona, unosząc sztangę do barków. Łokcie zostają przy tułowiu.',
       'Opuść sztangę powoli do pełnego wyprostu ramion.',
     ],
-    [
-      'Bujanie tułowiem.',
-      'Wysuwanie łokci do przodu.',
-      'Niepełny wyprost w dole.',
-    ],
+    ['Bujanie tułowiem.', 'Wysuwanie łokci do przodu.', 'Niepełny wyprost w dole.'],
   ),
   'concentration-curl': g(
     ['biceps'],
@@ -799,11 +739,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
       'Ugnij ramię, unosząc hantlę do barku. Ramię pozostaje oparte o udo.',
       'Napnij biceps w górze i opuść hantlę powoli do wyprostu.',
     ],
-    [
-      'Odrywanie ramienia od uda.',
-      'Pomaganie sobie tułowiem.',
-      'Zbyt szybkie opuszczanie.',
-    ],
+    ['Odrywanie ramienia od uda.', 'Pomaganie sobie tułowiem.', 'Zbyt szybkie opuszczanie.'],
   ),
   'cable-hammer-curl': g(
     ['ramienno-promieniowy', 'biceps'],
@@ -813,11 +749,7 @@ const GUIDES: Record<string, ExerciseGuide> = {
       'Ugnij ramiona, przyciągając linę do barków. Łokcie zostają przy tułowiu.',
       'Opuść linę powoli do pełnego wyprostu ramion.',
     ],
-    [
-      'Wysuwanie łokci do przodu.',
-      'Odchylanie się do tyłu.',
-      'Skracanie ruchu w dole.',
-    ],
+    ['Wysuwanie łokci do przodu.', 'Odchylanie się do tyłu.', 'Skracanie ruchu w dole.'],
   ),
   'triceps-kickback': g(
     ['triceps'],
@@ -827,29 +759,17 @@ const GUIDES: Record<string, ExerciseGuide> = {
       'Wyprostuj ramię w łokciu do tyłu, aż cała ręka będzie w linii z tułowiem.',
       'Wróć powoli do kąta prostego. Ramię przez cały czas pozostaje nieruchome.',
     ],
-    [
-      'Opuszczanie łokcia w trakcie ruchu.',
-      'Machanie hantlą z rozpędu.',
-      'Zbyt duży ciężar.',
-    ],
+    ['Opuszczanie łokcia w trakcie ruchu.', 'Machanie hantlą z rozpędu.', 'Zbyt duży ciężar.'],
   ),
   'side-plank': g(
     ['skośne brzucha'],
-    [
-      'brzuch',
-      'pośladki',
-      'barki',
-    ],
+    ['brzuch', 'pośladki', 'barki'],
     [
       'Połóż się na boku, oprzyj się na przedramieniu, łokieć dokładnie pod barkiem, nogi wyprostowane jedna na drugiej.',
       'Unieś biodra, aż ciało utworzy prostą linię od głowy do stóp.',
       'Utrzymaj pozycję przez zadany czas, oddychając spokojnie. Potem zmień stronę.',
     ],
-    [
-      'Opadające biodra.',
-      'Wypychanie bioder do tyłu.',
-      'Łokieć daleko od linii barku.',
-    ],
+    ['Opadające biodra.', 'Wypychanie bioder do tyłu.', 'Łokieć daleko od linii barku.'],
   ),
 
   // ---------- kardio ----------

@@ -68,7 +68,7 @@ export interface CalendarDay {
 export function monthGrid(now: Date, monthOffset: number): { first: Date; weeks: CalendarDay[][] } {
   const first = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
   const weeks: CalendarDay[][] = [];
-  for (let day = startOfWeek(first); ; ) {
+  for (let day = startOfWeek(first); ;) {
     const week: CalendarDay[] = [];
     for (let i = 0; i < 7; i++, day = addDays(day, 1)) {
       week.push({ key: dayKey(day), day: day.getDate(), inMonth: day.getMonth() === first.getMonth() });

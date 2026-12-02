@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 
-const prefersReducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * The image as a CSS value. The URL is made absolute first: a relative url() inside a custom property is

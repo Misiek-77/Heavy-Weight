@@ -102,11 +102,7 @@ export function plural(n: number, one: string, few: string, many: string): strin
 
 /** Lowercased, without diacritics, for forgiving search. */
 export function searchKey(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/ł/g, 'l')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+  return text.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
 const oneDecimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 });

@@ -35,9 +35,7 @@ export function shouldIncrease(previous: WorkoutSet[], repMax: number | undefine
 function targetSets(previous: WorkoutSet[], count: number, targets: EntryTargets, step = WEIGHT_STEP): WorkoutSet[] {
   const sets = prefilledSets(previous, count);
   if (!shouldIncrease(previous, targets.repMax)) return sets;
-  return sets.map((s) =>
-    s.kind === 'warmup' ? s : { ...s, weight: s.weight + step, reps: targets.repMin ?? s.reps },
-  );
+  return sets.map((s) => (s.kind === 'warmup' ? s : { ...s, weight: s.weight + step, reps: targets.repMin ?? s.reps }));
 }
 
 const targetsOf = ({ repMin, repMax, linkNext }: EntryTargets): EntryTargets => ({
@@ -51,7 +49,10 @@ function withEntries(w: Workout, entries: WorkoutEntry[]): Workout {
 }
 
 function mapEntry(w: Workout, entryIndex: number, fn: (e: WorkoutEntry) => WorkoutEntry): Workout {
-  return withEntries(w, w.entries.map((e, i) => (i === entryIndex ? fn(e) : e)));
+  return withEntries(
+    w,
+    w.entries.map((e, i) => (i === entryIndex ? fn(e) : e)),
+  );
 }
 
 export function createWorkout(opts: { plan?: Plan; name: string; now: string; history: Workout[]; step?: number }): Workout {
@@ -124,9 +125,16 @@ export function swapExercise(w: Workout, entryIndex: number, exerciseId: string,
     exerciseId,
     sets: targetSets(lastPerformance(history, exerciseId), remaining, entry, step),
   };
-  if (done.length === 0) return withEntries(w, w.entries.map((e, i) => (i === entryIndex ? replacement : e)));
+  if (done.length === 0)
+    return withEntries(
+      w,
+      w.entries.map((e, i) => (i === entryIndex ? replacement : e)),
+    );
   const kept: WorkoutEntry = { ...entry, sets: done, linkNext: undefined };
-  return withEntries(w, w.entries.flatMap((e, i) => (i === entryIndex ? [kept, replacement] : [e])));
+  return withEntries(
+    w,
+    w.entries.flatMap((e, i) => (i === entryIndex ? [kept, replacement] : [e])),
+  );
 }
 
 /**
@@ -230,7 +238,10 @@ export function addWarmup(w: Workout, entryIndex: number, load: { bar: number; s
  */
 export function reviseWorkout(edited: Workout, now: string): Workout | null {
   const finishedAt = edited.finishedAt ?? now;
-  const kept = { ...edited, entries: edited.entries.map((e) => ({ ...e, sets: e.sets.filter((s) => s.reps > 0).map((s) => ({ ...s, done: true })) })) };
+  const kept = {
+    ...edited,
+    entries: edited.entries.map((e) => ({ ...e, sets: e.sets.filter((s) => s.reps > 0).map((s) => ({ ...s, done: true })) })),
+  };
   const revised = finishWorkout(kept, finishedAt);
   return revised && { ...revised, name: revised.name.trim() || 'Trening', updatedAt: now };
 }

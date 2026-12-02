@@ -47,10 +47,18 @@ export function TodayScreen() {
           <Icon name="back" />
         </button>
         <div className="day-title">
-          <h1 className="title">{date === today ? 'Dziś' : date === shiftDay(today, -1) ? 'Wczoraj' : capitalize(formatLongDay(dateOfKey(date)).split(',')[0])}</h1>
+          <h1 className="title">
+            {date === today ? 'Dziś' : date === shiftDay(today, -1) ? 'Wczoraj' : capitalize(formatLongDay(dateOfKey(date)).split(',')[0])}
+          </h1>
           <span className="muted small">{formatLongDay(dateOfKey(date))}</span>
         </div>
-        <button type="button" className="icon-btn" aria-label="Następny dzień" disabled={date >= today} onClick={() => go(shiftDay(date, 1))}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Następny dzień"
+          disabled={date >= today}
+          onClick={() => go(shiftDay(date, 1))}
+        >
           <Icon name="forward" />
         </button>
       </div>
@@ -58,7 +66,9 @@ export function TodayScreen() {
       {trainingDay && (
         <p className="training-day" role="note">
           <Icon name="bolt" />
-          {bonus > 0 ? `Dzień treningowy: cel wyższy o ${formatWhole(bonus)} kcal (z węglowodanów).` : 'Dzień treningowy. Dodatek kalorii ustawisz w Celach.'}
+          {bonus > 0
+            ? `Dzień treningowy: cel wyższy o ${formatWhole(bonus)} kcal (z węglowodanów).`
+            : 'Dzień treningowy. Dodatek kalorii ustawisz w Celach.'}
         </p>
       )}
       <section className="section day-summary">
@@ -69,14 +79,18 @@ export function TodayScreen() {
           </p>
           <MacroBars totals={totals.day} goals={goals} />
           <p className="micro-line">
-            Błonnik {fiber === undefined ? '—' : `${formatGrams(fiber)} g`} · Cukry {sugar === undefined ? '—' : `${formatGrams(sugar)} g`} ·{' '}
-            <span className={salt !== undefined && salt > SALT_LIMIT ? 'over' : undefined}>Sól {salt === undefined ? '—' : `${formatGrams(salt)} g`}</span>
+            Błonnik {fiber === undefined ? '—' : `${formatGrams(fiber)} g`} · Cukry {sugar === undefined ? '—' : `${formatGrams(sugar)} g`}{' '}
+            ·{' '}
+            <span className={salt !== undefined && salt > SALT_LIMIT ? 'over' : undefined}>
+              Sól {salt === undefined ? '—' : `${formatGrams(salt)} g`}
+            </span>
           </p>
         </div>
       </section>
       {salt !== undefined && salt > SALT_LIMIT && (
         <p className="note error" role="status">
-          Soli jest już {formatGrams(salt)} g, a WHO zaleca najwyżej {SALT_LIMIT} g dziennie. Dużo soli mają wędliny, sery żółte, pieczywo i dania gotowe.
+          Soli jest już {formatGrams(salt)} g, a WHO zaleca najwyżej {SALT_LIMIT} g dziennie. Dużo soli mają wędliny, sery żółte, pieczywo i
+          dania gotowe.
         </p>
       )}
 
@@ -90,10 +104,21 @@ export function TodayScreen() {
             <span className="bar-fill water-fill" style={{ width: `${Math.min(100, (water / Math.max(1, waterGoal)) * 100)}%` }} />
           </span>
         </div>
-        <button type="button" className="icon-btn" aria-label="Odejmij szklankę wody (250 ml)" disabled={water <= 0} onClick={() => store.setWater({ date, ml: Math.max(0, water - 250) })}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Odejmij szklankę wody (250 ml)"
+          disabled={water <= 0}
+          onClick={() => store.setWater({ date, ml: Math.max(0, water - 250) })}
+        >
           <Icon name="minus" />
         </button>
-        <button type="button" className="btn btn-small" aria-label="Dodaj szklankę wody (250 ml)" onClick={() => store.setWater({ date, ml: water + 250 })}>
+        <button
+          type="button"
+          className="btn btn-small"
+          aria-label="Dodaj szklankę wody (250 ml)"
+          onClick={() => store.setWater({ date, ml: water + 250 })}
+        >
           <Icon name="plus" />
           250 ml
         </button>
@@ -106,7 +131,9 @@ export function TodayScreen() {
       )}
 
       {MEALS.map((meal) => {
-        const entries = store.entries.filter((e) => e.date === date && e.meal === meal).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        const entries = store.entries
+          .filter((e) => e.date === date && e.meal === meal)
+          .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
         return (
           <section className="section meal" key={meal}>
             <div className="meal-head">
@@ -234,7 +261,11 @@ export function TodayScreen() {
         )}
         {editing && !isQuick(editing) && (
           <AmountForm
-            product={{ name: editing.name, per100: editing.per100, portions: store.products.find((p) => p.id === editing.productId)?.portions ?? [] }}
+            product={{
+              name: editing.name,
+              per100: editing.per100,
+              portions: store.products.find((p) => p.id === editing.productId)?.portions ?? [],
+            }}
             initialGrams={editing.grams}
             submitLabel="Zapisz"
             onSubmit={(grams) => {

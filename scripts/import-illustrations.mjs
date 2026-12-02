@@ -30,7 +30,10 @@ if (!folder) throw new Error('Usage: node scripts/import-illustrations.mjs <fold
 function contentBox(image) {
   const { data, width, height } = image.bitmap;
   const [r0, g0, b0] = data;
-  let left = width, top = height, right = -1, bottom = -1;
+  let left = width,
+    top = height,
+    right = -1,
+    bottom = -1;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4;
@@ -65,9 +68,9 @@ async function importOne(key) {
 }
 
 mkdirSync(OUT_DIR, { recursive: true });
-const keys = (only.length ? only : readdirSync(folder).map((f) => (f.startsWith(PREFIX) ? /^(.+).jpg$/.exec(f.slice(PREFIX.length))?.[1] : undefined))).filter(
-  (k) => k && k in POSES && existsSync(join(folder, `${PREFIX}${k}.jpg`)),
-);
+const keys = (
+  only.length ? only : readdirSync(folder).map((f) => (f.startsWith(PREFIX) ? /^(.+).jpg$/.exec(f.slice(PREFIX.length))?.[1] : undefined))
+).filter((k) => k && k in POSES && existsSync(join(folder, `${PREFIX}${k}.jpg`)));
 for (const key of keys) console.log(`${key}: drawing covered ${await importOne(key)}% of the source`);
 if (!MUSCLES) execFileSync(process.execPath, [join(ROOT, 'scripts', 'make-thumbnails.mjs'), ...keys], { stdio: 'inherit' });
 execFileSync(process.execPath, [join(ROOT, 'scripts', 'generate-illustrations.mjs'), '--manifest'], { stdio: 'inherit' });

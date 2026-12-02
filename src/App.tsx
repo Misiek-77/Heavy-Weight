@@ -57,29 +57,29 @@ export function App() {
         )}
         <UpdateBanner />
         <ScreenGuard>
-        <Suspense fallback={<main className="screen" aria-busy="true" />}>
-        <Routes>
-          <Route path="/" element={<HomeScreen />} />
-          <Route path="/trening" element={<TrainingScreen />} />
-          <Route path="/plany" element={<PlansScreen />} />
-          <Route path="/plany/:id" element={<PlanEditor />} />
-          <Route path="/historia" element={<HistoryScreen />} />
-          <Route path="/historia/:id" element={<WorkoutDetail />} />
-          <Route path="/postepy" element={<ProgressScreen />} />
-          <Route path="/postepy/podsumowanie" element={<SummaryScreen />} />
-          <Route path="/postepy/rekordy" element={<RecordsScreen />} />
-          <Route path="/postepy/porownanie" element={<CompareScreen />} />
-          <Route path="/postepy/zdjecia" element={<PhotosScreen />} />
-          <Route path="/cwiczenia" element={<ExercisesScreen />} />
-          <Route path="/cwiczenia/:id" element={<ExerciseDetail />} />
-          <Route path="/ustawienia" element={<SettingsScreen />} />
-          <Route path="/minutnik" element={<IntervalTimerScreen />} />
-          {NUTRITION_ROUTES.map((r) => (
-            <Route key={r.path} path={r.path} element={r.element} />
-          ))}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-        </Suspense>
+          <Suspense fallback={<main className="screen" aria-busy="true" />}>
+            <Routes>
+              <Route path="/" element={<HomeScreen />} />
+              <Route path="/trening" element={<TrainingScreen />} />
+              <Route path="/plany" element={<PlansScreen />} />
+              <Route path="/plany/:id" element={<PlanEditor />} />
+              <Route path="/historia" element={<HistoryScreen />} />
+              <Route path="/historia/:id" element={<WorkoutDetail />} />
+              <Route path="/postepy" element={<ProgressScreen />} />
+              <Route path="/postepy/podsumowanie" element={<SummaryScreen />} />
+              <Route path="/postepy/rekordy" element={<RecordsScreen />} />
+              <Route path="/postepy/porownanie" element={<CompareScreen />} />
+              <Route path="/postepy/zdjecia" element={<PhotosScreen />} />
+              <Route path="/cwiczenia" element={<ExercisesScreen />} />
+              <Route path="/cwiczenia/:id" element={<ExerciseDetail />} />
+              <Route path="/ustawienia" element={<SettingsScreen />} />
+              <Route path="/minutnik" element={<IntervalTimerScreen />} />
+              {NUTRITION_ROUTES.map((r) => (
+                <Route key={r.path} path={r.path} element={r.element} />
+              ))}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </ScreenGuard>
         <IntervalBar />
         <RestBar />

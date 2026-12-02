@@ -7,17 +7,34 @@ const plain = (sets: { weight: number; reps: number }[]) => sets.map((s) => [s.w
 describe('warm-up sets', () => {
   it('climbs from the empty bar to about 80% of the working weight in 2.5 kg steps', () => {
     const sets = warmupSets(100, { bar: 20, step: 2.5 });
-    expect(plain(sets)).toEqual([[20, 10], [40, 8], [60, 5], [80, 3]]);
+    expect(plain(sets)).toEqual([
+      [20, 10],
+      [40, 8],
+      [60, 5],
+      [80, 3],
+    ]);
     expect(sets.every((s) => s.kind === 'warmup' && !s.done)).toBe(true);
   });
 
   it('rounds down to the step and drops steps that would repeat or reach the working weight', () => {
-    expect(plain(warmupSets(62.5, { bar: 20, step: 2.5 }))).toEqual([[20, 10], [25, 8], [37.5, 5], [50, 3]]);
-    expect(plain(warmupSets(30, { bar: 20, step: 2.5 }))).toEqual([[20, 10], [22.5, 3]]);
+    expect(plain(warmupSets(62.5, { bar: 20, step: 2.5 }))).toEqual([
+      [20, 10],
+      [25, 8],
+      [37.5, 5],
+      [50, 3],
+    ]);
+    expect(plain(warmupSets(30, { bar: 20, step: 2.5 }))).toEqual([
+      [20, 10],
+      [22.5, 3],
+    ]);
   });
 
   it('starts at 40% without a bar, for dumbbells and machines', () => {
-    expect(plain(warmupSets(30, { bar: 0, step: 2.5 }))).toEqual([[10, 8], [17.5, 5], [22.5, 3]]);
+    expect(plain(warmupSets(30, { bar: 0, step: 2.5 }))).toEqual([
+      [10, 8],
+      [17.5, 5],
+      [22.5, 3],
+    ]);
   });
 
   it('suggests nothing for the bar alone, bodyweight or nothing typed yet', () => {

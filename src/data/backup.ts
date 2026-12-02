@@ -97,7 +97,13 @@ function workoutSet(v: unknown): WorkoutSet {
   const kind = v.kind as WorkoutSet['kind'];
   // Reps in reserve are optional; a value that is not a small whole number is dropped rather than refused.
   const rir = Number.isInteger(v.rir) && (v.rir as number) >= 0 && (v.rir as number) <= 10 ? (v.rir as number) : undefined;
-  return { weight: v.weight, reps: v.reps, done: v.done, ...(kind && kind !== 'normal' ? { kind } : {}), ...(rir !== undefined ? { rir } : {}) };
+  return {
+    weight: v.weight,
+    reps: v.reps,
+    done: v.done,
+    ...(kind && kind !== 'normal' ? { kind } : {}),
+    ...(rir !== undefined ? { rir } : {}),
+  };
 }
 
 function workout(v: unknown, exerciseIds: Set<string>): Workout {
@@ -187,10 +193,7 @@ export function parseBackup(text: string): BackupResult {
       isObject(d) && Array.isArray(d.exercises) && Array.isArray(d.plans) && Array.isArray(d.workouts),
       'Plik kopii zapasowej jest niekompletny.',
     );
-    check(
-      isObject(d.settings) && isAmount(d.settings.restSeconds) && d.settings.restSeconds > 0,
-      'Plik zawiera niepoprawny czas przerwy.',
-    );
+    check(isObject(d.settings) && isAmount(d.settings.restSeconds) && d.settings.restSeconds > 0, 'Plik zawiera niepoprawny czas przerwy.');
     const settings = d.settings;
     const restSeconds = d.settings.restSeconds;
     const exercises = d.exercises.map(exercise);

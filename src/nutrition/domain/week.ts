@@ -30,20 +30,34 @@ export interface WeekSummary {
 }
 
 /** The week from `monday`, up to `today` at most. `goalsOn` gives each day's goals (more on training days). */
-export function weekSummary(entries: DiaryEntry[], water: WaterDay[], monday: string, today: string, goalsOn: (date: string) => Goals): WeekSummary {
+export function weekSummary(
+  entries: DiaryEntry[],
+  water: WaterDay[],
+  monday: string,
+  today: string,
+  goalsOn: (date: string) => Goals,
+): WeekSummary {
   const days: WeekDay[] = [];
   for (let i = 0; i < 7; i++) {
     const date = shiftDay(monday, i);
     if (date > today) break;
     const totals = dayTotals(entries, date).day;
-    days.push({ date, totals, goals: goalsOn(date), logged: entries.some((e) => e.date === date), waterMl: water.find((w) => w.date === date)?.ml ?? 0 });
+    days.push({
+      date,
+      totals,
+      goals: goalsOn(date),
+      logged: entries.some((e) => e.date === date),
+      waterMl: water.find((w) => w.date === date)?.ml ?? 0,
+    });
   }
   const logged = days.filter((d) => d.logged);
   const avg = (pick: (n: Nutrients) => number) => logged.reduce((s, d) => s + pick(d.totals), 0) / logged.length;
   const watered = days.filter((d) => d.waterMl > 0);
   return {
     days,
-    average: logged.length ? { kcal: avg((n) => n.kcal), protein: avg((n) => n.protein), fat: avg((n) => n.fat), carbs: avg((n) => n.carbs) } : null,
+    average: logged.length
+      ? { kcal: avg((n) => n.kcal), protein: avg((n) => n.protein), fat: avg((n) => n.fat), carbs: avg((n) => n.carbs) }
+      : null,
     loggedDays: logged.length,
     proteinDays: logged.filter((d) => d.totals.protein >= d.goals.protein * 0.9).length,
     kcalDays: logged.filter((d) => Math.abs(d.totals.kcal - d.goals.kcal) <= d.goals.kcal * 0.1).length,

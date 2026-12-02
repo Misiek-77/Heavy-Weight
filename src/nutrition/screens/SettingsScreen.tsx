@@ -30,7 +30,9 @@ export function SettingsScreen() {
   const fileInput = useRef<HTMLInputElement>(null);
   const fromMacros = goals.protein * 4 + goals.fat * 9 + goals.carbs * 4;
   const changed =
-    JSON.stringify(goals) !== JSON.stringify(store.settings.goals) || waterGoal !== store.settings.waterGoalMl || bonus !== store.settings.trainingBonusKcal;
+    JSON.stringify(goals) !== JSON.stringify(store.settings.goals) ||
+    waterGoal !== store.settings.waterGoalMl ||
+    bonus !== store.settings.trainingBonusKcal;
 
   async function exportData() {
     const now = new Date().toISOString();
@@ -59,7 +61,12 @@ export function SettingsScreen() {
           </label>
           <label className="field">
             <span>Białko (g)</span>
-            <NumberField integer label="Cel białka w gramach" value={goals.protein} onChange={(protein) => setGoals({ ...goals, protein })} />
+            <NumberField
+              integer
+              label="Cel białka w gramach"
+              value={goals.protein}
+              onChange={(protein) => setGoals({ ...goals, protein })}
+            />
           </label>
           <label className="field">
             <span>Tłuszcz (g)</span>
@@ -67,11 +74,17 @@ export function SettingsScreen() {
           </label>
           <label className="field">
             <span>Węglowodany (g)</span>
-            <NumberField integer label="Cel węglowodanów w gramach" value={goals.carbs} onChange={(carbs) => setGoals({ ...goals, carbs })} />
+            <NumberField
+              integer
+              label="Cel węglowodanów w gramach"
+              value={goals.carbs}
+              onChange={(carbs) => setGoals({ ...goals, carbs })}
+            />
           </label>
         </div>
         <p className={Math.abs(fromMacros - goals.kcal) > 100 ? 'note error' : 'muted small'}>
-          Makro daje razem {formatWhole(fromMacros)} kcal{Math.abs(fromMacros - goals.kcal) > 100 ? ' — to wyraźnie inaczej niż cel kalorii.' : '.'}
+          Makro daje razem {formatWhole(fromMacros)} kcal
+          {Math.abs(fromMacros - goals.kcal) > 100 ? ' — to wyraźnie inaczej niż cel kalorii.' : '.'}
         </p>
         <details className="disclosure">
           <summary>Wylicz z masy ciała</summary>
@@ -84,7 +97,12 @@ export function SettingsScreen() {
               Białko 2 g na kg, tłuszcz 25% energii, reszta to węglowodany. Kalorie zostają te wpisane wyżej.
               {latestWeight > 0 && ' Wpisana jest ostatnia waga z Postępów.'}
             </p>
-            <button type="button" className="btn" disabled={weight <= 0 || goals.kcal <= 0} onClick={() => setGoals(goalsFromWeight(weight, goals.kcal))}>
+            <button
+              type="button"
+              className="btn"
+              disabled={weight <= 0 || goals.kcal <= 0}
+              onClick={() => setGoals(goalsFromWeight(weight, goals.kcal))}
+            >
               Wylicz makro
             </button>
           </div>
@@ -95,15 +113,18 @@ export function SettingsScreen() {
           <NumberField integer label="Dodatkowe kalorie w dni treningowe" value={bonus} onChange={setBonus} />
         </label>
         <p className="muted small">
-          Gdy danego dnia jest zapisany trening, cel kalorii rośnie o tyle, a dodatek idzie w węglowodany. 0 wyłącza
-          dodatek. Zwykle 200–400 kcal.
+          Gdy danego dnia jest zapisany trening, cel kalorii rośnie o tyle, a dodatek idzie w węglowodany. 0 wyłącza dodatek. Zwykle 200–400
+          kcal.
         </p>
         <h2 className="label">Woda</h2>
         <label className="field">
           <span>Cel wody na dzień (ml)</span>
           <NumberField integer label="Cel wody w ml" value={waterGoal} onChange={setWaterGoal} />
         </label>
-        <p className="muted small">Często podaje się około 30–35 ml na kg masy ciała{latestWeight > 0 && `, u Ciebie około ${formatWhole(Math.round((latestWeight * 33) / 50) * 50)} ml`}.</p>
+        <p className="muted small">
+          Często podaje się około 30–35 ml na kg masy ciała
+          {latestWeight > 0 && `, u Ciebie około ${formatWhole(Math.round((latestWeight * 33) / 50) * 50)} ml`}.
+        </p>
         <button
           type="button"
           className="btn btn-primary btn-block"
@@ -137,14 +158,18 @@ export function SettingsScreen() {
             </button>
           ))}
         </div>
-        {theme === 'system' && <p className="muted small" style={{ marginTop: 8 }}>Zgodnie z urządzeniem, obecnie {systemDark ? 'ciemny' : 'jasny'}.</p>}
+        {theme === 'system' && (
+          <p className="muted small" style={{ marginTop: 8 }}>
+            Zgodnie z urządzeniem, obecnie {systemDark ? 'ciemny' : 'jasny'}.
+          </p>
+        )}
       </section>
 
       <section className="section">
         <h2 className="label">Dane</h2>
         <p className="muted small" style={{ marginBottom: 12 }}>
-          Dziennik i produkty są zapisane tylko na tym urządzeniu. „Eksportuj” na iPhonie otwiera udostępnianie: wybierz „Zachowaj w Plikach”, np. w iCloud
-          Drive.
+          Dziennik i produkty są zapisane tylko na tym urządzeniu. „Eksportuj” na iPhonie otwiera udostępnianie: wybierz „Zachowaj w
+          Plikach”, np. w iCloud Drive.
         </p>
         <div className="row-actions">
           <button type="button" className="btn" onClick={() => void exportData()}>
@@ -165,14 +190,15 @@ export function SettingsScreen() {
               datedFileName('dieta-dziennik', new Date(), 'csv'),
               'Dziennik diety',
             );
-            if (result !== 'cancelled') setMessage({ kind: 'ok', text: 'Dziennik został zapisany jako plik CSV (do Excela lub Arkuszy Google).' });
+            if (result !== 'cancelled')
+              setMessage({ kind: 'ok', text: 'Dziennik został zapisany jako plik CSV (do Excela lub Arkuszy Google).' });
           }}
         >
           Pobierz dziennik (CSV)
         </button>
         <p className="muted small" style={{ marginTop: 8 }}>
-          Tu zapisujesz i wczytujesz samą dietę, także kopię ze starej aplikacji Jadłospis. Kopię wszystkiego (treningi, dietę i zdjęcia) zrobisz w
-          Ustawieniach: zakładka Dziś, ikona w prawym górnym rogu.
+          Tu zapisujesz i wczytujesz samą dietę, także kopię ze starej aplikacji Jadłospis. Kopię wszystkiego (treningi, dietę i zdjęcia)
+          zrobisz w Ustawieniach: zakładka Dziś, ikona w prawym górnym rogu.
         </p>
         <input
           ref={fileInput}
@@ -197,7 +223,8 @@ export function SettingsScreen() {
           </p>
         )}
         <p className="muted small" style={{ marginTop: 16 }}>
-          Dane produktów ze skanowanych kodów pochodzą z otwartej bazy Open Food Facts (openfoodfacts.org). Wysyłany jest tylko kod kreskowy.
+          Dane produktów ze skanowanych kodów pochodzą z otwartej bazy Open Food Facts (openfoodfacts.org). Wysyłany jest tylko kod
+          kreskowy.
         </p>
       </section>
 

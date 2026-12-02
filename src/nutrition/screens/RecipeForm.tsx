@@ -93,7 +93,13 @@ function Form({ existing, meal, date }: { existing?: Product; meal?: Meal; date?
       >
         <label className="field">
           <span>Nazwa</span>
-          <input className="input" value={name} maxLength={80} placeholder="np. Owsianka z bananem" onChange={(e) => setName(e.target.value)} />
+          <input
+            className="input"
+            value={name}
+            maxLength={80}
+            placeholder="np. Owsianka z bananem"
+            onChange={(e) => setName(e.target.value)}
+          />
         </label>
 
         <h2 className="label">Składniki</h2>
@@ -110,7 +116,12 @@ function Form({ existing, meal, date }: { existing?: Product; meal?: Meal; date?
               onChange={(grams) => setIngredients((list) => list.map((x, j) => (j === i ? { ...x, grams } : x)))}
             />
             <span className="muted small">g</span>
-            <button type="button" className="icon-btn" aria-label={`Usuń składnik: ${ing.name}`} onClick={() => setIngredients((list) => list.filter((_, j) => j !== i))}>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={`Usuń składnik: ${ing.name}`}
+              onClick={() => setIngredients((list) => list.filter((_, j) => j !== i))}
+            >
               <Icon name="close" />
             </button>
           </div>
@@ -144,7 +155,8 @@ function Form({ existing, meal, date }: { existing?: Product; meal?: Meal; date?
             {servings > 0 && (
               <>
                 <br />
-                <strong>Porcja ({formatWhole(weight / servings)} g):</strong> {formatWhole(totals.kcal / servings)} kcal · B {formatGrams(totals.protein / servings)}
+                <strong>Porcja ({formatWhole(weight / servings)} g):</strong> {formatWhole(totals.kcal / servings)} kcal · B{' '}
+                {formatGrams(totals.protein / servings)}
               </>
             )}
           </div>
@@ -161,7 +173,14 @@ function Form({ existing, meal, date }: { existing?: Product; meal?: Meal; date?
       </form>
 
       <Sheet open={picking} onClose={() => setPicking(false)} title="Dodaj składnik">
-        <input className="input" type="search" placeholder="Szukaj" aria-label="Szukaj składnika" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input
+          className="input"
+          type="search"
+          placeholder="Szukaj"
+          aria-label="Szukaj składnika"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         <ul className="list">
           {choices.map((p) => (
             <li key={p.id}>
@@ -169,7 +188,15 @@ function Form({ existing, meal, date }: { existing?: Product; meal?: Meal; date?
                 type="button"
                 className="item"
                 onClick={() => {
-                  setIngredients((list) => [...list, { productId: p.id, name: p.brand ? `${p.name} (${p.brand})` : p.name, grams: p.portions[0]?.grams ?? 100, per100: p.per100 }]);
+                  setIngredients((list) => [
+                    ...list,
+                    {
+                      productId: p.id,
+                      name: p.brand ? `${p.name} (${p.brand})` : p.name,
+                      grams: p.portions[0]?.grams ?? 100,
+                      per100: p.per100,
+                    },
+                  ]);
                   setPicking(false);
                   setQuery('');
                 }}

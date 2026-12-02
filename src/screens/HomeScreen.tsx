@@ -94,7 +94,9 @@ function WorkoutCard({ plan, done }: { plan: Plan | undefined; done: boolean }) 
         </>
       ) : (
         <>
-          <p className="hero-sub">{done ? 'Masz ochotę na więcej? Możesz zacząć kolejny trening.' : 'Wybierz plan albo zacznij pusty trening.'}</p>
+          <p className="hero-sub">
+            {done ? 'Masz ochotę na więcej? Możesz zacząć kolejny trening.' : 'Wybierz plan albo zacznij pusty trening.'}
+          </p>
           <Link className="btn btn-block hero-btn" to="/trening">
             Wybierz trening
           </Link>
@@ -147,7 +149,12 @@ function DietCards({ now }: { now: Date }) {
           <Icon name="plus" />
           Posiłek
         </Link>
-        <button type="button" className="btn" aria-label="Dodaj szklankę wody (250 ml)" onClick={() => diet.setWater({ date: today, ml: water + 250 })}>
+        <button
+          type="button"
+          className="btn"
+          aria-label="Dodaj szklankę wody (250 ml)"
+          onClick={() => diet.setWater({ date: today, ml: water + 250 })}
+        >
           <Icon name="plus" />
           250 ml wody
         </button>
@@ -163,9 +170,7 @@ function WeekCard({ now }: { now: Date }) {
   return (
     <Link className="home-card home-week" to="/postepy">
       <span className="item-main">
-        <span className="home-big">
-          {goal ? `${count} z ${goal} treningów` : plural(count, 'trening', 'treningi', 'treningów')}
-        </span>
+        <span className="home-big">{goal ? `${count} z ${goal} treningów` : plural(count, 'trening', 'treningi', 'treningów')}</span>
         <span className="item-sub">w tym tygodniu</span>
       </span>
       <span className="item-end">

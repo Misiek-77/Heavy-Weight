@@ -129,9 +129,7 @@ async function main() {
   const unknown = named.filter((k) => !(k in POSES));
   if (unknown.length) throw new FatalError(`Unknown exercise id: ${unknown.join(', ')}`);
 
-  const todo = named.length
-    ? named
-    : Object.keys(POSES).filter((k) => flags.has('--all') || !existsSync(outFile(k)));
+  const todo = named.length ? named : Object.keys(POSES).filter((k) => flags.has('--all') || !existsSync(outFile(k)));
 
   if (flags.has('--dry-run')) {
     for (const key of todo) console.log(`\n[${key}]\n${promptFor(key)}`);

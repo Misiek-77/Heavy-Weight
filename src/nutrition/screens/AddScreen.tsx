@@ -61,7 +61,14 @@ export function AddScreen() {
 
   function pickBasic(food: BasicFood) {
     // Saved among the person's products only once something is actually logged with it.
-    setPicked({ id: newId(), name: food.name, per100: food.per100, portions: food.portions, source: 'basic', updatedAt: new Date().toISOString() });
+    setPicked({
+      id: newId(),
+      name: food.name,
+      per100: food.per100,
+      portions: food.portions,
+      source: 'basic',
+      updatedAt: new Date().toISOString(),
+    });
   }
 
   async function searchOnline() {
@@ -109,10 +116,14 @@ export function AddScreen() {
       <p className="subtitle">Dodaj produkt do posiłku</p>
 
       <div className="add-actions">
-        <button type="button" className="btn btn-primary" onClick={() => {
-          giveUpLookup();
-          setScanning(true);
-        }}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => {
+            giveUpLookup();
+            setScanning(true);
+          }}
+        >
           <Icon name="barcode" />
           Skanuj kod
         </button>
@@ -142,10 +153,14 @@ export function AddScreen() {
           Nowe danie
         </button>
       </div>
-      <button type="button" className="btn btn-block quick-add" onClick={() => {
-        giveUpLookup();
-        setQuick(true);
-      }}>
+      <button
+        type="button"
+        className="btn btn-block quick-add"
+        onClick={() => {
+          giveUpLookup();
+          setQuick(true);
+        }}
+      >
         <Icon name="bolt" />
         Szybki wpis kcal
       </button>
@@ -159,19 +174,32 @@ export function AddScreen() {
       )}
 
       <section className="section">
-        <input className="input" type="search" placeholder="Szukaj: moje produkty i baza" aria-label="Szukaj produktu" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input
+          className="input"
+          type="search"
+          placeholder="Szukaj: moje produkty i baza"
+          aria-label="Szukaj produktu"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         {store.products.length === 0 && !key ? (
           <p className="empty">Wpisz nazwę, np. „jajko” albo „ryż”, zeskanuj kod kreskowy albo dodaj produkt z etykiety.</p>
         ) : shown.length === 0 ? (
-          key ? null : <p className="empty">Nic nie pasuje.</p>
+          key ? null : (
+            <p className="empty">Nic nie pasuje.</p>
+          )
         ) : (
           <ul className="list">
             {shown.map((p) => (
               <li key={p.id}>
-                <button type="button" className="item" onClick={() => {
-                  giveUpLookup();
-                  setPicked(p);
-                }}>
+                <button
+                  type="button"
+                  className="item"
+                  onClick={() => {
+                    giveUpLookup();
+                    setPicked(p);
+                  }}
+                >
                   <span className="item-main">
                     <span className="item-title">
                       {p.favorite && <span aria-label="Ulubiony">★ </span>}
@@ -199,10 +227,14 @@ export function AddScreen() {
             <ul className="list">
               {basics.map((f) => (
                 <li key={f.name}>
-                  <button type="button" className="item" onClick={() => {
-                    giveUpLookup();
-                    pickBasic(f);
-                  }}>
+                  <button
+                    type="button"
+                    className="item"
+                    onClick={() => {
+                      giveUpLookup();
+                      pickBasic(f);
+                    }}
+                  >
                     <span className="item-main">
                       <span className="item-title">{f.name}</span>
                       <span className="item-sub">{formatWhole(f.per100.kcal)} kcal / 100 g · wartości średnie</span>
@@ -225,7 +257,11 @@ export function AddScreen() {
                 Szukaj „{query.trim()}” w Open Food Facts
               </button>
             )}
-            {onlineResult === 'searching' && <p className="note" role="status">Szukam w Open Food Facts…</p>}
+            {onlineResult === 'searching' && (
+              <p className="note" role="status">
+                Szukam w Open Food Facts…
+              </p>
+            )}
             {(onlineResult === 'offline' || onlineResult === 'error') && (
               <p className="note error" role="status">
                 {onlineResult === 'offline'

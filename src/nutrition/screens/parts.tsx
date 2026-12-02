@@ -20,14 +20,16 @@ export function KcalRing({ eaten, goal }: { eaten: number; goal: number }) {
       <svg viewBox="0 0 120 120">
         <circle cx="60" cy="60" r={r} className="kcal-ring-track" />
         {/* Nothing eaten draws nothing: a rounded line end of zero length would show as a dot. */}
-        {share > 0 && <circle
-          cx="60"
-          cy="60"
-          r={r}
-          className={over ? 'kcal-ring-fill over' : 'kcal-ring-fill'}
-          strokeDasharray={`${share * c} ${c}`}
-          transform="rotate(-90 60 60)"
-        />}
+        {share > 0 && (
+          <circle
+            cx="60"
+            cy="60"
+            r={r}
+            className={over ? 'kcal-ring-fill over' : 'kcal-ring-fill'}
+            strokeDasharray={`${share * c} ${c}`}
+            transform="rotate(-90 60 60)"
+          />
+        )}
       </svg>
       <div className="kcal-ring-text">
         <strong>{formatWhole(Math.abs(left))}</strong>
@@ -50,7 +52,10 @@ export function MacroBars({ totals, goals }: { totals: Nutrients; goals: Goals }
         <li key={label} className="bar-row">
           <span className="bar-name">{label}</span>
           <span className="bar-track" aria-hidden="true">
-            <span className={value > goal ? 'bar-fill over' : 'bar-fill'} style={{ width: `${goal > 0 ? Math.min(100, (value / goal) * 100) : 0}%` }} />
+            <span
+              className={value > goal ? 'bar-fill over' : 'bar-fill'}
+              style={{ width: `${goal > 0 ? Math.min(100, (value / goal) * 100) : 0}%` }}
+            />
           </span>
           <span className="bar-value">
             {formatGrams(value)} / {formatWhole(goal)} g
@@ -140,7 +145,13 @@ export function QuickForm({
   const [v, setV] = useState<QuickValues>(() => {
     const round = (n: number) => Math.round(n * 10) / 10;
     return initial
-      ? { name: initial.name, kcal: Math.round(initial.kcal), protein: round(initial.protein), fat: round(initial.fat), carbs: round(initial.carbs) }
+      ? {
+          name: initial.name,
+          kcal: Math.round(initial.kcal),
+          protein: round(initial.protein),
+          fat: round(initial.fat),
+          carbs: round(initial.carbs),
+        }
       : { name: '', kcal: 0, protein: 0, fat: 0, carbs: 0 };
   });
   const set = (key: keyof Omit<QuickValues, 'name'>) => (n: number) => setV((x) => ({ ...x, [key]: n }));
@@ -155,7 +166,13 @@ export function QuickForm({
     >
       <label className="field">
         <span>Co to było (opcjonalnie)</span>
-        <input className="input" type="text" placeholder="np. Pizza na mieście" value={v.name} onChange={(e) => setV((x) => ({ ...x, name: e.target.value }))} />
+        <input
+          className="input"
+          type="text"
+          placeholder="np. Pizza na mieście"
+          value={v.name}
+          onChange={(e) => setV((x) => ({ ...x, name: e.target.value }))}
+        />
       </label>
       <label className="field">
         <span>Energia (kcal)</span>
@@ -195,10 +212,19 @@ export function QuickForm({
 }
 
 /** "B 32 · T 18 · W 60": the macros of a meal or entry in one short line. */
-export const macroLine = (n: Pick<Nutrients, 'protein' | 'fat' | 'carbs'>) => `B ${formatGrams(n.protein)} · T ${formatGrams(n.fat)} · W ${formatGrams(n.carbs)}`;
+export const macroLine = (n: Pick<Nutrients, 'protein' | 'fat' | 'carbs'>) =>
+  `B ${formatGrams(n.protein)} · T ${formatGrams(n.fat)} · W ${formatGrams(n.carbs)}`;
 
 /** An illustration with a short message, for screens with nothing on them yet. */
-export function EmptyArt({ image, title, children }: { image: 'meal' | 'products' | 'progress'; title: string; children?: React.ReactNode }) {
+export function EmptyArt({
+  image,
+  title,
+  children,
+}: {
+  image: 'meal' | 'products' | 'progress';
+  title: string;
+  children?: React.ReactNode;
+}) {
   return (
     <figure className="empty-art">
       <img src={`illustrations/${image}.jpg`} alt="" width={480} height={511} loading="lazy" />

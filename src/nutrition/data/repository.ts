@@ -1,6 +1,14 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { reconnecting } from '../../data/reconnect';
-import { DEFAULT_SETTINGS, type DiaryEntry, type NutritionData, type NutritionSettings, type Product, type WaterDay, type WeightEntry } from '../domain/types';
+import {
+  DEFAULT_SETTINGS,
+  type DiaryEntry,
+  type NutritionData,
+  type NutritionSettings,
+  type Product,
+  type WaterDay,
+  type WeightEntry,
+} from '../domain/types';
 
 /**
  * Local storage of the nutrition diary: its own IndexedDB database, "jadlospis". The training app keeps its
@@ -57,7 +65,7 @@ export function createNutritionRepository(): NutritionRepository {
       },
     }),
   );
-  const withDb = <R,>(op: (db: IDBPDatabase<Schema>) => Promise<R>) => connection.run(op);
+  const withDb = <R>(op: (db: IDBPDatabase<Schema>) => Promise<R>) => connection.run(op);
 
   return {
     async loadAll() {

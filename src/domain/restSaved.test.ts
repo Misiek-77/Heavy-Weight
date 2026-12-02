@@ -13,10 +13,13 @@ describe('readRest', () => {
     expect(readRest(saved, NOW + 30_000)).toBeNull();
   });
 
-  it.each([[null], ['not json'], ['{}'], [JSON.stringify({ endsAt: 'soon', total: 90 })], [JSON.stringify({ endsAt: NOW + 5000, total: 0 })]])(
-    'ignores %s',
-    (text) => {
-      expect(readRest(text, NOW)).toBeNull();
-    },
-  );
+  it.each([
+    [null],
+    ['not json'],
+    ['{}'],
+    [JSON.stringify({ endsAt: 'soon', total: 90 })],
+    [JSON.stringify({ endsAt: NOW + 5000, total: 0 })],
+  ])('ignores %s', (text) => {
+    expect(readRest(text, NOW)).toBeNull();
+  });
 });

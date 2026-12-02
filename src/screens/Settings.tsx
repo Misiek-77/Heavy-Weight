@@ -80,7 +80,11 @@ export function SettingsScreen() {
     if (withDiet) diet.saveSettings({ ...diet.settings, lastBackupAt: at });
     const done = result === 'shared' ? 'Kopia zapasowa została zapisana.' : 'Kopia zapasowa została pobrana.';
     const missing = both ? [!withDiet && 'diety', photos === null && 'zdjęć'].filter(Boolean).join(' ani ') : '';
-    setMessage(missing ? { kind: 'error', text: `${done} Uwaga: nie udało się odczytać ${missing}, więc nie ma ich w pliku.` } : { kind: 'ok', text: done });
+    setMessage(
+      missing
+        ? { kind: 'error', text: `${done} Uwaga: nie udało się odczytać ${missing}, więc nie ma ich w pliku.` }
+        : { kind: 'ok', text: done },
+    );
   }
 
   async function exportCsv() {
@@ -111,7 +115,11 @@ export function SettingsScreen() {
             ? { kind: 'error', text: `${photoResult.error} Obecne zdjęcia zostaną bez zmian.` }
             : null,
       );
-      setPending({ ...(result.ok ? { training: result.data } : {}), ...(dietData ? { diet: dietData } : {}), ...(photos ? { photos } : {}) });
+      setPending({
+        ...(result.ok ? { training: result.data } : {}),
+        ...(dietData ? { diet: dietData } : {}),
+        ...(photos ? { photos } : {}),
+      });
     } else {
       setMessage({ kind: 'error', text: result.ok ? 'Nie udało się odczytać pliku.' : result.error });
     }
@@ -130,13 +138,21 @@ export function SettingsScreen() {
         try {
           await store.photos.replace(data.photos);
         } catch {
-          setMessage({ kind: 'error', text: 'Dane zostały zaimportowane, ale zdjęć nie udało się zapisać. Dotychczasowe zdjęcia są nienaruszone.' });
+          setMessage({
+            kind: 'error',
+            text: 'Dane zostały zaimportowane, ale zdjęć nie udało się zapisać. Dotychczasowe zdjęcia są nienaruszone.',
+          });
           return;
         }
       }
       setMessage({
         kind: 'ok',
-        text: data.training && data.diet ? 'Treningi i dieta zostały zaimportowane.' : data.diet ? 'Dieta została zaimportowana.' : 'Dane zostały zaimportowane.',
+        text:
+          data.training && data.diet
+            ? 'Treningi i dieta zostały zaimportowane.'
+            : data.diet
+              ? 'Dieta została zaimportowana.'
+              : 'Dane zostały zaimportowane.',
       });
     } catch {
       setMessage({
@@ -236,7 +252,8 @@ export function SettingsScreen() {
       <section className="section">
         <h2 className="label">Dane</h2>
         <p className="muted small" style={{ marginBottom: 12 }}>
-          Wszystko jest zapisane tylko na tym urządzeniu. Na iPhonie „Eksportuj” otwiera udostępnianie: wybierz „Zachowaj w Plikach” i iCloud Drive, a kopia będzie bezpieczna nawet po utracie telefonu.
+          Wszystko jest zapisane tylko na tym urządzeniu. Na iPhonie „Eksportuj” otwiera udostępnianie: wybierz „Zachowaj w Plikach” i
+          iCloud Drive, a kopia będzie bezpieczna nawet po utracie telefonu.
         </p>
         <div className="row-actions">
           <button type="button" className="btn" onClick={() => void exportData()}>
@@ -250,11 +267,12 @@ export function SettingsScreen() {
           Eksportuj wszystko
         </button>
         <p className="muted small" style={{ marginTop: 8 }}>
-          Jeden plik z treningami, dietą i zdjęciami sylwetki. „Importuj” przywraca z niego wszystko. Wczytuje też kopię ze starej aplikacji Jadłospis.
+          Jeden plik z treningami, dietą i zdjęciami sylwetki. „Importuj” przywraca z niego wszystko. Wczytuje też kopię ze starej aplikacji
+          Jadłospis.
         </p>
         <p className="muted small" style={{ margin: '16px 0 12px' }}>
-          Historię treningów możesz też pobrać jako arkusz (CSV) do Excela lub Arkuszy Google. To tylko odczyt, nie
-          zastępuje kopii zapasowej.
+          Historię treningów możesz też pobrać jako arkusz (CSV) do Excela lub Arkuszy Google. To tylko odczyt, nie zastępuje kopii
+          zapasowej.
         </p>
         <button type="button" className="btn" disabled={finishedCount === 0} onClick={() => void exportCsv()}>
           Pobierz historię (CSV)
@@ -279,8 +297,8 @@ export function SettingsScreen() {
       <section className="section">
         <h2 className="label">Z innej aplikacji</h2>
         <p className="muted small" style={{ marginBottom: 12 }}>
-          Przenieś historię ze Strong albo Hevy: w tamtej aplikacji wyeksportuj dane do pliku CSV i wybierz go tutaj. Treningi
-          zostaną dodane do obecnych, a ćwiczenia dopasowane po nazwie.
+          Przenieś historię ze Strong albo Hevy: w tamtej aplikacji wyeksportuj dane do pliku CSV i wybierz go tutaj. Treningi zostaną
+          dodane do obecnych, a ćwiczenia dopasowane po nazwie.
         </p>
         <button type="button" className="btn" onClick={() => csvInput.current?.click()}>
           Importuj ze Strong lub Hevy
@@ -318,19 +336,19 @@ export function SettingsScreen() {
             </p>
             {csvImport.value.skipped > 0 && (
               <p className="muted small">
-                {plural(csvImport.value.skipped, 'trening jest', 'treningi są', 'treningów jest')} już w aplikacji i zostanie
-                pominięte.
+                {plural(csvImport.value.skipped, 'trening jest', 'treningi są', 'treningów jest')} już w aplikacji i zostanie pominięte.
               </p>
             )}
             {csvImport.value.droppedSets > 0 && (
               <p className="note error">
-                Pominięte serie bez powtórzeń i czasu (np. sam dystans): {csvImport.value.droppedSets} — {csvImport.value.droppedExercises.join(', ')}.
+                Pominięte serie bez powtórzeń i czasu (np. sam dystans): {csvImport.value.droppedSets} —{' '}
+                {csvImport.value.droppedExercises.join(', ')}.
               </p>
             )}
             {csvImport.value.newExercises.length > 0 && (
               <p className="muted small">
-                Nowe ćwiczenia trafią do Twoich jako „inne”: {csvImport.value.newExercises.map((e) => e.name).join(', ')}. Partię
-                mięśni możesz potem zmienić w ich edycji.
+                Nowe ćwiczenia trafią do Twoich jako „inne”: {csvImport.value.newExercises.map((e) => e.name).join(', ')}. Partię mięśni
+                możesz potem zmienić w ich edycji.
               </p>
             )}
             {csvImport.value.source === 'strong' && (
@@ -355,7 +373,10 @@ export function SettingsScreen() {
                 disabled={csvImport.value.workouts.length === 0}
                 onClick={() => {
                   store.addImported(csvImport.value.newExercises, csvImport.value.workouts);
-                  setMessage({ kind: 'ok', text: `Dodano ${plural(csvImport.value.workouts.length, 'trening', 'treningi', 'treningów')}.` });
+                  setMessage({
+                    kind: 'ok',
+                    text: `Dodano ${plural(csvImport.value.workouts.length, 'trening', 'treningi', 'treningów')}.`,
+                  });
                   setCsvText(null);
                 }}
               >

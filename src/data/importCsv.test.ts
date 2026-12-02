@@ -24,8 +24,14 @@ const HEVY = [
 
 describe('reading CSV', () => {
   it('handles quotes, doubled quotes, commas or semicolons and any line ending', () => {
-    expect(parseCsv('a,"b, c","d ""e"""\r\n1,2,3\n')).toEqual([['a', 'b, c', 'd "e"'], ['1', '2', '3']]);
-    expect(parseCsv('﻿a;b\n1,5;2')).toEqual([['a', 'b'], ['1,5', '2']]);
+    expect(parseCsv('a,"b, c","d ""e"""\r\n1,2,3\n')).toEqual([
+      ['a', 'b, c', 'd "e"'],
+      ['1', '2', '3'],
+    ]);
+    expect(parseCsv('﻿a;b\n1,5;2')).toEqual([
+      ['a', 'b'],
+      ['1,5', '2'],
+    ]);
   });
 
   it('reads both date formats as local time', () => {
@@ -114,7 +120,12 @@ describe('names outside the English alphabet, and rows that cannot be imported',
   });
 
   it('counts the sets it cannot import, and says which exercises they were', () => {
-    const r = importHistoryCsv(`${rows('Squat (Barbell)')}\n2023-01-01 10:00:00,A,Running,1,0,0,5\n2023-01-01 10:00:00,A,Running,2,0,0,5`, { exercises: SEED_EXERCISES, workouts: [] }, 'kg', NOW);
+    const r = importHistoryCsv(
+      `${rows('Squat (Barbell)')}\n2023-01-01 10:00:00,A,Running,1,0,0,5\n2023-01-01 10:00:00,A,Running,2,0,0,5`,
+      { exercises: SEED_EXERCISES, workouts: [] },
+      'kg',
+      NOW,
+    );
     expect(r.ok && [r.value.droppedSets, r.value.droppedExercises]).toEqual([2, ['Running']]);
   });
 });

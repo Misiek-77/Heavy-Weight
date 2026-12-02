@@ -117,7 +117,10 @@ describe('plan templates', () => {
   it('reference only built-in exercises', () => {
     for (const t of PLAN_TEMPLATES) {
       for (const p of plansFromTemplate(t, [], '2026-03-18T10:00:00.000Z')) {
-        expect(p.items.every((i) => ids.has(i.exerciseId) && i.targetSets > 0), p.name).toBe(true);
+        expect(
+          p.items.every((i) => ids.has(i.exerciseId) && i.targetSets > 0),
+          p.name,
+        ).toBe(true);
       }
     }
   });
@@ -132,7 +135,15 @@ describe('plan templates', () => {
 });
 
 describe('weekly load', () => {
-  const ex = (id: string, muscleGroup: 'klatka' | 'nogi'): Exercise => ({ id, name: id, muscleGroup, equipment: 'sztanga', custom: false, archived: false, updatedAt: '' });
+  const ex = (id: string, muscleGroup: 'klatka' | 'nogi'): Exercise => ({
+    id,
+    name: id,
+    muscleGroup,
+    equipment: 'sztanga',
+    custom: false,
+    archived: false,
+    updatedAt: '',
+  });
   const exercises = [ex('bench', 'klatka'), ex('squat', 'nogi')];
   const at = (y: number, m: number, d: number, entries: Workout['entries']): Workout => {
     const iso = new Date(y, m, d, 18).toISOString();
@@ -141,7 +152,14 @@ describe('weekly load', () => {
   const workouts = [
     // Wednesday 18 Nov 2026 (this week)
     at(2026, 10, 18, [
-      { exerciseId: 'bench', sets: [{ weight: 40, reps: 10, done: true, kind: 'warmup' }, { weight: 80, reps: 5, done: true }, { weight: 80, reps: 5, done: false }] },
+      {
+        exerciseId: 'bench',
+        sets: [
+          { weight: 40, reps: 10, done: true, kind: 'warmup' },
+          { weight: 80, reps: 5, done: true },
+          { weight: 80, reps: 5, done: false },
+        ],
+      },
       { exerciseId: 'squat', sets: [{ weight: 100, reps: 5, done: true }] },
     ]),
     // Monday 2 Nov 2026 (two weeks back)

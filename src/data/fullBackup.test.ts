@@ -7,7 +7,14 @@ import { parseBackup } from './backup';
 import { buildFullBackup, parsePhotos } from './fullBackup';
 
 const NOW = '2026-11-29T12:00:00.000Z';
-const training: AppData = { exercises: SEED_EXERCISES.slice(0, 2), plans: [], workouts: [], measurements: [], goals: [], settings: { ...DEFAULT_SETTINGS } };
+const training: AppData = {
+  exercises: SEED_EXERCISES.slice(0, 2),
+  plans: [],
+  workouts: [],
+  measurements: [],
+  goals: [],
+  settings: { ...DEFAULT_SETTINGS },
+};
 const diet = { products: [], entries: [], weights: [], water: [], settings: DIET_SETTINGS };
 const bytes = Uint8Array.from({ length: 100_000 }, (_, i) => i % 251);
 const photo: Photo = { id: 'p1', date: '2026-11-01', image: new Blob([bytes], { type: 'image/jpeg' }) };

@@ -4,9 +4,7 @@ import { MUSCLE_GROUPS, type Exercise, type Goal, type MuscleGroup, type Workout
 
 type Ids = ReadonlySet<string>;
 const working = (w: Workout, exerciseId?: string) =>
-  w.entries
-    .filter((e) => !exerciseId || e.exerciseId === exerciseId)
-    .flatMap((e) => e.sets.filter((s) => s.done && s.kind !== 'warmup'));
+  w.entries.filter((e) => !exerciseId || e.exerciseId === exerciseId).flatMap((e) => e.sets.filter((s) => s.done && s.kind !== 'warmup'));
 
 export interface ExerciseBest {
   exercise: Exercise;

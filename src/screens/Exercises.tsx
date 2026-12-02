@@ -93,11 +93,23 @@ export function ExerciseDetail() {
               )}
             </span>
             <div className="stepper" role="group" aria-label="Przerwa po serii tego ćwiczenia">
-              <button type="button" className="icon-btn" aria-label="Krótsza przerwa" disabled={rest <= REST_STEP} onClick={() => setRest(rest - REST_STEP)}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Krótsza przerwa"
+                disabled={rest <= REST_STEP}
+                onClick={() => setRest(rest - REST_STEP)}
+              >
                 <Icon name="minus" />
               </button>
               <output>{formatClock(rest)}</output>
-              <button type="button" className="icon-btn" aria-label="Dłuższa przerwa" disabled={rest >= 600} onClick={() => setRest(rest + REST_STEP)}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Dłuższa przerwa"
+                disabled={rest >= 600}
+                onClick={() => setRest(rest + REST_STEP)}
+              >
                 <Icon name="plus" />
               </button>
             </div>
@@ -119,7 +131,10 @@ export function ExerciseDetail() {
           {showChart && (
             <section className="section">
               <h2 className="label">{timed ? 'Najdłuższa seria w treningu' : 'Szacowany maks. na 1 powtórzenie'}</h2>
-              <LineChart points={timed ? series : series.map((p) => ({ ...p, value: toUnit(p.value) }))} unit={timed ? 's' : weightUnit()} />
+              <LineChart
+                points={timed ? series : series.map((p) => ({ ...p, value: toUnit(p.value) }))}
+                unit={timed ? 's' : weightUnit()}
+              />
             </section>
           )}
 
@@ -137,28 +152,26 @@ export function ExerciseDetail() {
                 <span />
               </div>
             ) : (
-            <div className="stats" style={{ marginTop: 12 }}>
-              <div>
-                <div className="stat-value">
-                  {records.maxWeight ? formatWeight(records.maxWeight.weight) : '—'} <small>{weightUnit()}</small>
+              <div className="stats" style={{ marginTop: 12 }}>
+                <div>
+                  <div className="stat-value">
+                    {records.maxWeight ? formatWeight(records.maxWeight.weight) : '—'} <small>{weightUnit()}</small>
+                  </div>
+                  <div className="stat-label">Najcięższa seria{records.maxWeight && ` · ${records.maxWeight.reps} powt.`}</div>
                 </div>
-                <div className="stat-label">
-                  Najcięższa seria{records.maxWeight && ` · ${records.maxWeight.reps} powt.`}
+                <div>
+                  <div className="stat-value">
+                    {records.best1RM ? formatWeight(Math.round(records.best1RM.value * 10) / 10) : '—'} <small>{weightUnit()}</small>
+                  </div>
+                  <div className="stat-label">Szacowane 1RM</div>
+                </div>
+                <div>
+                  <div className="stat-value">
+                    {records.maxVolume ? formatVolume(records.maxVolume.value) : '—'} <small>{weightUnit()}</small>
+                  </div>
+                  <div className="stat-label">Objętość w treningu</div>
                 </div>
               </div>
-              <div>
-                <div className="stat-value">
-                  {records.best1RM ? formatWeight(Math.round(records.best1RM.value * 10) / 10) : '—'} <small>{weightUnit()}</small>
-                </div>
-                <div className="stat-label">Szacowane 1RM</div>
-              </div>
-              <div>
-                <div className="stat-value">
-                  {records.maxVolume ? formatVolume(records.maxVolume.value) : '—'} <small>{weightUnit()}</small>
-                </div>
-                <div className="stat-label">Objętość w treningu</div>
-              </div>
-            </div>
             )}
           </section>
 
@@ -170,9 +183,7 @@ export function ExerciseDetail() {
                   <Link className="item" to={`/historia/${w.id}`}>
                     <span className="item-main">
                       <span className="item-title">{formatDay(w.startedAt)}</span>
-                      <span className="item-sub">
-                        {sets.map((s) => formatEntrySet(s, timed)).join(' · ')}
-                      </span>
+                      <span className="item-sub">{sets.map((s) => formatEntrySet(s, timed)).join(' · ')}</span>
                     </span>
                     <span className="item-end">
                       <Icon name="forward" />

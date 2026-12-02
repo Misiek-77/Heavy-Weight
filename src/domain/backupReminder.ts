@@ -26,11 +26,7 @@ const MIN_DIET_ENTRIES = 15;
  * The same for the diet: entries added since its last backup (its own export or a full one), once that backup
  * is over a week old. "Later" hides this too.
  */
-export function dietBackupDue(
-  settings: Settings,
-  diet: { entries: { createdAt: string }[]; lastBackupAt?: string },
-  now: Date,
-): boolean {
+export function dietBackupDue(settings: Settings, diet: { entries: { createdAt: string }[]; lastBackupAt?: string }, now: Date): boolean {
   if (diet.entries.length < MIN_DIET_ENTRIES) return false;
   if (settings.backupSnoozedUntil && now.getTime() < Date.parse(settings.backupSnoozedUntil)) return false;
   const last = diet.lastBackupAt;
