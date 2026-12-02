@@ -146,6 +146,9 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-12-01 | `side-plank` | **odrzucone** | biodra prawie się nie unoszą |
 | 2026-12-01 | `hammer-curl` | **odrzucone** (3. próba) | 2. i 3. klatka takie same |
 | 2026-12-01 | `front-raise` | **odrzucone** (3. próba) | klatki 2–4 prawie takie same |
+| 2026-12-02 | `cable-hammer-curl` | **odrzucone** | dodatkowy wyciąg w części klatek |
+| 2026-12-02 | `cable-crunch` | **odrzucone** | białe linie podziału i numery klatek |
+| 2026-12-02 | `shrug` | **odrzucone** (2. próba) | cztery prawie takie same klatki, w 3. brak zieleni |
 
 Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
 generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
