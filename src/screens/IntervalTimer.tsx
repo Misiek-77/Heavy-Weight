@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { INTERVAL_MODES, INTERVAL_PRESETS, phaseAt, totalSeconds, type IntervalMode, type IntervalPlan, type PhaseKind } from '../domain/intervals';
-import { beep } from '../state/restTimer';
+import { useState } from 'react';
+import { INTERVAL_MODES, INTERVAL_PRESETS, totalSeconds, type IntervalMode, type IntervalPlan, type PhaseKind } from '../domain/intervals';
+import { useIntervalTimer } from '../state/intervalTimer';
 import { Header } from '../ui/Chrome';
 import { formatClock } from '../ui/format';
 import { Icon } from '../ui/Icon';
 import { NumberField } from '../ui/NumberField';
-import { useWakeLock } from '../ui/useWakeLock';
 
 const MODE_LABEL: Record<IntervalMode, string> = { emom: 'EMOM', tabata: 'Tabata', custom: 'Własny' };
 const MODE_HINT: Record<IntervalMode, string> = {
@@ -37,59 +36,14 @@ export function IntervalTimerScreen() {
   const plan: IntervalPlan = mode === 'custom' ? custom : mode === 'emom' ? { ...INTERVAL_PRESETS.emom, rounds: emomRounds } : INTERVAL_PRESETS.tabata;
   const valid = plan.workSeconds > 0 && plan.rounds > 0;
 
-  // Time is measured from timestamps, so the count stays right even when the phone throttles the page.
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [pausedAt, setPausedAt] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-  const audio = useRef<AudioContext | null>(null);
-  const running = startedAt !== null && pausedAt === null;
-  const elapsed = startedAt === null ? 0 : ((pausedAt ?? now) - startedAt) / 1000;
-  const phase = phaseAt(plan, elapsed);
-  const total = totalSeconds(plan);
-  const lastSignal = useRef('');
-
-  useWakeLock(running);
-
-  // Browsers allow only a few sound contexts per page: close this one when leaving the screen.
-  useEffect(() => () => void audio.current?.close().catch(() => undefined), []);
-
-  useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => setNow(Date.now()), 200);
-    return () => clearInterval(id);
-  }, [running]);
-
-  // Signals: a long beep when a phase starts, short ticks over its last three seconds.
-  useEffect(() => {
-    if (!running || !audio.current) return;
-    const key = `${phase.kind}-${phase.round}-${phase.remaining}`;
-    if (key === lastSignal.current) return;
-    lastSignal.current = key;
-    if (phase.kind === 'done') {
-      beep(audio.current, 3, 660);
-      navigator.vibrate?.([300, 120, 300, 120, 300]);
-      setPausedAt(Date.now());
-    } else if (phase.remaining === phase.length && phase.kind !== 'prep') {
-      beep(audio.current, phase.kind === 'work' ? 2 : 1, phase.kind === 'work' ? 990 : 660);
-      navigator.vibrate?.(phase.kind === 'work' ? [250, 100, 250] : 250);
-    } else if (phase.remaining <= 3 && phase.remaining > 0) {
-      beep(audio.current, 1, 440);
-    }
-  }, [running, phase.kind, phase.round, phase.remaining, phase.length]);
+  const timer = useIntervalTimer();
+  const { run, running, phase, elapsed } = timer;
+  // While a workout is going the screen shows its own plan, whatever is picked in the form.
+  const shown = run?.plan ?? plan;
+  const total = totalSeconds(shown);
 
   function start() {
-    // The sound needs a tap to be allowed; this one is it.
-    audio.current ??= new AudioContext();
-    void audio.current.resume();
-    const t = Date.now();
-    if (startedAt === null || phase.kind === 'done') {
-      lastSignal.current = '';
-      setStartedAt(t);
-    } else if (pausedAt !== null) {
-      setStartedAt(startedAt + (t - pausedAt));
-    }
-    setPausedAt(null);
-    setNow(t);
+    timer.start(plan);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, custom }));
     } catch {
@@ -97,12 +51,7 @@ export function IntervalTimerScreen() {
     }
   }
 
-  function reset() {
-    setStartedAt(null);
-    setPausedAt(null);
-  }
-
-  const idle = startedAt === null;
+  const idle = run === null;
   const share = phase.length > 0 ? 1 - phase.remaining / phase.length : 1;
 
   return (
@@ -153,26 +102,32 @@ export function IntervalTimerScreen() {
           <p className="interval-phase">{PHASE_LABEL[phase.kind]}</p>
           <p className="interval-clock">{formatClock(phase.remaining)}</p>
           <p className="interval-round">
-            {phase.kind === 'prep' ? `${plan.rounds} rund przed Tobą` : `Runda ${phase.round} z ${plan.rounds}`}
+            {phase.kind === 'prep' ? `${shown.rounds} rund przed Tobą` : `Runda ${phase.round} z ${shown.rounds}`}
           </p>
           <span className="bar-track interval-bar" aria-hidden="true">
             <span className="bar-fill" style={{ width: `${Math.min(100, share * 100)}%` }} />
           </span>
           <p className="muted small">Do końca: {formatClock(Math.max(0, Math.ceil(total - elapsed)))}</p>
+          {timer.silent && (
+            <button type="button" className="btn btn-block" style={{ marginTop: 12 }} onClick={timer.resume}>
+              <Icon name="sound" />
+              Włącz dźwięk
+            </button>
+          )}
           <div className="row-actions" style={{ marginTop: 16 }}>
             {phase.kind !== 'done' &&
               (running ? (
-                <button type="button" className="btn" onClick={() => setPausedAt(Date.now())}>
+                <button type="button" className="btn" onClick={timer.pause}>
                   <Icon name="pause" />
                   Pauza
                 </button>
               ) : (
-                <button type="button" className="btn btn-primary" onClick={start}>
+                <button type="button" className="btn btn-primary" onClick={timer.resume}>
                   <Icon name="play" />
                   Wznów
                 </button>
               ))}
-            <button type="button" className="btn" onClick={reset}>
+            <button type="button" className="btn" onClick={timer.stop}>
               {phase.kind === 'done' ? 'Gotowe' : 'Zakończ'}
             </button>
           </div>

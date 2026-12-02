@@ -11,6 +11,7 @@ import { App } from '../App';
 import { createIdbRepository } from '../data/idbRepository';
 import { createNutritionRepository } from '../nutrition/data/repository';
 import { NutritionProvider } from '../nutrition/state/NutritionProvider';
+import { IntervalTimerProvider } from '../state/intervalTimer';
 import { RestTimerProvider } from '../state/restTimer';
 import { StoreProvider } from '../state/store';
 
@@ -32,6 +33,13 @@ beforeEach(() => {
     this.dispatchEvent(new Event('close'));
   };
   window.scrollTo = () => {};
+  // jsdom plays no media and makes no object URLs; the interval timer's sound only needs them to exist.
+  HTMLMediaElement.prototype.play = function () {
+    return Promise.resolve();
+  };
+  HTMLMediaElement.prototype.pause = function () {};
+  URL.createObjectURL ??= () => 'blob:test';
+  URL.revokeObjectURL ??= () => {};
   // jsdom has no media queries; the theme follows a light system setting here.
   window.matchMedia ??= (query: string) =>
     ({ matches: false, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }) as MediaQueryList;
@@ -46,7 +54,9 @@ export function renderApp(hash = '/') {
     <StoreProvider repository={createIdbRepository()}>
       <NutritionProvider repository={createNutritionRepository()}>
         <RestTimerProvider>
-          <App />
+          <IntervalTimerProvider>
+            <App />
+          </IntervalTimerProvider>
         </RestTimerProvider>
       </NutritionProvider>
     </StoreProvider>,

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { tabFor, type Tab } from '../domain/home';
+import { useIntervalTimer } from '../state/intervalTimer';
 import { useRestTimer } from '../state/restTimer';
 import { useStore } from '../state/store';
 import { formatClock } from './format';
@@ -47,6 +48,43 @@ export function TabBar() {
           </Link>
         ))}
       </nav>
+    </div>
+  );
+}
+
+const PHASE_SHORT = { prep: 'Start za', work: 'Praca', rest: 'Przerwa', done: 'Koniec' } as const;
+
+/** The interval workout docked above the tab bar while it goes on and its own screen is not open. */
+export function IntervalBar() {
+  const timer = useIntervalTimer();
+  const { pathname } = useLocation();
+  if (!timer.run || pathname === '/minutnik') return null;
+  const { phase, run } = timer;
+  return (
+    <div className="restbar intervalbar" role="timer" aria-label="Minutnik interwałowy">
+      <div className="restbar-progress" style={{ width: `${phase.length > 0 ? Math.min(100, (phase.remaining / phase.length) * 100) : 0}%` }} />
+      <div className="restbar-inner">
+        <Link className="restbar-time" to="/minutnik">
+          <small>
+            {PHASE_SHORT[phase.kind]}
+            {phase.kind === 'work' || phase.kind === 'rest' ? ` · runda ${phase.round}/${run.plan.rounds}` : ''}
+          </small>
+          {formatClock(phase.remaining)}
+        </Link>
+        {phase.kind !== 'done' &&
+          (timer.running ? (
+            <button type="button" className="btn btn-small" onClick={timer.pause}>
+              Pauza
+            </button>
+          ) : (
+            <button type="button" className="btn btn-small" onClick={timer.resume}>
+              Wznów
+            </button>
+          ))}
+        <button type="button" className="btn btn-small btn-quiet" onClick={timer.stop}>
+          {phase.kind === 'done' ? 'Gotowe' : 'Zakończ'}
+        </button>
+      </div>
     </div>
   );
 }

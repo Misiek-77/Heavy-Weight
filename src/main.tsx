@@ -4,6 +4,7 @@ import { App } from './App';
 import { createIdbRepository } from './data/idbRepository';
 import { createNutritionRepository } from './nutrition/data/repository';
 import { NutritionProvider } from './nutrition/state/NutritionProvider';
+import { IntervalTimerProvider } from './state/intervalTimer';
 import { RestTimerProvider } from './state/restTimer';
 import { StoreProvider } from './state/store';
 import { syncThemeAcrossTabs } from './state/theme';
@@ -22,7 +23,9 @@ createRoot(document.getElementById('root')!).render(
     <StoreProvider repository={repository}>
       <NutritionProvider repository={createNutritionRepository()}>
         <RestTimerProvider>
-          <App />
+          <IntervalTimerProvider>
+            <App />
+          </IntervalTimerProvider>
         </RestTimerProvider>
       </NutritionProvider>
     </StoreProvider>

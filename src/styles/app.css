@@ -62,7 +62,7 @@ a {
 
 .screen {
   padding: calc(env(safe-area-inset-top) + 12px) var(--gutter)
-    calc(var(--tabbar) + env(safe-area-inset-bottom) + var(--rest-space, 0px) + 32px);
+    calc(var(--tabbar) + env(safe-area-inset-bottom) + var(--rest-space, 0px) + var(--interval-space, 0px) + 32px);
 }
 
 .header {
@@ -477,6 +477,17 @@ a {
   font-weight: 800;
   line-height: 1.1;
   flex: 1;
+}
+
+.intervalbar {
+  /* Above the rest bar when both are showing. */
+  bottom: calc(var(--tabbar) + env(safe-area-inset-bottom) + var(--rest-space, 0px) + 8px);
+  background: var(--surface-2, var(--surface));
+}
+
+.intervalbar .restbar-time {
+  color: inherit;
+  text-decoration: none;
 }
 
 .restbar-time small {
