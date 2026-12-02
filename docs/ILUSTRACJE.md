@@ -55,7 +55,9 @@ Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --rea
 `db-shoulder-press` i `arnold-press` `0.7 --no-copy`, `upright-row`, `skull-crusher` i `rope-overhead-extension`
 `0.75 --no-copy`, `romanian-deadlift`, `goblet-squat` i `lunge` `0.9 --no-copy`,
 `bulgarian-split-squat 0.85 --no-copy`, `ez-bar-curl 0.8 --no-copy`, `barbell-row 0.9 --no-copy`, `ab-wheel` i `kettlebell-swing` `0.9 --no-copy`,
-`underhand-barbell-row 0.9 --no-copy`, `cable-curl 0.8 --no-copy`, `farmer-walk 0.6 --no-copy --reach=60`.
+`underhand-barbell-row 0.9 --no-copy`, `cable-curl 0.8 --no-copy`, `farmer-walk 0.6 --no-copy --reach=60`,
+kardio `0.9 --no-copy`, `squat 0.85 --no-copy`, `lat-pulldown 0.9 --no-copy`, `db-curl`, `hammer-curl` i `front-raise` `0.8 --no-copy`.
+Import sam wycina białe linie i ramki między klatkami oraz rozpoznaje tło także przy białych rogach arkusza.
 Tło nie musi być czystą magentą: siła wycinania jest liczona względem koloru w rogach arkusza.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 
@@ -149,23 +151,23 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-12-02 | `cable-hammer-curl` | **odrzucone** | dodatkowy wyciąg w części klatek |
 | 2026-12-02 | `cable-crunch` | **odrzucone** | białe linie podziału i numery klatek |
 | 2026-12-02 | `shrug` | **odrzucone** (2. próba) | cztery prawie takie same klatki, w 3. brak zieleni |
-| 2026-12-02 | `stationary-bike` | przyjęte, niepobrane | małe zmiany nóg; czat 9a804836d0b7b2cc |
-| 2026-12-02 | `rowing-machine` | przyjęte, niepobrane | czat f50413f314eada7f |
-| 2026-12-02 | `boxing-bag` | przyjęte z uwagą, niepobrane | zieleń różna w klatkach; czat 5cb60a01549e8fcc |
-| 2026-12-02 | `jump-rope` | przyjęte, niepobrane | czat 21090e29f8dd64c0 |
-| 2026-12-02 | `shadow-boxing` | przyjęte, niepobrane | czat c16594a803785a9e |
-| 2026-12-02 | `brisk-walk` | przyjęte, niepobrane | czat dc56143bb1e52b8d |
-| 2026-12-02 | `outdoor-cycling` | przyjęte z uwagą, niepobrane | małe zmiany nóg; czat f190c3e958e3030c |
-| 2026-12-02 | `treadmill` | przyjęte (2. próba), niepobrane | pierwsza: dolny rząd odbity lustrzanie; czat 6721ac859c6a5e01 |
-| 2026-12-02 | `running` | przyjęte (2. próba), niepobrane | pierwsza: białe linie; czat 4ed2d6f749bc6306 |
-| 2026-12-02 | `stair-climber` | przyjęte (2. próba), niepobrane | pierwsza: postać obracała się; czat 1e8a166ab8ba44c9 |
-| 2026-12-02 | `swimming` | przyjęte z uwagą (2. próba), niepobrane | 1.=3. i 2.=4. klatka (cykl); czat 6f5bb5c5b3e13124 |
-| 2026-12-02 | `elliptical` | przyjęte (3. próba), niepobrane | wcześniej lustro i inna maszyna; czat 1799ae17ad6d6f8a |
-| 2026-12-02 | `squat` | przyjęte z uwagą (3. próba), niepobrane | białe linie między klatkami, usuwane przy imporcie; czat 330b3edb6c4b922b |
-| 2026-12-02 | `db-curl` | przyjęte z uwagą (5. próba), niepobrane | uginana jedna ręka; czat 4d38bf84b5798bd7 |
-| 2026-12-02 | `lat-pulldown` | przyjęte (2. próba), niepobrane | czat 6be26abe45cd798f |
-| 2026-12-02 | `hammer-curl` | przyjęte z uwagą (4. próba), niepobrane | uginana jedna ręka; czat f54fd9201ab06844 |
-| 2026-12-02 | `front-raise` | przyjęte z uwagą (4. próba), niepobrane | unoszona jedna ręka; czat 7a7d20f591f5c08f |
+| 2026-12-02 | `stationary-bike` | wdrożone lokalnie | małe zmiany nóg; czat 9a804836d0b7b2cc |
+| 2026-12-02 | `rowing-machine` | wdrożone lokalnie | czat f50413f314eada7f |
+| 2026-12-02 | `boxing-bag` | wdrożone lokalnie z uwagami | zieleń różna w klatkach; czat 5cb60a01549e8fcc |
+| 2026-12-02 | `jump-rope` | wdrożone lokalnie | czat 21090e29f8dd64c0 |
+| 2026-12-02 | `shadow-boxing` | wdrożone lokalnie | czat c16594a803785a9e |
+| 2026-12-02 | `brisk-walk` | wdrożone lokalnie | czat dc56143bb1e52b8d |
+| 2026-12-02 | `outdoor-cycling` | wdrożone lokalnie z uwagami | małe zmiany nóg; czat f190c3e958e3030c |
+| 2026-12-02 | `treadmill` | wdrożone lokalnie (2. próba) | pierwsza: dolny rząd odbity lustrzanie; czat 6721ac859c6a5e01 |
+| 2026-12-02 | `running` | wdrożone lokalnie (2. próba) | pierwsza: białe linie; czat 4ed2d6f749bc6306 |
+| 2026-12-02 | `stair-climber` | wdrożone lokalnie (2. próba) | pierwsza: postać obracała się; czat 1e8a166ab8ba44c9 |
+| 2026-12-02 | `swimming` | wdrożone lokalnie z uwagami (2. próba) | 1.=3. i 2.=4. klatka (cykl); czat 6f5bb5c5b3e13124 |
+| 2026-12-02 | `elliptical` | wdrożone lokalnie (3. próba) | wcześniej lustro i inna maszyna; czat 1799ae17ad6d6f8a |
+| 2026-12-02 | `squat` | wdrożone lokalnie z uwagami (3. próba) | białe linie między klatkami, usuwane przy imporcie; w 3. klatce głowa odrobinę wyżej niż w 2.; czat 330b3edb6c4b922b |
+| 2026-12-02 | `db-curl` | wdrożone lokalnie z uwagami (5. próba) | uginana jedna ręka; czat 4d38bf84b5798bd7 |
+| 2026-12-02 | `lat-pulldown` | wdrożone lokalnie (2. próba) | czat 6be26abe45cd798f |
+| 2026-12-02 | `hammer-curl` | wdrożone lokalnie z uwagami (4. próba) | uginana jedna ręka; czat f54fd9201ab06844 |
+| 2026-12-02 | `front-raise` | wdrożone lokalnie z uwagami (4. próba) | unoszona jedna ręka; czat 7a7d20f591f5c08f |
 | 2026-12-02 | `push-up` | **odrzucone** (3. próba) | numery klatek, dziwne ręce |
 | 2026-12-02 | `leg-extension` | **odrzucone** (2. próba) | białe ramki, 2. klatka bardziej wyprostowana niż 3. |
 | 2026-12-02 | `hip-thrust` | **odrzucone** (2. próba) | biodra prawie się nie unoszą |
