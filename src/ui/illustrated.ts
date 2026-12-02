@@ -165,6 +165,7 @@ export const CUTOUT: ReadonlySet<string> = new Set([
   'barbell-row',
   'bench-press',
   'bulgarian-split-squat',
+  'cable-curl',
   'cable-fly',
   'close-grip-bench-press',
   'db-bench-press',
@@ -174,6 +175,7 @@ export const CUTOUT: ReadonlySet<string> = new Set([
   'dip',
   'ez-bar-curl',
   'face-pull',
+  'farmer-walk',
   'goblet-squat',
   'incline-bench-press',
   'incline-db-press',
@@ -186,6 +188,7 @@ export const CUTOUT: ReadonlySet<string> = new Set([
   'rope-overhead-extension',
   'skull-crusher',
   'triceps-pushdown',
+  'underhand-barbell-row',
   'upright-row',
 ]);
 
