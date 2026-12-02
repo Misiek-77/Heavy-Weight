@@ -85,10 +85,28 @@ const LIST: [id: string, name: string, muscleGroup: MuscleGroup, equipment: Equi
 
   ['farmer-walk', 'Spacer farmera', 'inne', 'hantle'],
   ['kettlebell-swing', 'Swing z kettlem', 'inne', 'inne'],
+
+  ['stationary-bike', 'Rower stacjonarny', 'kardio', 'maszyna'],
+  ['treadmill', 'Bieżnia', 'kardio', 'maszyna'],
+  ['elliptical', 'Orbitrek', 'kardio', 'maszyna'],
+  ['rowing-machine', 'Wioślarz (ergometr)', 'kardio', 'maszyna'],
+  ['stair-climber', 'Schody (stepper)', 'kardio', 'maszyna'],
+  ['boxing-bag', 'Boks na worku', 'kardio', 'inne'],
+  ['shadow-boxing', 'Walka z cieniem', 'kardio', 'masa ciała'],
+  ['jump-rope', 'Skakanka', 'kardio', 'inne'],
+  ['brisk-walk', 'Szybki marsz', 'kardio', 'masa ciała'],
+  ['running', 'Bieg', 'kardio', 'masa ciała'],
+  ['outdoor-cycling', 'Rower w terenie', 'kardio', 'inne'],
+  ['swimming', 'Pływanie', 'kardio', 'masa ciała'],
 ];
 
 /** Built-in exercises held for time instead of counted in repetitions. */
-export const TIMED_SEEDS: ReadonlySet<string> = new Set(['seed-plank', 'seed-side-plank', 'seed-farmer-walk']);
+export const TIMED_SEEDS: ReadonlySet<string> = new Set([
+  'seed-plank',
+  'seed-side-plank',
+  'seed-farmer-walk',
+  ...LIST.filter(([, , group]) => group === 'kardio').map(([id]) => `seed-${id}`),
+]);
 
 export const SEED_EXERCISES: Exercise[] = LIST.map(([id, name, muscleGroup, equipment]) => ({
   id: `seed-${id}`,

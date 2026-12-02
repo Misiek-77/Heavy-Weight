@@ -851,6 +851,128 @@ const GUIDES: Record<string, ExerciseGuide> = {
       'Łokieć daleko od linii barku.',
     ],
   ),
+
+  // ---------- kardio ----------
+  'stationary-bike': g(
+    ['czworogłowe uda', 'pośladki'],
+    ['tył ud', 'łydki'],
+    [
+      'Ustaw siodełko tak, by w najniższym punkcie kolano było lekko ugięte.',
+      'Pedałuj równo, plecy proste, dłonie luźno na kierownicy.',
+      'Dobierz opór, przy którym da się mówić pełnymi zdaniami, albo rób odcinki szybsze i wolniejsze. W polu czasu wpisz minuty.',
+    ],
+    ['Siodełko za nisko: kolana mocno zgięte na górze.', 'Kołysanie biodrami na boki.', 'Za duży opór od pierwszej minuty.'],
+  ),
+  treadmill: g(
+    ['czworogłowe uda', 'pośladki'],
+    ['tył ud', 'łydki'],
+    [
+      'Zacznij od marszu, potem zwiększ tempo albo nachylenie.',
+      'Idź lub biegnij środkiem pasa, wzrok przed siebie, ramiona pracują swobodnie.',
+      'Na koniec zwolnij do marszu na 2–3 minuty. W polu czasu wpisz minuty.',
+    ],
+    ['Trzymanie się poręczy przy dużym nachyleniu.', 'Bieg przy samym przodzie pasa.', 'Zeskakiwanie z pasa w ruchu.'],
+  ),
+  elliptical: g(
+    ['czworogłowe uda', 'pośladki'],
+    ['tył ud', 'barki', 'triceps'],
+    [
+      'Stań na pedałach, chwyć ruchome uchwyty.',
+      'Poruszaj się płynnie, pchając i ciągnąc uchwyty, cała stopa na pedale.',
+      'Utrzymuj tempo, przy którym oddech jest przyspieszony, ale równy. W polu czasu wpisz minuty.',
+    ],
+    ['Stawanie na palcach.', 'Opieranie ciężaru ciała na uchwytach.', 'Garbienie się.'],
+  ),
+  'rowing-machine': g(
+    ['najszerszy grzbietu', 'czworogłowe uda'],
+    ['pośladki', 'środek pleców', 'biceps'],
+    [
+      'Usiądź, zapnij stopy, chwyć uchwyt prostymi rękami.',
+      'Najpierw odepchnij się nogami, potem odchyl lekko tułów, na końcu przyciągnij uchwyt do dolnych żeber.',
+      'Wracaj w odwrotnej kolejności: ręce, tułów, nogi. W polu czasu wpisz minuty.',
+    ],
+    ['Ciągnięcie rękami przed wyprostem nóg.', 'Zaokrąglone plecy.', 'Za szybki powrót.'],
+  ),
+  'stair-climber': g(
+    ['pośladki', 'czworogłowe uda'],
+    ['łydki', 'tył ud'],
+    [
+      'Wejdź na stopnie, dłonie lekko na poręczach.',
+      'Stawiaj całą stopę na stopniu, tułów lekko pochylony do przodu.',
+      'Utrzymuj równe tempo. W polu czasu wpisz minuty.',
+    ],
+    ['Wieszanie się na poręczach.', 'Krótkie kroki na samych palcach.', 'Za szybkie tempo na początek.'],
+  ),
+  'boxing-bag': g(
+    ['barki', 'skośne brzucha'],
+    ['klatka piersiowa', 'triceps', 'łydki'],
+    [
+      'Stań w pozycji bokserskiej, ręce w gardzie, lekko na palcach.',
+      'Zadawaj serie ciosów: proste, sierpowe, podbródkowe, skręcając biodra i tułów.',
+      'Pracuj rundami, na przykład 3 minuty pracy i minuta przerwy. W polu czasu wpisz minuty.',
+    ],
+    ['Opuszczona garda między ciosami.', 'Bicie samymi rękami bez skrętu bioder.', 'Uderzanie bez owiniętych dłoni i rękawic.'],
+  ),
+  'shadow-boxing': g(
+    ['barki', 'skośne brzucha'],
+    ['triceps', 'łydki'],
+    [
+      'Stań w pozycji bokserskiej, ręce w gardzie.',
+      'Zadawaj ciosy w powietrze i poruszaj się na nogach, robiąc uniki.',
+      'Pracuj rundami w równym tempie. W polu czasu wpisz minuty.',
+    ],
+    ['Prostowanie łokcia do końca przy każdym ciosie.', 'Stanie w miejscu.', 'Opuszczona garda.'],
+  ),
+  'jump-rope': g(
+    ['łydki'],
+    ['barki', 'przedramiona', 'czworogłowe uda'],
+    [
+      'Dobierz długość skakanki: stojąc na jej środku, uchwyty sięgają pach.',
+      'Kręć skakanką z nadgarstków, łokcie przy tułowiu.',
+      'Skacz nisko, lądując na przodostopiu. W polu czasu wpisz minuty.',
+    ],
+    ['Wysokie skoki z uginaniem kolan.', 'Kręcenie całymi rękami.', 'Lądowanie na piętach.'],
+  ),
+  'brisk-walk': g(
+    ['pośladki', 'łydki'],
+    ['czworogłowe uda', 'tył ud'],
+    [
+      'Idź wyprostowany, wzrok przed siebie.',
+      'Stawiaj stopę od pięty, ramiona pracują w rytm kroków.',
+      'Utrzymuj tempo, przy którym oddech jest przyspieszony. W polu czasu wpisz minuty.',
+    ],
+    ['Garbienie się i patrzenie w telefon.', 'Zbyt długie kroki.', 'Za wolne tempo, by się zmęczyć.'],
+  ),
+  running: g(
+    ['czworogłowe uda', 'pośladki'],
+    ['tył ud', 'łydki'],
+    [
+      'Zacznij od kilku minut marszu albo truchtu.',
+      'Biegnij krótkimi krokami, stopa ląduje pod ciałem, ramiona zgięte pod kątem prostym.',
+      'Na koniec zwolnij do marszu. W polu czasu wpisz minuty.',
+    ],
+    ['Za długie kroki z lądowaniem na pięcie daleko przed ciałem.', 'Za szybki start.', 'Spięte barki.'],
+  ),
+  'outdoor-cycling': g(
+    ['czworogłowe uda', 'pośladki'],
+    ['tył ud', 'łydki'],
+    [
+      'Ustaw siodełko tak, by w najniższym punkcie kolano było lekko ugięte. Załóż kask.',
+      'Pedałuj równo, dobierając przełożenie, przy którym kadencja jest płynna.',
+      'Na podjazdach zmieniaj przełożenie na lżejsze zamiast pchać ciężko. W polu czasu wpisz minuty.',
+    ],
+    ['Za nisko ustawione siodełko.', 'Jazda na zbyt ciężkim przełożeniu.', 'Jazda bez kasku.'],
+  ),
+  swimming: g(
+    ['najszerszy grzbietu', 'barki'],
+    ['triceps', 'brzuch', 'pośladki'],
+    [
+      'Zacznij od kilku spokojnych długości na rozgrzewkę.',
+      'Płyń równym tempem, ciało wyciągnięte poziomo, wydech do wody.',
+      'Przeplataj odcinki szybsze i wolniejsze. W polu czasu wpisz minuty.',
+    ],
+    ['Uniesiona głowa i opadające nogi.', 'Wstrzymywanie oddechu.', 'Za szybkie tempo na początku.'],
+  ),
 };
 
 /** Guide for a built-in exercise, or undefined for custom ones. */

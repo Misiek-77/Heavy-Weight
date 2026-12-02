@@ -15,7 +15,9 @@ import {
   formatRange,
   formatVolume,
   fromUnit,
+  minutesOf,
   plural,
+  secondsOf,
   weightStep,
   weightUnit,
 } from '../ui/format';
@@ -237,6 +239,7 @@ function WorkoutEditor({ workout, onDone }: { workout: Workout; onDone(): void }
       {draft.entries.map((entry, entryIndex) => {
         const name = store.exerciseName(entry.exerciseId);
         const timed = store.timedIds.has(entry.exerciseId);
+        const cardio = store.cardioIds.has(entry.exerciseId);
         return (
           <section className="entry" key={`${entryIndex}-${entry.exerciseId}`}>
             <div className="entry-head">
@@ -252,25 +255,37 @@ function WorkoutEditor({ workout, onDone }: { workout: Workout; onDone(): void }
               <div className="sets-head" aria-hidden="true">
                 <span>#</span>
                 <span>Rodzaj</span>
-                <span>{weightUnit()}</span>
-                <span>{timed ? 'Sek.' : 'Powt.'}</span>
+                <span>{cardio ? '' : weightUnit()}</span>
+                <span>{cardio ? 'Min.' : timed ? 'Sek.' : 'Powt.'}</span>
                 <span />
               </div>
               {entry.sets.map((set, setIndex) => (
                 <div className="set-row" key={setIndex}>
                   <span className="set-index">{setLabels(entry.sets)[setIndex]}</span>
                   <span className="set-prev">{set.kind && set.kind !== 'normal' ? SET_KIND_INFO[set.kind].label : ''}</span>
-                  <NumberField
-                    label={`${name}, seria ${setIndex + 1}, ciężar w ${weightUnit()}`}
-                    value={displayWeight(set.weight)}
-                    onChange={(weight) => setDraft(updateSet(draft, entryIndex, setIndex, { weight: fromUnit(weight) }))}
-                  />
-                  <NumberField
-                    integer
-                    label={`${name}, seria ${setIndex + 1}, ${timed ? 'czas w sekundach' : 'powtórzenia'}`}
-                    value={set.reps}
-                    onChange={(reps) => setDraft(updateSet(draft, entryIndex, setIndex, { reps }))}
-                  />
+                  {cardio ? (
+                    <span />
+                  ) : (
+                    <NumberField
+                      label={`${name}, seria ${setIndex + 1}, ciężar w ${weightUnit()}`}
+                      value={displayWeight(set.weight)}
+                      onChange={(weight) => setDraft(updateSet(draft, entryIndex, setIndex, { weight: fromUnit(weight) }))}
+                    />
+                  )}
+                  {cardio ? (
+                    <NumberField
+                      label={`${name}, seria ${setIndex + 1}, czas w minutach`}
+                      value={minutesOf(set.reps)}
+                      onChange={(minutes) => setDraft(updateSet(draft, entryIndex, setIndex, { reps: secondsOf(minutes) }))}
+                    />
+                  ) : (
+                    <NumberField
+                      integer
+                      label={`${name}, seria ${setIndex + 1}, ${timed ? 'czas w sekundach' : 'powtórzenia'}`}
+                      value={set.reps}
+                      onChange={(reps) => setDraft(updateSet(draft, entryIndex, setIndex, { reps }))}
+                    />
+                  )}
                   <button
                     type="button"
                     className="icon-btn"

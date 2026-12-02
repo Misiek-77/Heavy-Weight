@@ -100,7 +100,7 @@ export function CompareScreen() {
   const { current, previous } = useMemo(() => compareMonths(store.workouts, store.exercises, now), [store.workouts, store.exercises, now]);
   const thisMonth = capitalize(monthName.format(now));
   const lastMonth = capitalize(monthName.format(new Date(now.getFullYear(), now.getMonth() - 1, 1)));
-  const groups = MUSCLE_GROUPS.filter((g) => g !== 'inne' || current.setsByGroup[g] + previous.setsByGroup[g] > 0);
+  const groups = MUSCLE_GROUPS.filter((g) => (g !== 'inne' && g !== 'kardio') || current.setsByGroup[g] + previous.setsByGroup[g] > 0);
 
   return (
     <main className="screen">

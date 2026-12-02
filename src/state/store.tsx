@@ -129,6 +129,7 @@ export function StoreProvider({ repository, children }: { repository: Repository
       activeWorkout: data.workouts.find((w) => !w.finishedAt),
       exerciseName: (id) => names.get(id) ?? 'Usunięte ćwiczenie',
       timedIds: new Set(data.exercises.filter((e) => e.timed).map((e) => e.id)),
+      cardioIds: new Set(data.exercises.filter((e) => e.muscleGroup === 'kardio').map((e) => e.id)),
     };
   }, [data, actions, error]);
 

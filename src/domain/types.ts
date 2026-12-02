@@ -6,6 +6,7 @@ export const MUSCLE_GROUPS = [
   'biceps',
   'triceps',
   'brzuch',
+  'kardio',
   'inne',
 ] as const;
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
