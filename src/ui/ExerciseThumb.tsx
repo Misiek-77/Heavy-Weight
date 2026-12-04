@@ -12,7 +12,7 @@ export function ExerciseThumb({ exerciseId, large, hero }: { exerciseId: string;
   return (
     <img
       className={cutout ? `${className} cutout` : className}
-      src={`${import.meta.env.BASE_URL}exercises/${hero ? '' : 'thumbs/'}${key}.${cutout ? 'png' : 'jpg'}`}
+      src={`${import.meta.env.BASE_URL}exercises/${hero ? '' : 'thumbs/'}${key}.webp`}
       width={hero ? 960 : 320}
       height={hero ? (cutout ? 480 : 717) : 239}
       loading="lazy"

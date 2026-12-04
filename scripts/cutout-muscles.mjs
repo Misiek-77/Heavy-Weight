@@ -1,17 +1,19 @@
 /**
- * Turns the muscle charts on paper (JPG, lime highlights) into see-through PNG charts in the app's green, so
+ * Turns the muscle charts on paper (JPG, lime highlights) into see-through WebP charts in the app's green, so
  * they sit on a card of either theme.
  *
  *   node scripts/cutout-muscles.mjs
  *
- * Converts every public/exercises/muscles/*.jpg, removes the JPG and rebuilds the manifest. New charts are
+ * Converts every public/exercises/muscles/*.jpg, removes the JPG and rebuilds the manifest.
+ * Rounding the colours to steps (below) still pays off in WebP: it takes out the JPG grain. New charts are
  * imported as before (import-illustrations.mjs --muscles, normalize --muscles) and then run through this.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Jimp } from 'jimp';
+import { writeWebp } from './webp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'public', 'exercises', 'muscles');
@@ -78,15 +80,15 @@ for (const file of files) {
       d[i + 3] = Math.round(255 * Math.min(1, Math.max(0, (240 - low) / 12)));
     }
   }
-  // 720 wide is still sharp on a phone. Rounding colours to steps removes the JPG grain, which PNG cannot
-  // compress; without it the set would be five times larger.
+  // 720 wide is still sharp on a phone. Rounding colours to steps removes the JPG grain, which would otherwise
+  // cost space even in WebP.
   image.resize({ w: 720 });
   const p = image.bitmap.data;
   for (let i = 0; i < p.length; i += 4) {
     p[i + 3] = Math.round(p[i + 3] / 51) * 51;
     for (let k = 0; k < 3; k++) p[i + k] = p[i + 3] ? Math.min(255, Math.round(p[i + k] / 12) * 12) : 0;
   }
-  writeFileSync(join(DIR, file.replace(/\.jpg$/, '.png')), await image.getBuffer('image/png'));
+  await writeWebp(await image.getBuffer('image/png'), join(DIR, file.replace(/\.jpg$/, '.webp')));
   rmSync(join(DIR, file));
 }
 execFileSync(process.execPath, [join(ROOT, 'scripts', 'generate-illustrations.mjs'), '--manifest'], { stdio: 'inherit' });

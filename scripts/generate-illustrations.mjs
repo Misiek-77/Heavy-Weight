@@ -9,10 +9,11 @@
  *
  * Needs GEMINI_API_KEY in the environment. GEMINI_IMAGE_MODEL overrides the model.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { POSES, promptFor } from './illustration-poses.mjs';
+import { webpHasAlpha, writeWebp } from './webp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'public', 'exercises');
@@ -20,7 +21,7 @@ const MANIFEST = join(ROOT, 'src', 'ui', 'illustrated.ts');
 const MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-nano-banana-2.1';
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 /** An existing illustration sent along with every prompt so the whole set shares one style. */
-const STYLE_REFERENCE = join(OUT_DIR, 'incline-db-press.jpg');
+const STYLE_REFERENCE = join(OUT_DIR, 'incline-db-press.webp');
 const WIDTH = 960;
 const HEIGHT = 717;
 const CONCURRENCY = 3;
@@ -30,22 +31,22 @@ const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
 const named = args.filter((a) => !a.startsWith('--'));
 
-const outFile = (key) => join(OUT_DIR, `${key}.jpg`);
+const outFile = (key) => join(OUT_DIR, `${key}.webp`);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Rewrites the list of illustrated exercises the app reads, from the files actually on disk. */
 function writeManifest() {
-  /** Exercise ids with a picture in `dir` with one of these extensions. */
-  const present = (dir, ext = /\.(jpg|png)$/) =>
+  /** Exercise ids with a WebP picture in `dir`. */
+  const present = (dir) =>
     (existsSync(dir) ? readdirSync(dir) : [])
-      .filter((f) => ext.test(f))
-      .map((f) => f.replace(ext, ''))
+      .filter((f) => f.endsWith('.webp'))
+      .map((f) => f.slice(0, -'.webp'.length))
       .filter((k) => k in POSES)
       .sort();
   const keys = present(OUT_DIR);
-  const cutout = present(OUT_DIR, /\.png$/);
+  const cutout = keys.filter((k) => webpHasAlpha(join(OUT_DIR, `${k}.webp`)));
   const animated = present(join(OUT_DIR, 'frames')).filter((k) => keys.includes(k));
-  const muscles = present(join(OUT_DIR, 'muscles'), /\.png$/);
+  const muscles = present(join(OUT_DIR, 'muscles'));
   const list = (items) => items.map((k) => `  '${k}',`).join('\n');
   const lines = list(keys);
   writeFileSync(
@@ -55,7 +56,7 @@ function writeManifest() {
       `export const ILLUSTRATED: ReadonlySet<string> = new Set([\n${lines}\n]);\n\n` +
       `/** Those that also have a four-frame animation strip in public/exercises/frames. */\n` +
       `export const ANIMATED: ReadonlySet<string> = new Set([${animated.length ? `\n${list(animated)}\n` : ''}]);\n\n` +
-      `/** Those drawn on a see-through background, stored as PNG instead of JPG. */\n` +
+      `/** Those drawn on a see-through background; the others are painted on paper. */\n` +
       `export const CUTOUT: ReadonlySet<string> = new Set([${cutout.length ? `\n${list(cutout)}\n` : ''}]);\n\n` +
       `/** Those that have a muscle chart in public/exercises/muscles. */\n` +
       `export const MUSCLE_CHARTS: ReadonlySet<string> = new Set([${muscles.length ? `\n${list(muscles)}\n` : ''}]);\n`,
@@ -110,12 +111,12 @@ async function requestImage(key, apiKey, reference) {
   }
 }
 
-/** Crops to 4:3-ish, scales down and re-encodes so each file stays small enough to precache offline. */
-async function toJpeg(buffer) {
+/** Crops to 4:3-ish and scales down, so each file stays small enough to precache offline. */
+async function toPng(buffer) {
   const { Jimp } = await import('jimp');
   const image = await Jimp.fromBuffer(buffer);
   image.cover({ w: WIDTH, h: HEIGHT });
-  return image.getBuffer('image/jpeg', { quality: 84 });
+  return image.getBuffer('image/png');
 }
 
 async function main() {
@@ -144,7 +145,9 @@ async function main() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new FatalError('GEMINI_API_KEY is not set. Create a key in Google AI Studio and set it in this terminal first.');
 
-  const reference = existsSync(STYLE_REFERENCE) ? readFileSync(STYLE_REFERENCE).toString('base64') : null;
+  const { default: sharp } = await import('sharp');
+  // The API takes the reference as JPEG.
+  const reference = existsSync(STYLE_REFERENCE) ? (await sharp(STYLE_REFERENCE).jpeg().toBuffer()).toString('base64') : null;
   console.log(`Generating ${todo.length} illustrations with ${MODEL}...`);
 
   const queue = [...todo];
@@ -158,7 +161,7 @@ async function main() {
       try {
         // The reference itself is regenerated without a reference, so it never copies its own flaws.
         const png = await requestImage(key, apiKey, outFile(key) === STYLE_REFERENCE ? null : reference);
-        writeFileSync(outFile(key), await toJpeg(png));
+        await writeWebp(await toPng(png), outFile(key));
         console.log(`  ok    ${key}  (${++done}/${todo.length})`);
       } catch (error) {
         if (error instanceof FatalError) fatal = error;

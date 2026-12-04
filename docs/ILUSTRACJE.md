@@ -40,7 +40,9 @@ nazwane.
 
 ## Po pobraniu
 
-`node scripts/import-cutout.mjs <arkusz.jpg> <id-ćwiczenia>` dopasowuje klatki, wycina tło i zapisuje pliki.
+`node scripts/import-cutout.mjs <arkusz.jpg> <id-ćwiczenia>` dopasowuje klatki, wycina tło i zapisuje pliki
+(WebP, przezroczyste). Grafiki ćwiczeń trzymamy tylko jako WebP; gdy starszy skrypt zostawi PNG lub JPG,
+`node scripts/webp.mjs` je przekonwertuje i odświeży manifest.
 Każdy kształt trafia do klatki, w której leży jego środek, więc talerz wystający poza swoją ćwiartkę nie jest ucinany.
 Gdy hantle lub ręce wiszą nisko, podaj trzeci argument (np. `0.72`): poniżej tej wysokości nic się nie rusza.
 Dodatkowe opcje:

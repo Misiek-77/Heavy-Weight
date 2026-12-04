@@ -181,7 +181,7 @@ export const ANIMATED: ReadonlySet<string> = new Set([
   'upright-row',
 ]);
 
-/** Those drawn on a see-through background, stored as PNG instead of JPG. */
+/** Those drawn on a see-through background; the others are painted on paper. */
 export const CUTOUT: ReadonlySet<string> = new Set([
   'ab-wheel',
   'arnold-press',

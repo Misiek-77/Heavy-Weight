@@ -11,18 +11,19 @@
  * little between them, so each frame is first fitted over the first one by its lower part (legs, bench, feet of
  * the rack), which then takes the very same pixels in all four. Writes:
  *
- *   public/exercises/frames/<id>.png   the four frames in a row, for the animation
- *   public/exercises/<id>.png          first and last frame side by side (960 by 480)
- *   public/exercises/thumbs/<id>.png   the first frame, for lists
+ *   public/exercises/frames/<id>.webp   the four frames in a row, for the animation
+ *   public/exercises/<id>.webp          first and last frame side by side (960 by 480)
+ *   public/exercises/thumbs/<id>.webp   the first frame, for lists
  *
- * removes the older JPG versions of that exercise and rebuilds the manifest.
+ * removes any older PNG or JPG versions of that exercise and rebuilds the manifest.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Jimp } from 'jimp';
 import { POSES } from './illustration-poses.mjs';
+import { writeWebp } from './webp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'public', 'exercises');
@@ -287,8 +288,8 @@ for (const [folder, image] of [
   ['thumbs', thumb],
 ]) {
   mkdirSync(join(DIR, folder), { recursive: true });
-  writeFileSync(join(DIR, folder, `${id}.png`), await image.getBuffer('image/png'));
-  rmSync(join(DIR, folder, `${id}.jpg`), { force: true });
+  await writeWebp(await image.getBuffer('image/png'), join(DIR, folder, `${id}.webp`));
+  for (const ext of ['png', 'jpg']) rmSync(join(DIR, folder, `${id}.${ext}`), { force: true });
 }
 execFileSync(process.execPath, [join(ROOT, 'scripts', 'generate-illustrations.mjs'), '--manifest'], { stdio: 'inherit' });
 console.log(`Imported ${id}.`);
