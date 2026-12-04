@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,11 +25,15 @@ interface PoseAnimationProps {
  */
 export function PoseAnimation({ src, framesSrc, cutout = false, alt }: PoseAnimationProps) {
   const [moving, setMoving] = useState(() => !prefersReducedMotion());
+  // While the frame strip plays, fetch the two-pose picture too, so switching to it does not show an empty card.
+  useEffect(() => {
+    if (framesSrc) new Image().src = src;
+  }, [src, framesSrc]);
 
   return (
     <figure className={cutout ? 'pose cutout' : 'pose'}>
       {!moving ? (
-        <img className="guide-image" src={src} width={960} height={cutout ? 480 : 717} loading="lazy" alt={alt} />
+        <img className="guide-image" src={src} width={960} height={cutout ? 480 : 717} alt={alt} />
       ) : framesSrc ? (
         <div className="pose-stage" role="img" aria-label={alt}>
           <span className="pose-strip" style={cssImage(framesSrc)} />
