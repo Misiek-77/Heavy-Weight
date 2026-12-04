@@ -8,14 +8,13 @@ export function ExerciseGuide({ exerciseId, name }: { exerciseId: string; name: 
   const guide = guideFor(exerciseId);
   if (!guide) return null;
   const key = exerciseId.slice('seed-'.length);
-  const ext = CUTOUT.has(key) ? 'png' : 'jpg';
 
   return (
     <div className="guide">
       {ILLUSTRATED.has(key) && (
         <PoseAnimation
-          src={`${import.meta.env.BASE_URL}exercises/${key}.${ext}`}
-          framesSrc={ANIMATED.has(key) ? `${import.meta.env.BASE_URL}exercises/frames/${key}.${ext}` : undefined}
+          src={`${import.meta.env.BASE_URL}exercises/${key}.webp`}
+          framesSrc={ANIMATED.has(key) ? `${import.meta.env.BASE_URL}exercises/frames/${key}.webp` : undefined}
           cutout={CUTOUT.has(key)}
           alt={`${name}: pozycja początkowa i końcowa, pracujące mięśnie zaznaczone na zielono.`}
         />
@@ -25,7 +24,7 @@ export function ExerciseGuide({ exerciseId, name }: { exerciseId: string; name: 
       {MUSCLE_CHARTS.has(key) ? (
         <img
           className="guide-image muscle-chart"
-          src={`${import.meta.env.BASE_URL}exercises/muscles/${key}.png`}
+          src={`${import.meta.env.BASE_URL}exercises/muscles/${key}.webp`}
           width={960}
           height={717}
           loading="lazy"
