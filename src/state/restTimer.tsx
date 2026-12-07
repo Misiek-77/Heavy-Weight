@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { readRest, type SavedRest } from '../domain/restSaved';
+import { loadSound, playSound } from './sounds';
 
 /** Where the running rest is remembered, so closing or updating the app does not lose it. */
 const STORAGE_KEY = 'rest-timer';
@@ -73,6 +74,8 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   // Based on an end timestamp, so the countdown stays right when the tab sleeps in the background.
   const [rest, setRest] = useState<SavedRest | null>(loadRest);
   const audio = useRef<AudioContext | null>(null);
+  /** The end-of-rest chime, decoded once the first rest with sound starts; beeps until then. */
+  const chime = useRef<Float32Array | undefined>(undefined);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -82,7 +85,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       if (t >= rest.endsAt) {
         setRest(null);
         navigator.vibrate?.([200, 100, 200]);
-        if (rest.sound && audio.current) beep(audio.current);
+        if (rest.sound && audio.current && !playSound(audio.current, chime.current)) beep(audio.current);
       } else {
         // Only when the shown second changes, so the countdown redraws once a second rather than on every tick.
         setNow((prev) => (Math.ceil((rest.endsAt - prev) / 1000) === Math.ceil((rest.endsAt - t) / 1000) ? prev : t));
@@ -108,6 +111,11 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       try {
         audio.current ??= new AudioContext();
         void audio.current.resume();
+        if (!chime.current)
+          loadSound('rest-end', audio.current.sampleRate).then(
+            (samples) => (chime.current = samples),
+            () => {},
+          );
       } catch {
         audio.current = null;
       }

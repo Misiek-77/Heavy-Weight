@@ -14,7 +14,7 @@ export default defineConfig({
       includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
       // Illustrations are precached so the how-to works offline at the gym.
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,jpg,webp,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,jpg,webp,svg,woff2,mp3}'],
         // The largest file (a muscle chart or animation strip) is well under this; the default 2 MB is fine
         // today, but a bigger image must fail the build rather than silently miss the offline cache.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
