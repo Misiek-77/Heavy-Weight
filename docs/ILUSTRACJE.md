@@ -59,7 +59,7 @@ Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --rea
 `0.75 --no-copy`, `romanian-deadlift`, `goblet-squat` i `lunge` `0.9 --no-copy`,
 `bulgarian-split-squat 0.85 --no-copy`, `ez-bar-curl 0.8 --no-copy`, `barbell-row 0.9 --no-copy`, `ab-wheel` i `kettlebell-swing` `0.9 --no-copy`,
 `underhand-barbell-row 0.9 --no-copy`, `cable-curl 0.8 --no-copy`, `farmer-walk 0.6 --no-copy --reach=60`,
-kardio `0.9 --no-copy`, `squat 0.85 --no-copy`, `lat-pulldown 0.9 --no-copy`, `db-curl`, `hammer-curl` i `front-raise` `0.8 --no-copy`.
+kardio `0.9 --no-copy` (bieg, marsz i pływanie z `--reach=0`), `squat 0.85 --no-copy`, `lat-pulldown 0.9 --no-copy`, `db-curl`, `hammer-curl` i `front-raise` `0.8 --no-copy`.
 Import sam wycina białe linie i ramki między klatkami oraz rozpoznaje tło także przy białych rogach arkusza.
 Tło nie musi być czystą magentą: siła wycinania jest liczona względem koloru w rogach arkusza.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
@@ -241,6 +241,13 @@ Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
 | 2026-12-03 | `seated-cable-row`           | wdrożone lokalnie (poprawka w czacie)         | dodana linka w 1. klatce; wcześniej 2. ≈ 3.                                                                                                                       |
 | 2026-12-03 | `t-bar-row`                  | wdrożone lokalnie (3 poprawki w czacie)       | wcześniej 1. = 2.                                                                                                                                                 |
 | 2026-12-03 | `preacher-curl`              | wdrożone lokalnie (poprawka w czacie)         | schemat z boku, twarz w lewo                                                                                                                                      |
+| 2026-12-07 | `squat`                      | wdrożone (nowa wersja)                        | widok 3/4 z przodu, spójny we wszystkich klatkach; wcześniej 1. klatka z innej strony; `0.85 --no-copy`                                                           |
+| 2026-12-07 | `deadlift`                   | wdrożone (nowa wersja)                        | stały widok 3/4 zamiast obrotu kamery; `0.9 --no-copy --reach=120 --ref=3`                                                                                        |
+| 2026-12-07 | `db-curl`                    | wdrożone (3 poprawki w czacie)                | wcześniej obrócony tułów; 3. klatka: łokcie przy tułowiu, hantle na wysokości żeber; `0.8 --no-copy`                                                              |
+| 2026-12-07 | `lateral-raise`              | wdrożone z uwagami (poprawka w czacie)        | ręce równo do poziomu barków; kadr ucina łydki już w arkuszu; `0.72 --no-copy`                                                                                    |
+| 2026-12-07 | `running`                    | wdrożone z uwagami (poprawka w czacie)        | 1.=3., 2.=4. (cykl); wcześniej klatka 4 mniejsza i obrócona; `0.9 --no-copy --reach=0`                                                                            |
+| 2026-12-07 | `brisk-walk`                 | wdrożone (3. próba)                           | krok i przenoszenie nogi na zmianę; wcześniej skok skali w 4. klatce; `0.9 --no-copy --reach=0`                                                                   |
+| 2026-12-07 | `swimming`                   | wdrożone (nowa wersja)                        | bez linii wody, 1.≈3., 2.≈4.; `0.9 --no-copy --reach=0`                                                                                                           |
 
 Gemini: drugi obraz w tym samym czacie zwykle kończy się błędem, a długi czat odmawia całkiem. Każde ćwiczenie
 generujemy w nowym czacie z pełnym opisem stylu (manekin gładki, głowa jak jajko, stawy tylko jako cienkie linie,
