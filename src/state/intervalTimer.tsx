@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { phaseAt, totalSeconds, type IntervalPlan, type Phase } from '../domain/intervals';
-import { readInterval, signalTrack, type SavedInterval } from '../domain/intervalSound';
+import { readInterval, signalTrack, TRACK_RATE, type SavedInterval, type SignalClips } from '../domain/intervalSound';
+import { loadSignalClips } from './sounds';
 import { useWakeLock } from '../ui/useWakeLock';
 
 /** Where the running workout is remembered, so leaving the screen or reopening the app does not lose it. */
@@ -38,7 +39,7 @@ export function useIntervalTimer(): IntervalTimer {
 }
 
 /**
- * The interval workout for the whole app, so it keeps going on other screens. The beeps are one recording of
+ * The interval workout for the whole app, so it keeps going on other screens. The signals are one recording of
  * the whole workout (see signalTrack) played by an audio element: the phone keeps it playing with the screen
  * locked, where timers in the page stop.
  */
@@ -49,6 +50,18 @@ export function IntervalTimerProvider({ children }: { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const trackUrl = useRef<string | null>(null);
   const trackFor = useRef<string>('');
+  /** The recorded signal sounds once decoded; until then (or if they cannot be) the track beeps. */
+  const clips = useRef<SignalClips | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void loadSignalClips(TRACK_RATE).then((c) => {
+      if (live) clips.current = c;
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const running = run !== null && run.pausedAt === null;
   const elapsed = run ? Math.max(0, ((run.pausedAt ?? now) - run.startedAt) / 1000) : 0;
@@ -93,10 +106,11 @@ export function IntervalTimerProvider({ children }: { children: ReactNode }) {
   /** Plays the recording from `seconds` in. Must be called inside a tap the first time, or the phone refuses. */
   const play = useCallback((plan: IntervalPlan, seconds: number) => {
     try {
-      const key = JSON.stringify(plan);
+      const key = JSON.stringify(plan) + (clips.current ? ':sounds' : ':beeps');
       if (trackFor.current !== key) {
         if (trackUrl.current) URL.revokeObjectURL(trackUrl.current);
-        trackUrl.current = URL.createObjectURL(new Blob([signalTrack(plan) as BlobPart], { type: 'audio/wav' }));
+        const track = signalTrack(plan, TRACK_RATE, clips.current ?? {});
+        trackUrl.current = URL.createObjectURL(new Blob([track as BlobPart], { type: 'audio/wav' }));
         trackFor.current = key;
       }
       if (!audio.current) {

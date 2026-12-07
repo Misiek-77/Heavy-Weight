@@ -1,11 +1,21 @@
 import { phaseAt, totalSeconds, type IntervalPlan } from './intervals';
 
-/** One signal of the interval timer: `times` short beeps at `frequency` Hz, starting `at` seconds in. */
+/** What a signal announces; each kind has its own sound (see sounds.ts). */
+export type SignalKind = 'work' | 'rest' | 'tick' | 'done';
+
+/**
+ * One signal of the interval timer, `at` seconds in. Played as its recorded sound, or, while that is not
+ * available, as `times` short beeps at `frequency` Hz.
+ */
 export interface Signal {
   at: number;
+  kind: SignalKind;
   times: number;
   frequency: number;
 }
+
+/** Recorded sounds by kind, as samples between -1 and 1 at the track's rate. */
+export type SignalClips = Partial<Record<SignalKind, Float32Array>>;
 
 /**
  * Every signal of a workout: a double high beep when work starts, a single low one when rest starts, ticks over
@@ -17,18 +27,23 @@ export function signals(plan: IntervalPlan): Signal[] {
   for (let s = 0; s <= Math.ceil(total); s++) {
     const p = phaseAt(plan, s);
     if (p.kind === 'done') {
-      out.push({ at: s, times: 3, frequency: 660 });
+      out.push({ at: s, kind: 'done', times: 3, frequency: 660 });
       break;
     }
     if (p.remaining === p.length && p.kind !== 'prep')
-      out.push({ at: s, times: p.kind === 'work' ? 2 : 1, frequency: p.kind === 'work' ? 990 : 660 });
-    else if (p.remaining <= 3 && p.remaining > 0) out.push({ at: s, times: 1, frequency: 440 });
+      out.push(p.kind === 'work' ? { at: s, kind: 'work', times: 2, frequency: 990 } : { at: s, kind: 'rest', times: 1, frequency: 660 });
+    else if (p.remaining <= 3 && p.remaining > 0) out.push({ at: s, kind: 'tick', times: 1, frequency: 440 });
   }
   return out;
 }
 
-/** Samples a second in the recorded track: enough for beeps under 1 kHz, small enough for an hour of them. */
-export const TRACK_RATE = 4000;
+/**
+ * Samples a second in the recorded track: keeps the soft mallet sounds below 4 kHz, which is all they need,
+ * while an hour of track stays under 30 MB.
+ */
+export const TRACK_RATE = 8000;
+/** Silence kept after the last signal, so the closing sound plays out. */
+const TAIL = 2;
 const BEEP = 0.16;
 const GAP = 0.22;
 
@@ -37,8 +52,8 @@ const GAP = 0.22;
  * playing a started recording with the screen locked or another app open, which page timers and generated
  * sound do not survive; so the beeps come from this file, played from the second the workout is at.
  */
-export function signalTrack(plan: IntervalPlan, rate = TRACK_RATE): Uint8Array {
-  const length = Math.ceil((totalSeconds(plan) + 1) * rate);
+export function signalTrack(plan: IntervalPlan, rate = TRACK_RATE, clips: SignalClips = {}): Uint8Array {
+  const length = Math.ceil((totalSeconds(plan) + TAIL) * rate);
   const wav = new Uint8Array(44 + length);
   const view = new DataView(wav.buffer);
   const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
@@ -56,7 +71,15 @@ export function signalTrack(plan: IntervalPlan, rate = TRACK_RATE): Uint8Array {
   text(36, 'data');
   view.setUint32(40, length, true);
   wav.fill(128, 44); // silence in unsigned 8-bit
-  for (const s of signals(plan))
+  for (const s of signals(plan)) {
+    const clip = clips[s.kind];
+    if (clip) {
+      // Added to what is there, so a sound that runs into the next one mixes with it.
+      const from = Math.round(s.at * rate);
+      for (let i = 0; i < clip.length && from + i < length; i++)
+        wav[44 + from + i] = Math.max(0, Math.min(255, wav[44 + from + i] + Math.round(127 * clip[i])));
+      continue;
+    }
     for (let b = 0; b < s.times; b++) {
       const from = Math.round((s.at + b * GAP) * rate);
       const n = Math.round(BEEP * rate);
@@ -67,6 +90,7 @@ export function signalTrack(plan: IntervalPlan, rate = TRACK_RATE): Uint8Array {
         wav[44 + from + i] = Math.round(128 + 100 * envelope * Math.sin(2 * Math.PI * s.frequency * t));
       }
     }
+  }
   return wav;
 }
 
