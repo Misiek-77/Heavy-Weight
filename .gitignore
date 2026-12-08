@@ -3,5 +3,9 @@ dist
 dev-dist
 scripts/.tmp
 
+# Secrets (API keys for the picture and sound scripts) stay on this computer
+.env
+.env.*
+
 # Local tool settings
 .claude/

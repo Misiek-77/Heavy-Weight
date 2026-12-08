@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INTERVAL_PRESETS, phaseAt, PREP_SECONDS, totalSeconds } from './intervals';
+import { canRun, INTERVAL_PRESETS, MAX_TOTAL_SECONDS, phaseAt, PREP_SECONDS, totalSeconds } from './intervals';
 
 describe('the interval timer', () => {
   const tabata = INTERVAL_PRESETS.tabata;
@@ -16,5 +16,11 @@ describe('the interval timer', () => {
   });
   it('runs EMOM as one long round a minute', () => {
     expect(phaseAt(INTERVAL_PRESETS.emom, 75)).toMatchObject({ kind: 'work', round: 2, remaining: 55 });
+  });
+  it('refuses a workout longer than two hours, so a typo cannot build a huge sound track', () => {
+    expect(canRun({ workSeconds: 60, restSeconds: 0, rounds: 119 })).toBe(true);
+    expect(canRun({ workSeconds: 60, restSeconds: 0, rounds: 600 })).toBe(false);
+    expect(totalSeconds({ workSeconds: 60, restSeconds: 0, rounds: 600 })).toBeGreaterThan(MAX_TOTAL_SECONDS);
+    expect(canRun({ workSeconds: 0, restSeconds: 10, rounds: 3 })).toBe(false);
   });
 });

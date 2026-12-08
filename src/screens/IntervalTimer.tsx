@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { INTERVAL_MODES, INTERVAL_PRESETS, totalSeconds, type IntervalMode, type IntervalPlan, type PhaseKind } from '../domain/intervals';
+import {
+  canRun,
+  INTERVAL_MODES,
+  INTERVAL_PRESETS,
+  MAX_TOTAL_SECONDS,
+  totalSeconds,
+  type IntervalMode,
+  type IntervalPlan,
+  type PhaseKind,
+} from '../domain/intervals';
 import { useIntervalTimer } from '../state/intervalTimer';
 import { Header } from '../ui/Chrome';
 import { formatClock } from '../ui/format';
@@ -35,7 +44,7 @@ export function IntervalTimerScreen() {
   const [emomRounds, setEmomRounds] = useState(INTERVAL_PRESETS.emom.rounds);
   const plan: IntervalPlan =
     mode === 'custom' ? custom : mode === 'emom' ? { ...INTERVAL_PRESETS.emom, rounds: emomRounds } : INTERVAL_PRESETS.tabata;
-  const valid = plan.workSeconds > 0 && plan.rounds > 0;
+  const valid = canRun(plan);
 
   const timer = useIntervalTimer();
   const { run, running, phase, elapsed } = timer;
@@ -103,6 +112,9 @@ export function IntervalTimerScreen() {
             </div>
           )}
           <p className="muted small">Razem {formatClock(Math.round(total))}, z 10 s na przygotowanie.</p>
+          {plan.workSeconds > 0 && plan.rounds > 0 && !valid && (
+            <p className="note error">Najdłużej {formatClock(MAX_TOTAL_SECONDS)}. Zmniejsz liczbę rund albo czas.</p>
+          )}
           <button type="button" className="btn btn-primary btn-block" disabled={!valid} onClick={start}>
             <Icon name="play" />
             Start

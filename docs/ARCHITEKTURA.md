@@ -1,41 +1,43 @@
 # Architektura
 
-React 18 + TypeScript + Vite, `react-router` (HashRouter, bo GitHub Pages nie przekierowuje ścieżek),
+React 19 + TypeScript + Vite, `react-router` (HashRouter, bo GitHub Pages nie przekierowuje ścieżek),
 IndexedDB przez `idb`, PWA przez `vite-plugin-pwa`. Bez serwera.
 
 ## Układ katalogów
 
-| Katalog | Zawartość | Zasada |
-|---|---|---|
-| `src/domain` | logika treningu: serie, rekordy, plany, podsumowania | funkcje czyste, tu są testy |
-| `src/data` | baza `trening`, kopie, CSV, import | jedyne miejsce zapisu treningów |
-| `src/state` | stan aplikacji, minutnik przerwy, motyw | |
-| `src/screens` | ekrany treningu | |
-| `src/ui` | wspólne komponenty i formatowanie (także dla diety) | |
-| `src/nutrition` | dieta: `domain`, `data`, `state`, `screens` | dawniej osobna aplikacja Jadłospis |
-| `src/styles` | `tokens.css` (kolory), `app.css`, `nutrition.css` | |
-| `scripts` | przygotowanie grafik (opis na początku każdego pliku) | |
+| Katalog         | Zawartość                                             | Zasada                             |
+| --------------- | ----------------------------------------------------- | ---------------------------------- |
+| `src/domain`    | logika treningu: serie, rekordy, plany, podsumowania  | funkcje czyste, tu są testy        |
+| `src/data`      | baza `trening`, kopie, CSV, import                    | jedyne miejsce zapisu treningów    |
+| `src/state`     | stan aplikacji, minutnik przerwy, motyw               |                                    |
+| `src/screens`   | ekrany treningu                                       |                                    |
+| `src/ui`        | wspólne komponenty i formatowanie (także dla diety)   |                                    |
+| `src/nutrition` | dieta: `domain`, `data`, `state`, `screens`           | dawniej osobna aplikacja Jadłospis |
+| `src/styles`    | `tokens.css` (kolory), `app.css`, `nutrition.css`     |                                    |
+| `scripts`       | przygotowanie grafik (opis na początku każdego pliku) |                                    |
 
 | `public` | ikony i ilustracje | |
 
 ## Ilustracje
 
-Ćwiczenia mają dwa style. Starsze to JPG na kremowym tle. Nowe (na razie wyciskanie) to PNG bez tła, zrobione
-z arkusza czterech klatek na magencie: `node scripts/import-cutout.mjs <arkusz> <id>`; lista w `CUTOUT`.
+Grafiki ćwiczeń są w `public/exercises` wyłącznie jako WebP (`node scripts/webp.mjs` przerabia PNG/JPG i odświeża
+manifest). Większość to rysunki bez tła z arkusza klatek na magencie: `node scripts/import-cutout.mjs <arkusz> <id>`;
+lista w `CUTOUT`. Szczegóły w `docs/ILUSTRACJE.md`.
 Mapy mięśni to PNG bez tła w zieleni aplikacji (`node scripts/cutout-muscles.mjs`).
 
 ## Dane
 
 Dwie bazy IndexedDB na tym samym adresie:
 
-| Baza | Magazyny |
-|---|---|
-| `trening` (wersja 3) | exercises, plans, workouts, measurements, goals, photos, settings |
-| `jadlospis` (wersja 2) | products, entries, weights, water, settings |
+| Baza                   | Magazyny                                                          |
+| ---------------------- | ----------------------------------------------------------------- |
+| `trening` (wersja 3)   | exercises, plans, workouts, measurements, goals, photos, settings |
+| `jadlospis` (wersja 2) | products, entries, weights, water, settings                       |
 
 Nazwa `jadlospis` zostaje, żeby dane z dawnej osobnej aplikacji były widoczne bez przenoszenia.
 
 Zasady, których trzeba pilnować:
+
 - **Zmiana schematu = nowa wersja bazy** i gałąź w `upgrade()`; istniejących danych nie wolno ruszać.
 - iOS potrafi zamknąć połączenie aplikacji w tle: każda operacja idzie przez `data/reconnect.ts`.
 - Wpis w dzienniku diety ma własną kopię wartości produktu, więc edycja produktu nie zmienia przeszłości.
@@ -46,11 +48,11 @@ Zasady, których trzeba pilnować:
 
 ## Format kopii
 
-| `app` w pliku | Zawartość |
-|---|---|
-| `trening` | same treningi |
-| `jadlospis` | sama dieta (także kopie ze starej aplikacji) |
-| `komplet` | `{ trening: <kopia>, jadlospis: <kopia>, photos: [{ id, date, type, data (base64) }] }` |
+| `app` w pliku | Zawartość                                                                               |
+| ------------- | --------------------------------------------------------------------------------------- |
+| `trening`     | same treningi                                                                           |
+| `jadlospis`   | sama dieta (także kopie ze starej aplikacji)                                            |
+| `komplet`     | `{ trening: <kopia>, jadlospis: <kopia>, photos: [{ id, date, type, data (base64) }] }` |
 
 Parsery (`data/backup.ts`, `nutrition/data/backup.ts`) sprawdzają każde pole i nigdy nie rzucają wyjątkiem.
 

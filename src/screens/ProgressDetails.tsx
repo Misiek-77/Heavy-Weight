@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { newId } from '../domain/id';
 import { allRecords, compareMonths, recordEvents } from '../domain/insights';
-import { dayKey } from '../domain/summary';
+import { dayKey } from '../domain/date';
 import { MUSCLE_GROUPS, type Photo } from '../domain/types';
 import { useStore } from '../state/store';
 import { Header } from '../ui/Chrome';

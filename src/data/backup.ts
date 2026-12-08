@@ -15,6 +15,7 @@ import {
 
 import { finishWorkout } from '../domain/workout';
 import { COMBINED_APP } from './backupFormat';
+import { isAmount, isObject, isText } from './guards';
 
 const APP = 'trening';
 const VERSION = 1;
@@ -33,9 +34,6 @@ function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Invalid(message);
 }
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
-const isAmount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 /** A moment that can be shown on screen; formatting anything else throws and takes the whole screen down. */
 const isMoment = (v: unknown): v is string => isText(v) && !Number.isNaN(Date.parse(v));
 
@@ -66,18 +64,20 @@ function exercise(v: unknown): Exercise {
   };
 }
 
-function plan(v: unknown): Plan {
+/** A plan; items for exercises missing from the file are left out, as they could not be shown or started. */
+function plan(v: unknown, exerciseIds: Set<string>): Plan {
   check(isObject(v) && isText(v.id) && isText(v.name) && Array.isArray(v.items), 'Plik zawiera niepoprawny plan.');
   const createdAt = isText(v.createdAt) ? v.createdAt : new Date(0).toISOString();
   return {
     id: v.id,
     name: v.name,
-    items: v.items.map((item) => {
+    items: v.items.flatMap((item) => {
       check(
         isObject(item) && isText(item.exerciseId) && Number.isInteger(item.targetSets) && (item.targetSets as number) > 0,
         `Plan „${v.name}” ma niepoprawną pozycję.`,
       );
-      return { exerciseId: item.exerciseId, targetSets: item.targetSets as number, ...targets(item) };
+      if (!exerciseIds.has(item.exerciseId)) return [];
+      return [{ exerciseId: item.exerciseId, targetSets: item.targetSets as number, ...targets(item) }];
     }),
     ...(isText(v.note) ? { note: v.note.slice(0, 500) } : {}),
     createdAt,
@@ -187,7 +187,12 @@ export function parseBackup(text: string): BackupResult {
     }
     check(isObject(file) && file.app !== 'jadlospis', 'To kopia samej diety. Wczytaj ją w zakładce Dieta → Cele → Importuj.');
     check(isObject(file) && file.app === APP, 'To nie jest plik kopii zapasowej tej aplikacji.');
-    check(file.version === VERSION, 'Ta kopia pochodzi z nowszej wersji aplikacji.');
+    check(
+      file.version === VERSION,
+      typeof file.version === 'number' && file.version > VERSION
+        ? 'Ta kopia pochodzi z nowszej wersji aplikacji. Zaktualizuj aplikację i spróbuj jeszcze raz.'
+        : 'Nie rozpoznaję wersji tej kopii zapasowej.',
+    );
     const d = file.data;
     check(
       isObject(d) && Array.isArray(d.exercises) && Array.isArray(d.plans) && Array.isArray(d.workouts),
@@ -200,8 +205,10 @@ export function parseBackup(text: string): BackupResult {
     const ids = new Set(exercises.map((e) => e.id));
     check(ids.size === exercises.length, 'Plik zawiera zduplikowane ćwiczenia.');
     const workouts = oneInProgress(d.workouts.map((w) => workout(w, ids)));
-    const plans = d.plans.map(plan);
+    check(new Set(workouts.map((w) => w.id)).size === workouts.length, 'Plik zawiera zduplikowane treningi.');
+    const plans = d.plans.map((p) => plan(p, ids));
     const planIds = new Set(plans.map((p) => p.id));
+    check(planIds.size === plans.length, 'Plik zawiera zduplikowane plany.');
     // Backups made before body measurements existed simply have none.
     check(d.measurements === undefined || Array.isArray(d.measurements), 'Plik zawiera niepoprawne pomiary ciała.');
     const measurements = (d.measurements ?? []).map(measurement);

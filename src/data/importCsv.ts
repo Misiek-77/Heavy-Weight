@@ -1,8 +1,7 @@
 import { newId } from '../domain/id';
 import { SEED_EXERCISES } from '../domain/seed';
 import type { Equipment, Exercise, SetKind, WeightUnit, Workout, WorkoutSet } from '../domain/types';
-
-const KG_PER_LB = 0.45359237;
+import { KG_PER_LB } from '../domain/units';
 
 /** Which app a history file came from. */
 export type CsvSource = 'strong' | 'hevy';

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { StoreContext, type Store } from './storeContext';
 import type { Repository } from '../data/repository';
 import { setWeightUnit } from '../ui/format';
+import { upsert } from './upsert';
 import { SEED_EXERCISES, SEED_PLANS, seedUpdates } from '../domain/seed';
 import {
   DEFAULT_SETTINGS,
@@ -14,9 +15,6 @@ import {
   type Settings,
   type Workout,
 } from '../domain/types';
-
-const upsert = <T extends { id: string }>(list: T[], item: T) =>
-  list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
 /** `data` with `updates` replacing the exercises of the same id, or added when new. */
 function withUpdates(data: AppData, updates: Exercise[]): AppData {
@@ -156,7 +154,10 @@ export function StoreProvider({ repository, children }: { repository: Repository
       plans: [...data.plans].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
       ...actions,
       error,
-      activeWorkout: data.workouts.find((w) => !w.finishedAt),
+      // Normally there is at most one; with two (started in two tabs) the newest, so it does not depend on load order.
+      activeWorkout: data.workouts
+        .filter((w) => !w.finishedAt)
+        .reduce<Workout | undefined>((newest, w) => (!newest || w.startedAt > newest.startedAt ? w : newest), undefined),
       exerciseName: (id) => names.get(id) ?? 'Usunięte ćwiczenie',
       timedIds: new Set(data.exercises.filter((e) => e.timed).map((e) => e.id)),
       cardioIds: new Set(data.exercises.filter((e) => e.muscleGroup === 'kardio').map((e) => e.id)),

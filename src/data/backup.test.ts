@@ -72,10 +72,27 @@ describe('backup', () => {
     ['an unknown muscle group', tampered((f) => (f.data.exercises[0].muscleGroup = 'łydki'))],
     ['an exercise without a name', tampered((f) => (f.data.exercises[0].name = ''))],
     ['a zero rest time', tampered((f) => (f.data.settings.restSeconds = 0))],
+    ['the same workout twice', tampered((f) => f.data.workouts.push(f.data.workouts[0]))],
+    ['the same plan twice', tampered((f) => f.data.plans.push(f.data.plans[0]))],
   ])('rejects %s', (_label, text) => {
     const result = parseBackup(text);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.length).toBeGreaterThan(0);
+  });
+});
+
+describe('a plan in a backup', () => {
+  it('leaves out items for exercises the file does not have', () => {
+    const text = tampered((f) => f.data.plans[0].items.push({ exerciseId: 'gone', targetSets: 3 }));
+    const result = parseBackup(text);
+    expect(result.ok && result.data.plans[0].items.map((i) => i.exerciseId)).toEqual([SEED_EXERCISES[0].id]);
+  });
+
+  it('names an unknown version for what it is', () => {
+    const older = parseBackup(tampered((f) => (f.version = 0)));
+    const newer = parseBackup(tampered((f) => (f.version = 2)));
+    expect(!older.ok && older.error).toMatch(/Nie rozpoznaję/);
+    expect(!newer.ok && newer.error).toMatch(/nowszej/);
   });
 });
 

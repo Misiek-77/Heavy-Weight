@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { newId } from '../domain/id';
-import { dayKey } from '../domain/summary';
+import { dayKey } from '../domain/date';
 import { MEASURES, type Measure, type Measurement } from '../domain/types';
 import { useNutrition } from '../nutrition/state/nutritionContext';
 import { useStore } from '../state/store';
