@@ -1,10 +1,9 @@
 import { csvField as field } from './csvField';
 import { finishedWorkouts } from '../domain/stats';
-import { dayKey } from '../domain/summary';
+import { dayKey } from '../domain/date';
 import type { Exercise, WeightUnit, Workout } from '../domain/types';
 import { SET_KIND_INFO } from '../ui/setKinds';
-
-const KG_PER_LB = 0.45359237;
+import { KG_PER_LB } from '../domain/units';
 
 /** "82,5": a decimal comma and no thousands separator, so Polish spreadsheets read it as a number. */
 const decimal = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { parseBackup, serializeBackup } from '../data/backup';
 import { buildFullBackup, parsePhotos } from '../data/fullBackup';
 import { historyCsv } from '../data/csv';
@@ -29,11 +29,24 @@ export function SettingsScreen() {
   /** A Strong or Hevy export waiting for confirmation, and the unit its weights are in (Strong does not say). */
   const [csvText, setCsvText] = useState<string | null>(null);
   const [csvUnit, setCsvUnit] = useState<WeightUnit>(store.settings.unit);
-  const csvImport = csvText === null ? null : importHistoryCsv(csvText, store, csvUnit, new Date().toISOString());
+  // Parsed once per file and unit, not on every redraw of the screen: a long history takes a while, and every
+  // parse makes new ids.
+  const csvImport = useMemo(
+    () => (csvText === null ? null : importHistoryCsv(csvText, store, csvUnit, new Date().toISOString())),
+    [csvText, store, csvUnit],
+  );
 
   const finishedCount = store.workouts.filter((w) => w.finishedAt).length;
 
   async function exportData(both = false) {
+    try {
+      await writeBackup(both);
+    } catch {
+      setMessage({ kind: 'error', text: 'Nie udało się przygotować kopii zapasowej. Spróbuj jeszcze raz.' });
+    }
+  }
+
+  async function writeBackup(both: boolean) {
     const { exercises, plans, workouts, measurements, goals, settings } = store;
     const now = new Date();
     const data = { exercises, plans, workouts, measurements, goals, settings };
@@ -72,6 +85,14 @@ export function SettingsScreen() {
   }
 
   async function exportCsv() {
+    try {
+      await writeCsv();
+    } catch {
+      setMessage({ kind: 'error', text: 'Nie udało się zapisać historii jako CSV. Spróbuj jeszcze raz.' });
+    }
+  }
+
+  async function writeCsv() {
     const csv = historyCsv(store.workouts, store.exercises, store.settings.unit);
     const result = await saveFile(
       new Blob([csv], { type: 'text/csv;charset=utf-8' }),

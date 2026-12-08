@@ -121,7 +121,13 @@ export function IntervalTimerProvider({ children }: { children: ReactNode }) {
         audio.current = created;
       }
       const el = audio.current;
-      if (el.src !== trackUrl.current) el.src = trackUrl.current!;
+      const asked = Date.now();
+      if (el.src !== trackUrl.current) {
+        el.src = trackUrl.current!;
+        // Safari may ignore a position set before the new file is read and start from 0, which would put every
+        // signal off by the time already done; so the position is set again once it is read.
+        el.addEventListener('loadedmetadata', () => (el.currentTime = seconds + (Date.now() - asked) / 1000), { once: true });
+      }
       el.currentTime = seconds;
       el.play().then(
         () => setPlaying(true),
@@ -178,7 +184,8 @@ export function IntervalTimerProvider({ children }: { children: ReactNode }) {
   }, [silence]);
 
   const resume = useCallback(() => {
-    if (!run) return;
+    // A finished workout is not started again (play on the lock screen after the end).
+    if (!run || (run.pausedAt !== null && run.pausedAt - run.startedAt >= totalSeconds(run.plan) * 1000)) return;
     const t = Date.now();
     const startedAt = run.pausedAt === null ? run.startedAt : run.startedAt + (t - run.pausedAt);
     setNow(t);
@@ -190,6 +197,26 @@ export function IntervalTimerProvider({ children }: { children: ReactNode }) {
     setRun(null);
     silence();
   }, [silence]);
+
+  // Play and pause on the lock screen (or headphones) pause the workout itself, so the clock and the sound stay
+  // together; otherwise the sound would stop while the clock ran on.
+  useEffect(() => {
+    if (!run || !('mediaSession' in navigator)) return;
+    const session = navigator.mediaSession;
+    const handle = (action: MediaSessionAction, handler: (() => void) | null) => {
+      try {
+        session.setActionHandler(action, handler);
+      } catch {
+        // An action this browser does not know.
+      }
+    };
+    handle('pause', pause);
+    handle('play', resume);
+    return () => {
+      handle('pause', null);
+      handle('play', null);
+    };
+  }, [run, pause, resume]);
 
   const value = useMemo<IntervalTimer>(
     () => ({ run, elapsed, phase, running, silent: running && !playing, start, pause, resume, stop }),

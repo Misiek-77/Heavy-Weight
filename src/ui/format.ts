@@ -1,4 +1,6 @@
+import { dateOfKey } from '../domain/date';
 import type { WeightUnit } from '../domain/types';
+import { KG_PER_LB } from '../domain/units';
 
 const number = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 });
 const whole = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 });
@@ -6,7 +8,6 @@ const dayFormat = new Intl.DateTimeFormat('pl-PL', { weekday: 'short', day: 'num
 const dayYearFormat = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' });
 const longDayFormat = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
 
-const KG_PER_LB = 0.45359237;
 let unit: WeightUnit = 'kg';
 
 /** Sets the unit weights are shown and typed in. Called by the store whenever the setting changes. */
@@ -39,9 +40,10 @@ export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** "4 520" */
 export const formatWhole = (n: number) => whole.format(n);
 
-/** "wt., 10 lis" for this year, "10 lis 2025" otherwise. */
+/** "wt., 10 lis" for this year (a moment, or a day key such as "2026-11-10"), "10 lis 2025" otherwise. */
 export function formatDay(iso: string): string {
-  const date = new Date(iso);
+  // A day alone ("2026-03-09") is that day here; new Date() would read it as midnight UTC, the day before west of it.
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? dateOfKey(iso) : new Date(iso);
   return date.getFullYear() === new Date().getFullYear() ? dayFormat.format(date) : dayYearFormat.format(date);
 }
 

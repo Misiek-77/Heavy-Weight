@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatEntrySet, formatSeconds, minutesOf, secondsOf } from './format';
+import { formatDay, formatEntrySet, formatSeconds, minutesOf, secondsOf } from './format';
 
 describe('times', () => {
   it('read as seconds, minutes or both', () => {
@@ -13,5 +13,12 @@ describe('times', () => {
     expect(secondsOf(2.5)).toBe(150);
     expect(minutesOf(150)).toBe(2.5);
     expect(minutesOf(1800)).toBe(30);
+  });
+});
+
+describe('a day on its own', () => {
+  it('is shown as that day, whatever the time zone', () => {
+    // Noon of the day, so it is the same calendar day on any device; new Date('2026-03-09') would be midnight UTC.
+    expect(formatDay('2026-03-09')).toBe(formatDay(new Date(2026, 2, 9, 12).toISOString()));
   });
 });

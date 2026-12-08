@@ -9,10 +9,8 @@ import {
   type WaterDay,
   type WeightEntry,
 } from '../domain/types';
+import { upsert } from '../../state/upsert';
 import { NutritionContext, type NutritionStore } from './nutritionContext';
-
-const upsert = <T extends { id: string }>(list: T[], item: T) =>
-  list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
 
 const SAVE_ERROR = 'Nie udało się zapisać ostatniej zmiany na urządzeniu. Sprawdź wolne miejsce w pamięci i zrób kopię zapasową.';
 

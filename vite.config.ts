@@ -26,8 +26,10 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/tesseract\.js(-core)?@/,
+            // Only real answers are kept: jsDelivr answers with CORS, so an opaque (status 0) reply is an error
+            // page that CacheFirst would otherwise serve for good.
             handler: 'CacheFirst',
-            options: { cacheName: 'tesseract-engine', expiration: { maxEntries: 10 }, cacheableResponse: { statuses: [0, 200] } },
+            options: { cacheName: 'tesseract-engine', expiration: { maxEntries: 10 }, cacheableResponse: { statuses: [200] } },
           },
         ],
       },

@@ -1,4 +1,5 @@
 import { COMBINED_APP } from '../../data/backupFormat';
+import { isAmount, isObject, isText } from '../../data/guards';
 import {
   DEFAULT_SETTINGS,
   MEALS,
@@ -29,9 +30,6 @@ class Invalid extends Error {}
 function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Invalid(message);
 }
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
-const isAmount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
 function nutrients(v: unknown, where: string): Nutrients {
   check(

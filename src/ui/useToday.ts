@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { dayKey } from '../domain/summary';
+import { dayKey } from '../domain/date';
 
 /** Milliseconds from `now` to the next local midnight, plus a moment so the new day has surely begun. */
 export function msUntilNextDay(now: Date): number {

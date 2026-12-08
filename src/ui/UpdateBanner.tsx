@@ -9,7 +9,7 @@ const CHECK_EVERY_MS = 60 * 60 * 1000;
  * A home screen app runs from its offline copy and on iPhone is rarely closed for real, so a silently
  * installed update could wait for days. The app looks for an update whenever it comes back to the
  * foreground, and once one is ready this bar offers to reload. Reloading is safe mid-workout: everything is
- * already saved on the device, only a running rest countdown starts over.
+ * already saved on the device, and a running rest or interval workout is remembered and carries on.
  */
 export function UpdateBanner() {
   const {

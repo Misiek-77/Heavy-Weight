@@ -48,7 +48,7 @@ export function LabelPhoto({
 
   return (
     <>
-      <button type="button" className={className} onClick={() => input.current?.click()}>
+      <button type="button" className={className} disabled={progress !== null} onClick={() => input.current?.click()}>
         <Icon name="camera" />
         {label}
       </button>
