@@ -18,8 +18,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUSCLES = process.argv.includes('--muscles');
 const OUT_DIR = MUSCLES ? join(ROOT, 'public', 'exercises', 'muscles') : join(ROOT, 'public', 'exercises');
 const PREFIX = MUSCLES ? 'trening-muscles-' : 'trening-';
-const WIDTH = 960;
-const HEIGHT = 717;
+/** Muscle charts are kept at the 1024 px of the Gemini originals: on a phone they fill the screen width (~1080 px). */
+const WIDTH = MUSCLES ? 1024 : 960;
+const HEIGHT = MUSCLES ? 765 : 717;
+/** The muscle charts go through two more steps before WebP, so their in-between JPG is kept close to lossless. */
+const QUALITY = MUSCLES ? 97 : 84;
 /** Empty space kept around the drawing, as a share of its larger side. */
 const MARGIN = 0.05;
 
@@ -62,8 +65,14 @@ async function importOne(key) {
   const canvas = new Jimp({ width: w, height: h, color: background });
   const drawing = image.clone().crop({ x: box.left, y: box.top, w: box.w, h: box.h });
   canvas.composite(drawing, Math.round((w - box.w) / 2), Math.round((h - box.h) / 2));
-  canvas.resize({ w: WIDTH, h: HEIGHT });
-  writeFileSync(join(OUT_DIR, `${key}.jpg`), await canvas.getBuffer('image/jpeg', { quality: 84 }));
+  // sharp's Lanczos filter instead of Jimp's bilinear one: the 2355 px Gemini originals lose their thin outlines
+  // when shrunk by more than half with a bilinear filter.
+  const { default: sharp } = await import('sharp');
+  const out = await sharp(await canvas.getBuffer('image/png'))
+    .resize(WIDTH, HEIGHT, { kernel: 'lanczos3' })
+    .jpeg({ quality: QUALITY })
+    .toBuffer();
+  writeFileSync(join(OUT_DIR, `${key}.jpg`), out);
   return Math.round(((box.w * box.h) / (image.width * image.height)) * 100);
 }
 
