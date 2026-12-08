@@ -23,6 +23,11 @@ export interface RestControls {
   stop(): void;
   /** Turns the signal of the running rest back on (after the app was reopened). Call it inside a tap. */
   unmute(): void;
+  /**
+   * Loads the end-of-rest sound, so it is ready by the time a rest starts. Called by the workout screen: the
+   * sound is not fetched and decoded on every start of the app, only where rests happen.
+   */
+  prepare(): void;
 }
 
 export interface RestTimer extends RestControls {
@@ -77,19 +82,21 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   /** The end-of-rest sound at the track's rate; until it is decoded (or if it cannot be) the track beeps. */
   const chime = useRef<Float32Array | undefined>(undefined);
 
-  useEffect(() => {
-    if (typeof OfflineAudioContext === 'undefined') return;
-    let live = true;
+  const prepare = useCallback(() => {
+    if (chime.current || typeof OfflineAudioContext === 'undefined') return;
+    // loadSound keeps one load per sound, so calling this again while it decodes costs nothing.
     loadSound('rest-end', TRACK_RATE).then(
       (samples) => {
-        if (live) chime.current = samples;
+        chime.current = samples;
       },
       () => undefined,
     );
-    return () => {
-      live = false;
-    };
   }, []);
+  // A rest brought back after a reload may need its sound again (unmute).
+  const restored = rest !== null;
+  useEffect(() => {
+    if (restored) prepare();
+  }, [restored, prepare]);
 
   /** Plays a recording that ends with the signal `seconds` from now. Must run inside a tap, or the phone refuses. */
   const play = useCallback((seconds: number) => {
@@ -194,7 +201,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     if (r?.sound) play((r.endsAt - Date.now()) / 1000);
   }, [play]);
 
-  const controls = useMemo<RestControls>(() => ({ start, add, stop, unmute }), [start, add, stop, unmute]);
+  const controls = useMemo<RestControls>(() => ({ start, add, stop, unmute, prepare }), [start, add, stop, unmute, prepare]);
   const remaining = rest ? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)) : null;
   const total = rest?.total ?? 0;
   const silent = rest !== null && rest.sound && !playing;

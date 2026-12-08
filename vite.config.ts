@@ -2,11 +2,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { OCR_DIR, ocrEngine } from './scripts/ocr-engine.mjs';
 
 export default defineConfig({
   base: './',
+  define: { GYMLAB_OCR_DIR: JSON.stringify(OCR_DIR) },
   plugins: [
     react(),
+    ocrEngine(),
     VitePWA({
       // The app asks before switching to a new version (src/ui/UpdateBanner.tsx), which also registers the worker.
       registerType: 'prompt',
@@ -15,21 +18,21 @@ export default defineConfig({
       // Illustrations are precached so the how-to works offline at the gym.
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,jpg,webp,svg,woff2,mp3}'],
+        // The OCR engine (12 MB) is cached the first time a label is read (below), not on every install.
+        globIgnores: ['ocr-*/**'],
         // The largest file (a muscle chart or animation strip) is well under this; the default 2 MB is fine
         // today, but a bigger image must fail the build rather than silently miss the offline cache.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Old precaches from earlier versions are removed, so updates do not pile up on the phone.
         cleanupOutdatedCaches: true,
-        // The label reader's engine (worker script and WebAssembly core) comes from jsDelivr the first time a label
-        // is read, at fixed versions; kept here so reading works offline afterwards. The Polish model itself is
-        // cached by Tesseract in IndexedDB. Product data from Open Food Facts is never cached.
+        // The label reader's engine (worker script and WebAssembly core) is part of the app, in its versioned
+        // folder; it is kept the first time a label is read, so reading works offline afterwards. The Polish model
+        // itself comes from jsDelivr and is cached by Tesseract in IndexedDB. Open Food Facts data is never cached.
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/tesseract\.js(-core)?@/,
-            // Only real answers are kept: jsDelivr answers with CORS, so an opaque (status 0) reply is an error
-            // page that CacheFirst would otherwise serve for good.
+            urlPattern: ({ url }) => url.pathname.includes('/ocr-'),
             handler: 'CacheFirst',
-            options: { cacheName: 'tesseract-engine', expiration: { maxEntries: 10 }, cacheableResponse: { statuses: [200] } },
+            options: { cacheName: 'tesseract-engine', expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [200] } },
           },
         ],
       },

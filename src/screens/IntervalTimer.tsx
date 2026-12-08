@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   canRun,
   INTERVAL_MODES,
@@ -47,7 +47,9 @@ export function IntervalTimerScreen() {
   const valid = canRun(plan);
 
   const timer = useIntervalTimer();
-  const { run, running, phase, elapsed } = timer;
+  const { run, running, phase, elapsed, prepare } = timer;
+  // The signal sounds are decoded while the person sets the workout up, so the first tap on Start has them.
+  useEffect(() => prepare(), [prepare]);
   // While a workout is going the screen shows its own plan, whatever is picked in the form.
   const shown = run?.plan ?? plan;
   const total = totalSeconds(shown);

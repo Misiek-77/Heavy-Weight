@@ -11,12 +11,24 @@ import { useNutrition } from '../nutrition/state/nutritionContext';
 import { WEIGHT_UNITS, type WeightUnit } from '../domain/types';
 import { Header } from '../ui/Chrome';
 import { plural } from '../ui/format';
-import { saveFile } from '../ui/saveFile';
+import { saveFile, type SaveResult } from '../ui/saveFile';
 import { Confirm, Sheet } from '../ui/Sheet';
 import { datedFileName } from '../ui/fileName';
 import { PreferenceSections } from './SettingsPreferences';
 
 type Message = { kind: 'ok' | 'error'; text: string } | null;
+
+/** A backup file ready to hand over, and what to note once it is saved. */
+interface PreparedBackup {
+  blob: Blob;
+  name: string;
+  title: string;
+  /** When it was made, remembered as the last backup. */
+  at: string;
+  withDiet: boolean;
+  /** Parts that could not be read and are missing from the file ("diety", "zdjęć"), or ''. */
+  missing: string;
+}
 
 export function SettingsScreen() {
   const store = useStore();
@@ -24,6 +36,8 @@ export function SettingsScreen() {
   /** What a backup file being imported would restore: workouts, the diet diary, or both (a full backup). */
   const [pending, setPending] = useState<{ training?: AppData; diet?: NutritionData; photos?: Photo[] } | null>(null);
   const [message, setMessage] = useState<Message>(null);
+  /** A backup whose share sheet iOS refused (too long after the tap): one more tap shares it right away. */
+  const [readyBackup, setReadyBackup] = useState<PreparedBackup | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const csvInput = useRef<HTMLInputElement>(null);
   /** A Strong or Hevy export waiting for confirmation, and the unit its weights are in (Strong does not say). */
@@ -39,14 +53,18 @@ export function SettingsScreen() {
   const finishedCount = store.workouts.filter((w) => w.finishedAt).length;
 
   async function exportData(both = false) {
+    let backup: PreparedBackup;
     try {
-      await writeBackup(both);
+      backup = await prepareBackup(both);
     } catch {
       setMessage({ kind: 'error', text: 'Nie udało się przygotować kopii zapasowej. Spróbuj jeszcze raz.' });
+      return;
     }
+    await deliverBackup(backup);
   }
 
-  async function writeBackup(both: boolean) {
+  /** The backup file, built from what is stored now; reading the photos for a full backup takes a while. */
+  async function prepareBackup(both: boolean): Promise<PreparedBackup> {
     const { exercises, plans, workouts, measurements, goals, settings } = store;
     const now = new Date();
     const data = { exercises, plans, workouts, measurements, goals, settings };
@@ -65,21 +83,40 @@ export function SettingsScreen() {
         now: at,
       });
     } else text = serializeBackup(data, at);
-    const result = await saveFile(
-      new Blob([text], { type: 'application/json' }),
-      datedFileName(`${both ? 'trening-i-dieta' : 'trening'}-kopia`, now, 'json'),
-      both ? 'Kopia zapasowa: treningi i dieta' : 'Kopia zapasowa treningów',
-    );
+    return {
+      blob: new Blob([text], { type: 'application/json' }),
+      name: datedFileName(`${both ? 'trening-i-dieta' : 'trening'}-kopia`, now, 'json'),
+      title: both ? 'Kopia zapasowa: treningi i dieta' : 'Kopia zapasowa treningów',
+      at,
+      withDiet,
+      missing: both ? [!withDiet && 'diety', photos === null && 'zdjęć'].filter(Boolean).join(' ani ') : '',
+    };
+  }
+
+  /** Hands the ready file over; when iOS refuses the share sheet after the slow preparation, offers a button for it. */
+  async function deliverBackup(backup: PreparedBackup) {
+    setReadyBackup(null);
+    let result: SaveResult;
+    try {
+      result = await saveFile(backup.blob, backup.name, backup.title, { retryOnTap: true });
+    } catch {
+      setMessage({ kind: 'error', text: 'Nie udało się zapisać kopii zapasowej. Spróbuj jeszcze raz.' });
+      return;
+    }
+    if (result === 'blocked') {
+      setReadyBackup(backup);
+      setMessage({ kind: 'ok', text: 'Kopia zapasowa jest gotowa. Dotknij „Udostępnij kopię”, aby ją zapisać.' });
+      return;
+    }
     if (result === 'cancelled') return;
     // Remembered so the backup reminder knows the data is safe for a while.
-    const { backupSnoozedUntil: _snooze, ...rest } = settings;
-    store.saveSettings({ ...rest, lastBackupAt: at });
-    if (withDiet) diet.saveSettings({ ...diet.settings, lastBackupAt: at });
+    const { backupSnoozedUntil: _snooze, ...rest } = store.settings;
+    store.saveSettings({ ...rest, lastBackupAt: backup.at });
+    if (backup.withDiet) diet.saveSettings({ ...diet.settings, lastBackupAt: backup.at });
     const done = result === 'shared' ? 'Kopia zapasowa została zapisana.' : 'Kopia zapasowa została pobrana.';
-    const missing = both ? [!withDiet && 'diety', photos === null && 'zdjęć'].filter(Boolean).join(' ani ') : '';
     setMessage(
-      missing
-        ? { kind: 'error', text: `${done} Uwaga: nie udało się odczytać ${missing}, więc nie ma ich w pliku.` }
+      backup.missing
+        ? { kind: 'error', text: `${done} Uwaga: nie udało się odczytać ${backup.missing}, więc nie ma ich w pliku.` }
         : { kind: 'ok', text: done },
     );
   }
@@ -218,6 +255,16 @@ export function SettingsScreen() {
           <p className={message.kind === 'error' ? 'note error' : 'note'} role="status" style={{ marginTop: 12 }}>
             {message.text}
           </p>
+        )}
+        {readyBackup && (
+          <button
+            type="button"
+            className="btn btn-primary btn-block"
+            style={{ marginTop: 8 }}
+            onClick={() => void deliverBackup(readyBackup)}
+          >
+            Udostępnij kopię
+          </button>
         )}
       </section>
 

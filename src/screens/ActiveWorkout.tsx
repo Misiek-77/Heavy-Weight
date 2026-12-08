@@ -43,6 +43,8 @@ const RECORD_LABEL = { weight: 'Nowy rekord ciężaru', oneRepMax: 'Nowy rekord 
 export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFinished(summary: WorkoutSummary): void }) {
   const store = useStore();
   const rest = useRestControls();
+  // The end-of-rest sound is decoded here, before the first rest, rather than on every start of the app.
+  useEffect(() => rest.prepare(), [rest]);
   useWakeLock(true);
   const planNote = workout.planId ? store.plans.find((p) => p.id === workout.planId)?.note : undefined;
   const [dialog, setDialog] = useState<Dialog>(null);
