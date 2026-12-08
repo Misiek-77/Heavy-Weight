@@ -5,6 +5,10 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RestBar } from '../ui/Chrome';
 import { RestTimerProvider, useRestControls, type RestControls } from './restTimer';
+import { loadSound } from './sounds';
+
+// The recorded sound is not decoded in jsdom; what matters is when it is asked for.
+vi.mock('./sounds', () => ({ loadSound: vi.fn(() => Promise.resolve(new Float32Array(10))) }));
 
 /** A stand-in for the audio element: remembers what it was asked to play. */
 class FakeAudio extends EventTarget {
@@ -58,6 +62,9 @@ beforeEach(() => {
   URL.createObjectURL = () => `blob:track-${++urls}`;
   URL.revokeObjectURL = () => undefined;
   localStorage.clear();
+  vi.mocked(loadSound).mockClear();
+  // Decoding needs an offline audio context; jsdom has none, so one is pretended for the sound to be asked for.
+  vi.stubGlobal('OfflineAudioContext', function OfflineAudioContext() {});
 });
 afterEach(() => {
   cleanup();
@@ -65,6 +72,19 @@ afterEach(() => {
 });
 
 describe('the rest timer', () => {
+  it('does not load the end-of-rest sound on every start of the app, only when the workout screen asks', () => {
+    renderTimer();
+    expect(loadSound).not.toHaveBeenCalled();
+    act(() => controls().prepare());
+    expect(loadSound).toHaveBeenCalledWith('rest-end', expect.any(Number));
+  });
+
+  it('loads the sound for a rest brought back after a reload', () => {
+    localStorage.setItem('rest-timer', JSON.stringify({ endsAt: Date.now() + 60_000, total: 90, sound: true }));
+    renderTimer();
+    expect(loadSound).toHaveBeenCalledTimes(1);
+  });
+
   it('plays the recording of the rest from the tap that starts it', () => {
     renderTimer();
     act(() => controls().start(90, true));

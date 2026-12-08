@@ -3,8 +3,8 @@ import { rowsFromWords } from '../domain/labelLayout';
 
 /**
  * Text recognition of a photographed food label, on the phone (Tesseract, Polish model). Nothing leaves the
- * device: the engine and the Polish model are downloaded once from public CDNs (only the files, no photo)
- * and kept for offline use, the engine by the service worker and the model by Tesseract itself.
+ * device: the engine comes with the app and the Polish model is downloaded once from a public CDN (only the
+ * file, no photo); both are kept for offline use, the engine by the service worker and the model by Tesseract.
  */
 
 export type OcrStage = 'preparing' | 'loading' | 'reading';
@@ -76,6 +76,10 @@ function engine(): Promise<Worker> {
   worker ??= import('tesseract.js')
     .then(({ createWorker }) =>
       createWorker('pol', 1, {
+        // The engine is served by the app itself (see vite.config.ts), not loaded from a CDN. Absolute addresses:
+        // the worker reads the core from inside its own script, where a relative path would point elsewhere.
+        workerPath: new URL(`${import.meta.env.BASE_URL}${GYMLAB_OCR_DIR}/worker.min.js`, location.href).href,
+        corePath: new URL(`${import.meta.env.BASE_URL}${GYMLAB_OCR_DIR}`, location.href).href,
         logger: (m: { status: string; progress: number }) => {
           if (m.status === 'recognizing text') report?.({ stage: 'reading', share: m.progress, pass: passNumber });
           else report?.({ stage: 'loading', share: m.progress });

@@ -31,6 +31,14 @@ const setCount = (w: Workout) => w.entries.reduce((n, e) => n + e.sets.length, 0
 
 const monthFormat = new Intl.DateTimeFormat('pl-PL', { month: 'long', year: 'numeric' });
 
+/** How many workouts the list shows at first, and how many more each "older" tap adds. */
+const PAGE = 30;
+/**
+ * How many are shown, kept for the visit: coming back from a workout's details opens the list as it was left,
+ * not cut back to the first page.
+ */
+let shownBefore = PAGE;
+
 /** Workouts (newest first) split into calendar months: "listopad 2026". */
 function byMonth(workouts: Workout[]): { label: string; workouts: Workout[] }[] {
   const groups: { label: string; workouts: Workout[] }[] = [];
@@ -42,9 +50,29 @@ function byMonth(workouts: Workout[]): { label: string; workouts: Workout[] }[] 
   return groups;
 }
 
+/** The first `count` workouts of the months, each month keeping its full count as `total`. */
+function pageOfMonths(months: { label: string; workouts: Workout[] }[], count: number) {
+  const page: { label: string; total: number; workouts: Workout[] }[] = [];
+  let left = count;
+  for (const month of months) {
+    if (left <= 0) break;
+    page.push({ ...month, total: month.workouts.length, workouts: month.workouts.slice(0, left) });
+    left -= month.workouts.length;
+  }
+  return page;
+}
+
 export function HistoryScreen() {
   const { workouts, timedIds } = useStore();
   const finished = finishedWorkouts(workouts);
+  // A long history is drawn in parts: every row works out its volume, and years of training are hundreds of rows.
+  const [shown, setShown] = useState(shownBefore);
+  const showMore = () => {
+    shownBefore = shown + PAGE;
+    setShown(shownBefore);
+  };
+  // Months are counted over the whole history, so a month cut by the page still says how many workouts it has.
+  const groups = pageOfMonths(byMonth(finished), shown);
   return (
     <main className="screen">
       <Header back="/postepy" />
@@ -59,10 +87,10 @@ export function HistoryScreen() {
         {finished.length === 0 ? (
           <p className="empty">Zakończ pierwszy trening, żeby zobaczyć go w historii.</p>
         ) : (
-          byMonth(finished).map((group) => (
+          groups.map((group) => (
             <section key={group.label} className="history-month">
               <h2 className="label">
-                {group.label} · {plural(group.workouts.length, 'trening', 'treningi', 'treningów')}
+                {group.label} · {plural(group.total, 'trening', 'treningi', 'treningów')}
               </h2>
               <ul className="list">
                 {group.workouts.map((w) => (
@@ -84,6 +112,11 @@ export function HistoryScreen() {
               </ul>
             </section>
           ))
+        )}
+        {finished.length > shown && (
+          <button type="button" className="btn btn-block" onClick={showMore}>
+            Pokaż starsze ({finished.length - shown})
+          </button>
         )}
       </div>
     </main>

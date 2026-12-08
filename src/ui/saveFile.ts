@@ -1,11 +1,20 @@
-/** How handing a file to the person ended. */
-export type SaveResult = 'shared' | 'downloaded' | 'cancelled';
+/**
+ * How handing a file to the person ended. 'blocked': the share sheet was refused because the tap that asked for
+ * it was too long ago (iOS allows it only shortly after a tap); returned only with `retryOnTap`, so the caller
+ * can offer a button that shares the ready file at once.
+ */
+export type SaveResult = 'shared' | 'downloaded' | 'cancelled' | 'blocked';
 
 /**
  * Hands a file to the person. Where the system share sheet takes files (iPhone, Android) it opens it, so the
  * file can go straight to Files, iCloud Drive, a messenger or AirDrop; elsewhere the file is downloaded.
  */
-export async function saveFile(blob: Blob, name: string, title: string): Promise<SaveResult> {
+export async function saveFile(
+  blob: Blob,
+  name: string,
+  title: string,
+  { retryOnTap = false }: { retryOnTap?: boolean } = {},
+): Promise<SaveResult> {
   const file = new File([blob], name, { type: blob.type });
   if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
     try {
@@ -14,6 +23,7 @@ export async function saveFile(blob: Blob, name: string, title: string): Promise
     } catch (error) {
       // Closing the sheet is not a failure; anything else falls back to a plain download.
       if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
+      if (retryOnTap && error instanceof DOMException && error.name === 'NotAllowedError') return 'blocked';
     }
   }
   const link = document.createElement('a');

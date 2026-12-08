@@ -25,6 +25,11 @@ export interface IntervalTimer {
   /** Running but silent: after the app was reopened the sound needs a tap to start again. */
   silent: boolean;
   start(plan: IntervalPlan): void;
+  /**
+   * Loads the signal sounds, so they are ready by the time a workout starts. Called by the timer screen: the
+   * sounds are not fetched and decoded on every start of the app, only where they are used.
+   */
+  prepare(): void;
   pause(): void;
   resume(): void;
   stop(): void;
@@ -53,15 +58,21 @@ export function IntervalTimerProvider({ children }: { children: ReactNode }) {
   /** The recorded signal sounds once decoded; until then (or if they cannot be) the track beeps. */
   const clips = useRef<SignalClips | null>(null);
 
-  useEffect(() => {
-    let live = true;
+  const loading = useRef(false);
+  const prepare = useCallback(() => {
+    if (clips.current || loading.current) return;
+    loading.current = true;
     void loadSignalClips(TRACK_RATE).then((c) => {
-      if (live) clips.current = c;
+      clips.current = c;
+      // Null (offline before the files were cached): tried again the next time.
+      loading.current = false;
     });
-    return () => {
-      live = false;
-    };
   }, []);
+  // A workout brought back after a reload may need its sound again.
+  const restored = run !== null;
+  useEffect(() => {
+    if (restored) prepare();
+  }, [restored, prepare]);
 
   const running = run !== null && run.pausedAt === null;
   const elapsed = run ? Math.max(0, ((run.pausedAt ?? now) - run.startedAt) / 1000) : 0;
@@ -219,8 +230,8 @@ export function IntervalTimerProvider({ children }: { children: ReactNode }) {
   }, [run, pause, resume]);
 
   const value = useMemo<IntervalTimer>(
-    () => ({ run, elapsed, phase, running, silent: running && !playing, start, pause, resume, stop }),
-    [run, elapsed, phase, running, playing, start, pause, resume, stop],
+    () => ({ run, elapsed, phase, running, silent: running && !playing, start, prepare, pause, resume, stop }),
+    [run, elapsed, phase, running, playing, start, prepare, pause, resume, stop],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
