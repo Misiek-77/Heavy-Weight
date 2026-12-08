@@ -60,6 +60,10 @@ Użyte ustawienia: `overhead-press 0.9 --no-copy`, `deadlift 0.9 --no-copy --rea
 `bulgarian-split-squat 0.85 --no-copy`, `ez-bar-curl 0.8 --no-copy`, `barbell-row 0.9 --no-copy`, `ab-wheel` i `kettlebell-swing` `0.9 --no-copy`,
 `underhand-barbell-row 0.9 --no-copy`, `cable-curl 0.8 --no-copy`, `farmer-walk 0.6 --no-copy --reach=60`,
 kardio `0.9 --no-copy` (bieg, marsz i pływanie z `--reach=0`), `squat 0.85 --no-copy`, `lat-pulldown 0.9 --no-copy`, `db-curl`, `hammer-curl` i `front-raise` `0.8 --no-copy`.
+Ćwiczenia na leżąco (`crunch`, `plank`, `side-plank`) `0.6 --no-copy --reach=60`: przy `0.9` dolny pas jest
+prawie pusty i klatki skaczą. Maszyny i zwisy z ruchomymi nogami (`leg-extension`, `leg-press`,
+`seated-calf-raise`, `hanging-leg-raise`) oraz `bench-dip` `0.9 --no-copy --reach=40`, pozostałe `0.9 --no-copy`.
+`triceps-kickback`: Gemini uparcie rysował 1. klatkę z ramieniem w dół, więc arkusz złożono z klatek 2, 2, 3, 4.
 Import sam wycina białe linie i ramki między klatkami oraz rozpoznaje tło także przy białych rogach arkusza.
 Tło nie musi być czystą magentą: siła wycinania jest liczona względem koloru w rogach arkusza.
 Potem `npm test` i obejrzenie animacji w aplikacji w obu motywach.
