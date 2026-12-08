@@ -109,6 +109,11 @@ export function RestBar() {
           <small>Przerwa</small>
           {formatClock(rest.remaining)}
         </div>
+        {rest.silent && (
+          <button type="button" className="icon-btn" aria-label="Włącz dźwięk końca przerwy" onClick={rest.unmute}>
+            <Icon name="sound" />
+          </button>
+        )}
         <button type="button" className="btn btn-small" onClick={() => rest.add(-15)}>
           −15 s
         </button>

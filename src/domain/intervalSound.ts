@@ -1,4 +1,5 @@
-import { phaseAt, totalSeconds, type IntervalPlan } from './intervals';
+import { canRun, phaseAt, totalSeconds, type IntervalPlan } from './intervals';
+import { addBeeps, mixClip, silentTrack } from './wav';
 
 /** What a signal announces; each kind has its own sound (see sounds.ts). */
 export type SignalKind = 'work' | 'rest' | 'tick' | 'done';
@@ -44,52 +45,17 @@ export function signals(plan: IntervalPlan): Signal[] {
 export const TRACK_RATE = 8000;
 /** Silence kept after the last signal, so the closing sound plays out. */
 const TAIL = 2;
-const BEEP = 0.16;
-const GAP = 0.22;
 
 /**
- * The whole workout as one sound file (WAV, 8-bit mono): silence with every signal at its moment. A phone keeps
- * playing a started recording with the screen locked or another app open, which page timers and generated
- * sound do not survive; so the beeps come from this file, played from the second the workout is at.
+ * The whole workout as one sound file (WAV, 8-bit mono): silence with every signal at its moment, played from the
+ * second the workout is at (see wav.ts for why a recording).
  */
 export function signalTrack(plan: IntervalPlan, rate = TRACK_RATE, clips: SignalClips = {}): Uint8Array {
-  const length = Math.ceil((totalSeconds(plan) + TAIL) * rate);
-  const wav = new Uint8Array(44 + length);
-  const view = new DataView(wav.buffer);
-  const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
-  text(0, 'RIFF');
-  view.setUint32(4, 36 + length, true);
-  text(8, 'WAVE');
-  text(12, 'fmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, 1, true); // mono
-  view.setUint32(24, rate, true);
-  view.setUint32(28, rate, true); // bytes a second
-  view.setUint16(32, 1, true); // bytes a sample
-  view.setUint16(34, 8, true); // bits a sample
-  text(36, 'data');
-  view.setUint32(40, length, true);
-  wav.fill(128, 44); // silence in unsigned 8-bit
+  const wav = silentTrack(totalSeconds(plan) + TAIL, rate);
   for (const s of signals(plan)) {
     const clip = clips[s.kind];
-    if (clip) {
-      // Added to what is there, so a sound that runs into the next one mixes with it.
-      const from = Math.round(s.at * rate);
-      for (let i = 0; i < clip.length && from + i < length; i++)
-        wav[44 + from + i] = Math.max(0, Math.min(255, wav[44 + from + i] + Math.round(127 * clip[i])));
-      continue;
-    }
-    for (let b = 0; b < s.times; b++) {
-      const from = Math.round((s.at + b * GAP) * rate);
-      const n = Math.round(BEEP * rate);
-      for (let i = 0; i < n && from + i < length; i++) {
-        const t = i / rate;
-        // Quick rise and fall, so the beep does not click.
-        const envelope = Math.min(1, t / 0.01, (BEEP - t) / 0.03);
-        wav[44 + from + i] = Math.round(128 + 100 * envelope * Math.sin(2 * Math.PI * s.frequency * t));
-      }
-    }
+    if (clip) mixClip(wav, rate, s.at, clip);
+    else addBeeps(wav, rate, s.at, s.times, s.frequency);
   }
   return wav;
 }
@@ -112,6 +78,7 @@ export function readInterval(text: string | null, now: number): SavedInterval | 
     if (!p || !whole(p.workSeconds) || p.workSeconds <= 0 || !whole(p.restSeconds) || !whole(p.rounds) || p.rounds <= 0) return null;
     if (typeof r.startedAt !== 'number' || (r.pausedAt !== null && typeof r.pausedAt !== 'number')) return null;
     const plan: IntervalPlan = { workSeconds: p.workSeconds, restSeconds: p.restSeconds, rounds: p.rounds };
+    if (!canRun(plan)) return null;
     const elapsed = ((r.pausedAt ?? now) - r.startedAt) / 1000;
     return elapsed >= 0 && elapsed < totalSeconds(plan) ? { plan, startedAt: r.startedAt, pausedAt: r.pausedAt } : null;
   } catch {

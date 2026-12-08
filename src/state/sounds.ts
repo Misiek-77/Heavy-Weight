@@ -59,20 +59,3 @@ export async function loadSignalClips(rate: number): Promise<SignalClips | null>
     return null;
   }
 }
-
-/** Plays a sound now on `audio`; false when it could not (not loaded yet), so the caller can beep instead. */
-export function playSound(audio: AudioContext, samples: Float32Array | undefined): boolean {
-  if (!samples) return false;
-  try {
-    void audio.resume();
-    const buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
-    buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
-    const source = audio.createBufferSource();
-    source.buffer = buffer;
-    source.connect(audio.destination);
-    source.start();
-    return true;
-  } catch {
-    return false;
-  }
-}

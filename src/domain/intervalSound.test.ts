@@ -68,5 +68,9 @@ describe('the remembered workout', () => {
     expect(
       readInterval(JSON.stringify({ plan: { workSeconds: 0, restSeconds: 0, rounds: 1 }, startedAt: 0, pausedAt: null }), 1),
     ).toBeNull();
+    // Too long to run (saved by an older version without the limit).
+    expect(
+      readInterval(JSON.stringify({ plan: { workSeconds: 60, restSeconds: 0, rounds: 600 }, startedAt: 0, pausedAt: null }), 1),
+    ).toBeNull();
   });
 });
