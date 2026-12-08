@@ -80,9 +80,8 @@ for (const file of files) {
       d[i + 3] = Math.round(255 * Math.min(1, Math.max(0, (240 - low) / 12)));
     }
   }
-  // 720 wide is still sharp on a phone. Rounding colours to steps removes the JPG grain, which would otherwise
-  // cost space even in WebP.
-  image.resize({ w: 720 });
+  // The charts stay at the 1024 px they are imported at (see import-illustrations.mjs). Rounding colours to steps
+  // removes the JPG grain, which would otherwise cost space even in WebP.
   const p = image.bitmap.data;
   for (let i = 0; i < p.length; i += 4) {
     p[i + 3] = Math.round(p[i + 3] / 51) * 51;

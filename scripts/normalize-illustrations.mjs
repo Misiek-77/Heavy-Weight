@@ -53,7 +53,7 @@ async function normalize(file) {
     }
     if (distance <= FLATTEN_WITHIN) for (let c = 0; c < 3; c++) data[i + c] = PAPER[c];
   }
-  writeFileSync(path, await image.getBuffer('image/jpeg', { quality: 86 }));
+  writeFileSync(path, await image.getBuffer('image/jpeg', { quality: MUSCLES ? 97 : 86 }));
   return bg;
 }
 
