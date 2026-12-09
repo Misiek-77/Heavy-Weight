@@ -80,7 +80,10 @@ export function AddScreen() {
     if (isLatest()) setOnline({ query: q, state: result.kind === 'found' ? result.products : result.kind });
   }
 
-  const toForm = (state: ProductDraftState) => navigate('/dieta/produkt/nowy', { state: { ...state, meal, date } });
+  const toForm = useCallback(
+    (state: ProductDraftState) => navigate('/dieta/produkt/nowy', { state: { ...state, meal, date } }),
+    [navigate, meal, date],
+  );
 
   const onCode = useCallback(
     async (code: string) => {
@@ -105,8 +108,7 @@ export function AddScreen() {
               : 'Brak połączenia z internetem. Przepisz wartości z etykiety (na 100 g).',
         });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store.products, meal, date],
+    [store.products, toForm],
   );
 
   return (

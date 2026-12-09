@@ -98,6 +98,8 @@ export function IntervalTimerProvider({ children }: { children: ReactNode }) {
   // At the end the clock stops on "Koniec" until the person closes it.
   useEffect(() => {
     if (run && running && elapsed >= totalSeconds(run.plan)) {
+      // The clock reaching the end is what changes here; it is only seen when a tick redraws.
+      // eslint-disable-next-line react/set-state-in-effect
       setRun({ ...run, pausedAt: run.startedAt + totalSeconds(run.plan) * 1000 });
       navigator.vibrate?.([300, 120, 300, 120, 300]);
     }

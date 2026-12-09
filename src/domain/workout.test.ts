@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { SEED_EXERCISES, SEED_PLANS } from './seed';
 import type { Plan, Workout } from './types';
-import { addEntry, addSet, createWorkout, currentSet, finishWorkout, removeEntry, removeSet, setEntryNote, updateSet } from './workout';
+import {
+  addEntry,
+  addSet,
+  createWorkout,
+  currentSet,
+  entryKeys,
+  finishWorkout,
+  removeEntry,
+  removeSet,
+  setEntryNote,
+  updateSet,
+} from './workout';
 
 const NOW = '2026-02-01T10:00:00.000Z';
 const LATER = '2026-02-01T11:00:00.000Z';
@@ -179,5 +190,19 @@ describe('currentSet', () => {
   it('is nothing when every set is done or there are no exercises', () => {
     expect(currentSet(build('2/2'))).toBeNull();
     expect(currentSet(build())).toBeNull();
+  });
+});
+
+describe('entryKeys', () => {
+  const entry = (exerciseId: string) => ({ exerciseId, sets: [] });
+
+  it('keeps the keys of the other exercises when one is removed', () => {
+    const before = entryKeys({ entries: [entry('a'), entry('b'), entry('c')] });
+    const after = entryKeys({ entries: [entry('a'), entry('c')] });
+    expect(after).toEqual([before[0], before[2]]);
+  });
+
+  it('tells apart the same exercise done twice', () => {
+    expect(entryKeys({ entries: [entry('a'), entry('b'), entry('a')] })).toEqual(['a#1', 'b#1', 'a#2']);
   });
 });

@@ -16,11 +16,11 @@
     "import/no-unassigned-import": "off",
     "eslint/no-shadow": "off",
     "react/purity": "off",
-    "react/use-memo": "off",
-    "react/set-state-in-effect": "off",
-    "react/refs": "off",
-    "react/memo-dependencies": "off",
-    "react/exhaustive-effect-dependencies": "off"
+    "react/use-memo": "warn",
+    "react/set-state-in-effect": "warn",
+    "react/refs": "warn",
+    "react/memo-dependencies": "warn",
+    "react/exhaustive-effect-dependencies": "warn"
   },
   "ignorePatterns": ["dist", "node_modules", "public"]
 }

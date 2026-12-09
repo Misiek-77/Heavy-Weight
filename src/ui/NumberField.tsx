@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { parseNumber } from '../domain/number';
 
 interface NumberFieldProps {
@@ -20,12 +20,14 @@ function parse(text: string, integer: boolean): number | null {
 /** Numeric input that accepts "62,5" and "62.5" and only reports valid, non-negative values. */
 export function NumberField({ value, onChange, label, integer = false }: NumberFieldProps) {
   const [text, setText] = useState(() => display(value));
+  // Follow changes made elsewhere, without clobbering what the person is typing (e.g. "62,"). Done while drawing,
+  // the way React recommends for state that follows a prop, so the field never shows the old value for a frame.
+  const [followed, setFollowed] = useState({ value, integer });
+  if (followed.value !== value || followed.integer !== integer) {
+    setFollowed({ value, integer });
+    if (parse(text, integer) !== value) setText(display(value));
+  }
   const parsed = parse(text, integer);
-
-  // Follow changes made elsewhere, without clobbering what the person is typing (e.g. "62,").
-  useEffect(() => {
-    setText((current) => (parse(current, integer) === value ? current : display(value)));
-  }, [value, integer]);
 
   return (
     <input

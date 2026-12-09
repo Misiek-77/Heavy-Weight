@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isBarcode } from '../data/openFoodFacts';
 
 type CameraState = 'starting' | 'running' | 'denied' | 'unavailable';
@@ -14,7 +14,9 @@ export function BarcodeScanner({ onCode }: { onCode(code: string): void }) {
   const done = useRef(false);
   // The latest callback, so the camera starts once even when the parent passes a new function on each render.
   const report = useRef(onCode);
-  report.current = onCode;
+  useLayoutEffect(() => {
+    report.current = onCode;
+  }, [onCode]);
 
   useEffect(() => {
     let stop: (() => void) | undefined;

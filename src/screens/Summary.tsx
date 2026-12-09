@@ -42,13 +42,10 @@ export function SummaryScreen() {
   const now = useToday();
   const [kind, setKind] = useState<PeriodKind>('week');
   const [offset, setOffset] = useState(0);
-  const period = periodAt(kind, now, offset);
-  const before = periodAt(kind, now, offset - 1);
-  const summary = useMemo(
-    () => summarizePeriod(store.workouts, store.exercises, period),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store.workouts, store.exercises, period.from.getTime(), kind],
-  );
+  // `now` changes only when the day does, so the periods (and the summaries below) are worked out once per choice.
+  const period = useMemo(() => periodAt(kind, now, offset), [kind, now, offset]);
+  const before = useMemo(() => periodAt(kind, now, offset - 1), [kind, now, offset]);
+  const summary = useMemo(() => summarizePeriod(store.workouts, store.exercises, period), [store.workouts, store.exercises, period]);
   const [sharing, setSharing] = useState(false);
 
   async function share() {
@@ -76,11 +73,7 @@ export function SummaryScreen() {
     }
   }
 
-  const previous = useMemo(
-    () => summarizePeriod(store.workouts, store.exercises, before),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store.workouts, store.exercises, before.from.getTime(), kind],
-  );
+  const previous = useMemo(() => summarizePeriod(store.workouts, store.exercises, before), [store.workouts, store.exercises, before]);
 
   return (
     <main className="screen">

@@ -68,6 +68,23 @@ export async function preparePhoto(file: Blob): Promise<HTMLCanvasElement> {
 }
 
 let worker: Promise<Worker> | null = null;
+/**
+ * How long the engine stays loaded after a reading. It holds well over 100 MB; kept for the whole visit it can get
+ * the app closed by iOS in the background. Two minutes covers photographing a few labels in a row, after which
+ * the engine loads again in a couple of seconds from the offline cache.
+ */
+export const OCR_IDLE_MS = 2 * 60_000;
+let idle: ReturnType<typeof setTimeout> | undefined;
+
+/** Lets go of the engine once no label has been read for a while. */
+function releaseLater() {
+  clearTimeout(idle);
+  idle = setTimeout(() => {
+    const loaded = worker;
+    worker = null;
+    void loaded?.then((w) => w.terminate()).catch(() => undefined);
+  }, OCR_IDLE_MS);
+}
 let report: ((p: OcrProgress) => void) | null = null;
 let passNumber = 1;
 
@@ -135,6 +152,8 @@ export async function recognizeLabel(
   enough: (passes: OcrPass[]) => boolean,
 ): Promise<OcrPass[]> {
   report = onProgress;
+  // A reading is starting: the engine must not be let go in the middle of it.
+  clearTimeout(idle);
   try {
     onProgress({ stage: 'preparing' });
     const canvas = await preparePhoto(file);
@@ -157,5 +176,6 @@ export async function recognizeLabel(
   } finally {
     report = null;
     passNumber = 1;
+    releaseLater();
   }
 }

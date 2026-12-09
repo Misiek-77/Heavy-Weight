@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TRACK_RATE } from '../domain/intervalSound';
 import { readRest, restTrack, type SavedRest } from '../domain/restSaved';
 import { loadSound } from './sounds';
@@ -71,8 +71,11 @@ export function useRestTimer(): RestTimer {
 export function RestTimerProvider({ children }: { children: ReactNode }) {
   // Based on an end timestamp, so the countdown stays right when the tab sleeps in the background.
   const [rest, setRest] = useState<SavedRest | null>(loadRest);
+  /** The rest as last drawn, for the controls: they are made once and must not hold an old one. */
   const current = useRef(rest);
-  current.current = rest;
+  useLayoutEffect(() => {
+    current.current = rest;
+  }, [rest]);
   const [now, setNow] = useState(() => Date.now());
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);

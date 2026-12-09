@@ -199,13 +199,15 @@ export function PhotosScreen() {
   useEffect(() => {
     void reload();
     // Loaded once; later changes go through `reload` after each save or delete.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, []);
 
   // One object URL per photo, created and revoked by the same effect so they never outlive or predate each other.
   const [urls, setUrls] = useState<Map<string, string>>(() => new Map());
   useEffect(() => {
     const next = new Map((photos ?? []).map((p) => [p.id, URL.createObjectURL(p.image)]));
+    // Object URLs are a resource outside React: made and revoked here, then handed to the render.
+    // eslint-disable-next-line react/set-state-in-effect
     setUrls(next);
     return () => next.forEach((url) => URL.revokeObjectURL(url));
   }, [photos]);

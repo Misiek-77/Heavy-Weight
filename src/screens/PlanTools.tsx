@@ -70,11 +70,9 @@ function Wizard({ onDone }: { onDone(): void }) {
   const [goal, setGoal] = useState<WizardGoal>('muscle');
   const [schedule, setSchedule] = useState(true);
   // Regenerated only when an answer changes, so the preview and the saved plans are the same objects.
-  const result = useMemo(
-    () => generatePlans(days, goal, store.plans, new Date().toISOString()),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [days, goal],
-  );
+  // Made only when an answer changes: not again when the saved plans change, or the plans just saved would come back.
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react/memo-dependencies
+  const result = useMemo(() => generatePlans(days, goal, store.plans, new Date().toISOString()), [days, goal]);
 
   return (
     <div className="stack">

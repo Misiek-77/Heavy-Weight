@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { finishedWorkouts, workoutVolume } from '../domain/stats';
 import type { Workout } from '../domain/types';
-import { removeEntry, removeSet, repeatWorkout, reviseWorkout, setEntryNote, setLabels, updateSet } from '../domain/workout';
+import { entryKeys, removeEntry, removeSet, repeatWorkout, reviseWorkout, setEntryNote, setLabels, updateSet } from '../domain/workout';
 import { useStore } from '../state/store';
 import { Header } from '../ui/Chrome';
 import { ExerciseThumb } from '../ui/ExerciseThumb';
@@ -240,6 +240,7 @@ function WorkoutEditor({ workout, onDone }: { workout: Workout; onDone(): void }
   const store = useStore();
   const [draft, setDraft] = useState(workout);
   const revised = reviseWorkout(draft, new Date().toISOString());
+  const keys = entryKeys(draft);
 
   return (
     <main className="screen">
@@ -281,7 +282,7 @@ function WorkoutEditor({ workout, onDone }: { workout: Workout; onDone(): void }
         const timed = store.timedIds.has(entry.exerciseId);
         const cardio = store.cardioIds.has(entry.exerciseId);
         return (
-          <section className="entry" key={`${entryIndex}-${entry.exerciseId}`}>
+          <section className="entry" key={keys[entryIndex]}>
             <div className="entry-head">
               <h2 className="thumb-link">
                 <ExerciseThumb exerciseId={entry.exerciseId} />
