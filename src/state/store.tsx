@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StoreContext, type Store } from './storeContext';
 import type { Repository } from '../data/repository';
 import { setWeightUnit } from '../ui/format';
@@ -26,6 +26,13 @@ function withUpdates(data: AppData, updates: Exercise[]): AppData {
 const SAVE_ERROR =
   'Nie udało się zapisać ostatniej zmiany na urządzeniu. Sprawdź, czy w pamięci telefonu jest wolne miejsce, i zrób kopię zapasową.';
 
+/**
+ * Tabs (or a home screen app and a browser tab) of the app on one device share the database. Each tells the others
+ * when it has saved something, and they read the data again; otherwise a tab left open would save its old copy of
+ * a workout over the newer one from another tab.
+ */
+const CHANNEL = 'gymlab-data';
+
 type LoadState = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; data: AppData };
 
 export function StoreProvider({ repository, children }: { repository: Repository; children: ReactNode }) {
@@ -47,7 +54,10 @@ export function StoreProvider({ repository, children }: { repository: Repository
         await Promise.all(updates.map((e) => repository.putExercise(e)));
         data = withUpdates(data, updates);
       }
-      if (!cancelled) setState({ status: 'ready', data });
+      if (cancelled) return;
+      // The unit is set where the settings come in, never while a screen renders: every formatted weight reads it.
+      setWeightUnit(data.settings.unit);
+      setState({ status: 'ready', data });
       // Everything lives only in this browser. Without this the browser may clear it when the device runs low on
       // space; with it the data stays until the person removes it. Granted silently or refused, never asked twice.
       void navigator.storage?.persist?.().catch(() => undefined);
@@ -59,12 +69,57 @@ export function StoreProvider({ repository, children }: { repository: Repository
     };
   }, [repository]);
 
+  const channel = useRef<BroadcastChannel | null>(null);
+  /** Saves of this tab still under way, and whether another tab's change waits for them to finish. */
+  const saving = useRef(0);
+  const reloadWanted = useRef(false);
+
+  /** Reads everything again after another tab saved, unless this tab's own saves are still being written. */
+  const reload = useCallback(async () => {
+    if (saving.current > 0) {
+      reloadWanted.current = true;
+      return;
+    }
+    reloadWanted.current = false;
+    try {
+      const data = await repository.loadAll();
+      setWeightUnit(data.settings.unit);
+      setState((s) => (s.status === 'ready' ? { status: 'ready', data } : s));
+    } catch {
+      // The data on screen stays; the next change from another tab tries again.
+    }
+  }, [repository]);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const ch = new BroadcastChannel(CHANNEL);
+    ch.onmessage = () => void reload();
+    channel.current = ch;
+    return () => {
+      ch.close();
+      channel.current = null;
+    };
+  }, [reload]);
+
+  /** Tells the other tabs that the database changed. */
+  const announce = useCallback(() => channel.current?.postMessage('changed'), []);
+
   /** Applies a change in memory right away and persists it in the background. */
-  const commit = useCallback((change: (data: AppData) => AppData, persist: () => Promise<void>) => {
-    setState((s) => (s.status === 'ready' ? { status: 'ready', data: change(s.data) } : s));
-    // A failure stays on screen until dismissed: a later successful save must not hide that something was lost.
-    persist().catch(() => setError(SAVE_ERROR));
-  }, []);
+  const commit = useCallback(
+    (change: (data: AppData) => AppData, persist: () => Promise<void>) => {
+      setState((s) => (s.status === 'ready' ? { status: 'ready', data: change(s.data) } : s));
+      saving.current++;
+      persist()
+        .then(announce)
+        // A failure stays on screen until dismissed: a later successful save must not hide that something was lost.
+        .catch(() => setError(SAVE_ERROR))
+        .finally(() => {
+          saving.current--;
+          if (saving.current === 0 && reloadWanted.current) void reload();
+        });
+    },
+    [announce, reload],
+  );
 
   const actions = useMemo(
     () => ({
@@ -120,11 +175,13 @@ export function StoreProvider({ repository, children }: { repository: Repository
         remove: (id: string) => repository.deletePhoto(id),
         replace: (list: Photo[]) => repository.replacePhotos(list),
       },
-      saveSettings: (s: Settings) =>
+      saveSettings: (s: Settings) => {
+        setWeightUnit(s.unit);
         commit(
           (d) => ({ ...d, settings: s }),
           () => repository.putSettings(s),
-        ),
+        );
+      },
       addImported: (exercises: Exercise[], workouts: Workout[]) =>
         commit(
           (d) => ({ ...d, exercises: [...d.exercises, ...exercises], workouts: [...d.workouts, ...workouts] }),
@@ -137,17 +194,17 @@ export function StoreProvider({ repository, children }: { repository: Repository
         // A backup made by an older version lacks newer built-in exercises; restore it with them.
         const data = withUpdates(imported, seedUpdates(imported.exercises));
         await repository.replaceAll(data);
+        setWeightUnit(data.settings.unit);
         setState({ status: 'ready', data });
+        announce();
       },
     }),
-    [commit, repository],
+    [commit, repository, announce],
   );
 
   const data = state.status === 'ready' ? state.data : null;
   const store = useMemo<Store | null>(() => {
     if (!data) return null;
-    // Set before any screen renders with these settings, so every formatted weight uses the chosen unit.
-    setWeightUnit(data.settings.unit);
     const names = new Map(data.exercises.map((e) => [e.id, e.name]));
     return {
       ...data,

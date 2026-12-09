@@ -94,6 +94,20 @@ export function addEntry(w: Workout, exerciseId: string, history: Workout[]): Wo
   return withEntries(w, [...w.entries, { exerciseId, sets }]);
 }
 
+/**
+ * A key for each exercise of a workout that stays the same when another exercise is removed or added: the
+ * exercise's id and which time it appears ("seed-squat#1"). Keyed by position instead, the fields of the next
+ * exercise would take over the half-typed values and focus of the removed one.
+ */
+export function entryKeys(w: Pick<Workout, 'entries'>): string[] {
+  const seen = new Map<string, number>();
+  return w.entries.map(({ exerciseId }) => {
+    const n = (seen.get(exerciseId) ?? 0) + 1;
+    seen.set(exerciseId, n);
+    return `${exerciseId}#${n}`;
+  });
+}
+
 export function removeEntry(w: Workout, entryIndex: number): Workout {
   const removed = w.entries[entryIndex];
   return withEntries(

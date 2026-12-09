@@ -19,7 +19,7 @@ export function ExerciseBrowser({ onSelect, filter }: { onSelect(exercise: Exerc
       .filter((e) => !e.archived && (!filter || filter(e)) && (!group || e.muscleGroup === group) && searchKey(e.name).includes(key))
       .sort((a, b) => a.name.localeCompare(b.name, 'pl'));
     // `filter` is recreated by the caller on every render; the list only depends on what it lets through.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react/memo-dependencies, react/use-memo
   }, [exercises, query, group, !!filter]);
 
   return (

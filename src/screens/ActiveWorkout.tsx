@@ -9,6 +9,7 @@ import {
   deloadEntry,
   addSet,
   finishWorkout,
+  entryKeys,
   removeEntry,
   removeSet,
   setLabels,
@@ -79,6 +80,7 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
   const [deloaded, setDeloaded] = useState<ReadonlySet<string>>(new Set());
   const save = store.saveWorkout;
   const current = currentSet(workout);
+  const keys = entryKeys(workout);
   /** The tapped button and where it was, so it stays under the finger when the large picture moves elsewhere. */
   const anchor = useRef<{ element: Element; top: number } | null>(null);
   // Runs after every render, so a remembered tap is used by the render it caused and never by a later one.
@@ -171,7 +173,7 @@ export function ActiveWorkout({ workout, onFinished }: { workout: Workout; onFin
         const labels = setLabels(entry.sets);
         const isCurrent = current?.entry === entryIndex;
         return (
-          <Fragment key={entryIndex}>
+          <Fragment key={keys[entryIndex]}>
             <section className={['entry', entry.linkNext && 'linked', isCurrent && 'current'].filter(Boolean).join(' ')}>
               {isCurrent && guideFor(entry.exerciseId) && (
                 // The name below opens the same instructions, so the picture is left out of the keyboard order.
