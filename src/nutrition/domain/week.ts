@@ -1,4 +1,5 @@
 import { dateOfKey, shiftDay } from '../../domain/date';
+import { averageGoals } from './goalPlan';
 import { dayTotals } from './nutrients';
 import type { DiaryEntry, Goals, Nutrients, WaterDay } from './types';
 
@@ -21,6 +22,8 @@ export interface WeekSummary {
   days: WeekDay[];
   /** Averages over the days with anything logged; null when none was. */
   average: Nutrients | null;
+  /** The goals averaged over the same days, to set the average against; null when nothing was logged. */
+  averageGoals: Goals | null;
   loggedDays: number;
   /** Days that reached the protein goal (90% of it counts). */
   proteinDays: number;
@@ -58,6 +61,7 @@ export function weekSummary(
     average: logged.length
       ? { kcal: avg((n) => n.kcal), protein: avg((n) => n.protein), fat: avg((n) => n.fat), carbs: avg((n) => n.carbs) }
       : null,
+    averageGoals: averageGoals(logged.map((d) => d.goals)),
     loggedDays: logged.length,
     proteinDays: logged.filter((d) => d.totals.protein >= d.goals.protein * 0.9).length,
     kcalDays: logged.filter((d) => Math.abs(d.totals.kcal - d.goals.kcal) <= d.goals.kcal * 0.1).length,

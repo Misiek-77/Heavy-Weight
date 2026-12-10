@@ -81,6 +81,14 @@ describe('the week summary', () => {
     expect(s.proteinDays).toBe(1);
     expect(s.averageWaterMl).toBe(1500);
   });
+  it('averages the goals of the logged days, so a week of high and low days is set against both', () => {
+    const high = { kcal: 2700, protein: 170, fat: 80, carbs: 330 };
+    const low = { kcal: 2300, protein: 170, fat: 70, carbs: 260 };
+    const s = weekSummary([entry('2026-11-16', 'lunch'), entry('2026-11-18', 'lunch')], [], '2026-11-16', '2026-11-18', (d) =>
+      d === '2026-11-18' ? low : high,
+    );
+    expect(s.averageGoals).toEqual({ kcal: 2500, protein: 170, fat: 75, carbs: 295 });
+  });
 });
 
 describe('body weight', () => {

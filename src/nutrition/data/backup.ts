@@ -1,5 +1,6 @@
 import { COMBINED_APP } from '../../data/backupFormat';
 import { isAmount, isObject, isText } from '../../data/guards';
+import { normalizeGoalPlan } from '../domain/goalPlan';
 import {
   DEFAULT_SETTINGS,
   MEALS,
@@ -132,17 +133,10 @@ export function parseBackup(text: string): BackupResult {
     const products = d.products.map(product);
     check(new Set(products.map((p) => p.id)).size === products.length, 'Plik zawiera zduplikowane produkty.');
     const entries = d.entries.map(entry);
-    const g = isObject(d.settings) && isObject(d.settings.goals) ? d.settings.goals : {};
-    const goals = {
-      kcal: isAmount(g.kcal) && g.kcal > 0 ? g.kcal : DEFAULT_SETTINGS.goals.kcal,
-      protein: isAmount(g.protein) ? g.protein : DEFAULT_SETTINGS.goals.protein,
-      fat: isAmount(g.fat) ? g.fat : DEFAULT_SETTINGS.goals.fat,
-      carbs: isAmount(g.carbs) ? g.carbs : DEFAULT_SETTINGS.goals.carbs,
-    };
     const st = isObject(d.settings) ? d.settings : {};
     const last = isText(st.lastBackupAt) ? { lastBackupAt: st.lastBackupAt } : {};
     const settings = {
-      goals,
+      ...normalizeGoalPlan(st),
       waterGoalMl: isAmount(st.waterGoalMl) && st.waterGoalMl > 0 ? st.waterGoalMl : DEFAULT_SETTINGS.waterGoalMl,
       trainingBonusKcal: isAmount(st.trainingBonusKcal) ? st.trainingBonusKcal : DEFAULT_SETTINGS.trainingBonusKcal,
       weightPlan: (WEIGHT_PLANS as readonly unknown[]).includes(st.weightPlan)

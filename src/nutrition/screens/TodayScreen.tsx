@@ -9,6 +9,7 @@ import { useToday } from '../../ui/useToday';
 import { newId } from '../../domain/id';
 import { copyDay, copyEntries, pastDays, pastMeals } from '../domain/diary';
 import { dayTotals, entryNutrients, goalsForDay } from '../domain/nutrients';
+import { goalsOn } from '../domain/goalPlan';
 import { MEALS, type DiaryEntry, type Meal } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
 import { useTrainingLink } from '../state/training';
@@ -27,7 +28,7 @@ export function TodayScreen() {
   const { workoutDays } = useTrainingLink();
   const bonus = store.settings.trainingBonusKcal;
   const trainingDay = workoutDays.has(date);
-  const goals = goalsForDay(store.settings.goals, bonus, trainingDay);
+  const goals = goalsForDay(goalsOn(store.settings, date), bonus, trainingDay);
   const water = store.water.find((w) => w.date === date)?.ml ?? 0;
   const waterGoal = store.settings.waterGoalMl;
   const past = copyTo ? pastMeals(store.entries, date, copyTo) : [];

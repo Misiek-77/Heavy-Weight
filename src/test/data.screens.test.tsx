@@ -14,6 +14,38 @@ function reopen(hash: string) {
 }
 
 describe('saved data', () => {
+  it('goal sets give each weekday its own goal, and stay after the app is opened again', async () => {
+    const user = userEvent.setup();
+    renderApp('/dieta/ustawienia');
+    const kcal = await screen.findByLabelText('Cel kalorii');
+    await user.clear(kcal);
+    await user.type(kcal, '2700');
+    await user.click(screen.getByRole('button', { name: 'Dodaj zestaw na inne dni' }));
+    const low = screen.getByLabelText('Cel kalorii: Zestaw 2');
+    await user.clear(low);
+    await user.type(low, '2300');
+    expect(screen.getByText(/Nieprzypisany do żadnego dnia/)).toBeInTheDocument();
+    for (const day of ['środa', 'sobota', 'niedziela']) await user.click(screen.getByRole('button', { name: `${day}: Zestaw 2` }));
+    expect(screen.getByRole('button', { name: 'niedziela: Zestaw 2' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'niedziela: Podstawowy' })).toHaveAttribute('aria-pressed', 'false');
+    await user.click(screen.getByRole('button', { name: 'Zapisz cele' }));
+    await screen.findByRole('button', { name: 'Cele zapisane' });
+
+    reopen('/dieta?dzien=2026-12-20');
+    expect(await screen.findByRole('img', { name: 'Zjedzone 0 z 2300 kcal' })).toBeInTheDocument();
+    reopen('/dieta?dzien=2026-12-14');
+    expect(await screen.findByRole('img', { name: 'Zjedzone 0 z 2700 kcal' })).toBeInTheDocument();
+    reopen('/dieta?dzien=2026-12-16');
+    expect(await screen.findByRole('img', { name: 'Zjedzone 0 z 2300 kcal' })).toBeInTheDocument();
+
+    reopen('/dieta/ustawienia');
+    const removers = await screen.findAllByRole('button', { name: 'Usuń zestaw' });
+    expect(removers).toHaveLength(2);
+    await user.click(removers[1]);
+    expect(screen.getByLabelText('Cel kalorii')).toHaveValue('2700');
+    expect(screen.queryByRole('button', { name: 'Usuń zestaw' })).not.toBeInTheDocument();
+  });
+
   it('a diet entry is still there after the app is opened again', async () => {
     const user = userEvent.setup();
     renderApp('/dieta/dodaj?posilek=lunch');

@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { reconnecting } from '../../data/reconnect';
+import { normalizeGoalPlan } from '../domain/goalPlan';
 import {
   DEFAULT_SETTINGS,
   type DiaryEntry,
@@ -72,7 +73,10 @@ export function createNutritionRepository(): NutritionRepository {
       const [products, entries, weights, water, settings] = await withDb((d) =>
         Promise.all([d.getAll('products'), d.getAll('entries'), d.getAll('weights'), d.getAll('water'), d.get('settings', SETTINGS_KEY)]),
       );
-      return { products, entries, weights, water, settings: { ...DEFAULT_SETTINGS, ...settings } };
+      // Settings saved before goal sets have one `goals`; it becomes a set used every day.
+      const merged: NutritionSettings & { goals?: unknown } = { ...DEFAULT_SETTINGS, ...settings, ...normalizeGoalPlan(settings) };
+      delete merged.goals;
+      return { products, entries, weights, water, settings: merged };
     },
     async putProduct(product) {
       await withDb((d) => d.put('products', product));

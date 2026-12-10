@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { displayWeight, formatWhole, fromUnit, plural, weightUnit } from '../../ui/format';
+import { formatWhole, plural } from '../../ui/format';
 import { DietTabs } from './DietTabs';
 import { NumberField } from '../../ui/NumberField';
 import { saveFile } from '../../ui/saveFile';
@@ -7,8 +7,9 @@ import { Confirm } from '../../ui/Sheet';
 import { getTheme, setTheme, useSystemDark, type Theme } from '../../state/theme';
 import { parseBackup, serializeBackup } from '../data/backup';
 import { diaryCsv } from '../data/csv';
-import { goalsFromWeight } from '../domain/nutrients';
-import type { Goals, NutritionData } from '../domain/types';
+import type { GoalPlan } from '../domain/goalPlan';
+import type { NutritionData } from '../domain/types';
+import { GoalSetsEditor } from './GoalSetsEditor';
 import { useNutrition } from '../state/nutritionContext';
 import { datedFileName } from '../../ui/fileName';
 
@@ -17,9 +18,8 @@ type Message = { kind: 'ok' | 'error'; text: string } | null;
 /** Daily goals, theme and backups of the nutrition diary. */
 export function SettingsScreen() {
   const store = useNutrition();
-  const [goals, setGoals] = useState<Goals>(store.settings.goals);
+  const [plan, setPlan] = useState<GoalPlan>(() => ({ goalSets: store.settings.goalSets, weekPlan: store.settings.weekPlan }));
   const latestWeight = [...store.weights].sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.kg ?? 0;
-  const [weight, setWeight] = useState(latestWeight);
   const [waterGoal, setWaterGoal] = useState(store.settings.waterGoalMl);
   const [bonus, setBonus] = useState(store.settings.trainingBonusKcal);
   const [fromCombined, setFromCombined] = useState<{ withTraining: boolean } | null>(null);
@@ -28,9 +28,9 @@ export function SettingsScreen() {
   const [message, setMessage] = useState<Message>(null);
   const [pending, setPending] = useState<NutritionData | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const fromMacros = goals.protein * 4 + goals.fat * 9 + goals.carbs * 4;
   const changed =
-    JSON.stringify(goals) !== JSON.stringify(store.settings.goals) ||
+    JSON.stringify(plan.goalSets) !== JSON.stringify(store.settings.goalSets) ||
+    JSON.stringify(plan.weekPlan) !== JSON.stringify(store.settings.weekPlan) ||
     waterGoal !== store.settings.waterGoalMl ||
     bonus !== store.settings.trainingBonusKcal;
 
@@ -54,59 +54,7 @@ export function SettingsScreen() {
 
       <section className="section stack">
         <h2 className="label">Cele na dzień</h2>
-        <div className="measure-grid">
-          <label className="field">
-            <span>Energia (kcal)</span>
-            <NumberField integer label="Cel kalorii" value={goals.kcal} onChange={(kcal) => setGoals({ ...goals, kcal })} />
-          </label>
-          <label className="field">
-            <span>Białko (g)</span>
-            <NumberField
-              integer
-              label="Cel białka w gramach"
-              value={goals.protein}
-              onChange={(protein) => setGoals({ ...goals, protein })}
-            />
-          </label>
-          <label className="field">
-            <span>Tłuszcz (g)</span>
-            <NumberField integer label="Cel tłuszczu w gramach" value={goals.fat} onChange={(fat) => setGoals({ ...goals, fat })} />
-          </label>
-          <label className="field">
-            <span>Węglowodany (g)</span>
-            <NumberField
-              integer
-              label="Cel węglowodanów w gramach"
-              value={goals.carbs}
-              onChange={(carbs) => setGoals({ ...goals, carbs })}
-            />
-          </label>
-        </div>
-        <p className={Math.abs(fromMacros - goals.kcal) > 100 ? 'note error' : 'muted small'}>
-          Makro daje razem {formatWhole(fromMacros)} kcal
-          {Math.abs(fromMacros - goals.kcal) > 100 ? ' — to wyraźnie inaczej niż cel kalorii.' : '.'}
-        </p>
-        <details className="disclosure">
-          <summary>Wylicz z masy ciała</summary>
-          <div className="stack">
-            <label className="field">
-              <span>Masa ciała ({weightUnit()})</span>
-              <NumberField label={`Masa ciała w ${weightUnit()}`} value={displayWeight(weight)} onChange={(v) => setWeight(fromUnit(v))} />
-            </label>
-            <p className="muted small">
-              Białko 2 g na kg, tłuszcz 25% energii, reszta to węglowodany. Kalorie zostają te wpisane wyżej.
-              {latestWeight > 0 && ' Wpisana jest ostatnia waga z Postępów.'}
-            </p>
-            <button
-              type="button"
-              className="btn"
-              disabled={weight <= 0 || goals.kcal <= 0}
-              onClick={() => setGoals(goalsFromWeight(weight, goals.kcal))}
-            >
-              Wylicz makro
-            </button>
-          </div>
-        </details>
+        <GoalSetsEditor plan={plan} onChange={setPlan} latestWeight={latestWeight} />
         <h2 className="label">Dzień treningowy</h2>
         <label className="field">
           <span>Dodatkowe kcal w dni z treningiem</span>
@@ -128,8 +76,8 @@ export function SettingsScreen() {
         <button
           type="button"
           className="btn btn-primary btn-block"
-          disabled={!changed || goals.kcal <= 0 || waterGoal <= 0}
-          onClick={() => store.saveSettings({ ...store.settings, goals, waterGoalMl: waterGoal, trainingBonusKcal: bonus })}
+          disabled={!changed || plan.goalSets.some((set) => set.goals.kcal <= 0 || !set.name.trim()) || waterGoal <= 0}
+          onClick={() => store.saveSettings({ ...store.settings, ...plan, waterGoalMl: waterGoal, trainingBonusKcal: bonus })}
         >
           {changed ? 'Zapisz cele' : 'Cele zapisane'}
         </button>
@@ -235,7 +183,7 @@ export function SettingsScreen() {
           pending &&
           void store.replaceAll(pending).then(
             () => {
-              setGoals(pending.settings.goals);
+              setPlan({ goalSets: pending.settings.goalSets, weekPlan: pending.settings.weekPlan });
               setWaterGoal(pending.settings.waterGoalMl);
               setBonus(pending.settings.trainingBonusKcal);
               setMessage({
