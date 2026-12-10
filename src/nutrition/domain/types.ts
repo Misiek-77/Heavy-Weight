@@ -76,8 +76,22 @@ export interface Goals {
 export const WEIGHT_PLANS = ['lose', 'keep', 'gain'] as const;
 export type WeightPlan = (typeof WEIGHT_PLANS)[number];
 
-export interface NutritionSettings {
+/** Named daily goals, e.g. "Wysoki" for heavier days; the week plan says which days use it. */
+export interface GoalSet {
+  id: string;
+  name: string;
   goals: Goals;
+}
+
+export const DEFAULT_GOALS: Goals = { kcal: 2400, protein: 150, fat: 70, carbs: 290 };
+/** The set every day starts with, and what settings from before goal sets turn into. */
+export const BASIC_SET_ID = 'podstawowy';
+
+export interface NutritionSettings {
+  /** At least one. */
+  goalSets: GoalSet[];
+  /** The goal set of each weekday by id, Monday first; always 7. */
+  weekPlan: string[];
   /** Water to drink a day, in ml. */
   waterGoalMl: number;
   /** Extra energy on a day with a workout in the training app; it goes to carbohydrates. 0 turns it off. */
@@ -87,7 +101,8 @@ export interface NutritionSettings {
 }
 
 export const DEFAULT_SETTINGS: NutritionSettings = {
-  goals: { kcal: 2400, protein: 150, fat: 70, carbs: 290 },
+  goalSets: [{ id: BASIC_SET_ID, name: 'Podstawowy', goals: DEFAULT_GOALS }],
+  weekPlan: Array<string>(7).fill(BASIC_SET_ID),
   waterGoalMl: 2000,
   trainingBonusKcal: 0,
   weightPlan: 'keep',

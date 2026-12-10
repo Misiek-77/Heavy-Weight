@@ -30,7 +30,11 @@ const data: NutritionData = {
   weights: [{ id: 'w', date: '2026-11-20', kg: 81.4, updatedAt: 'x' }],
   water: [{ date: '2026-11-20', ml: 1750 }],
   settings: {
-    goals: { kcal: 2500, protein: 160, fat: 70, carbs: 300 },
+    goalSets: [
+      { id: 'h', name: 'Wysoki', goals: { kcal: 2700, protein: 170, fat: 80, carbs: 330 } },
+      { id: 'l', name: 'Niski', goals: { kcal: 2300, protein: 170, fat: 70, carbs: 260 } },
+    ],
+    weekPlan: ['h', 'h', 'l', 'h', 'h', 'l', 'l'],
     waterGoalMl: 2500,
     trainingBonusKcal: 300,
     weightPlan: 'lose',
@@ -67,6 +71,18 @@ describe('nutrition backup', () => {
     delete plain.data.settings;
     const r = parseBackup(JSON.stringify(plain));
     expect(r.ok && r.data.settings).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('turns the single goal of an older backup into one set used every day', () => {
+    const old = JSON.parse(serializeBackup(data, 'now'));
+    delete old.data.settings.goalSets;
+    delete old.data.settings.weekPlan;
+    old.data.settings.goals = { kcal: 2500, protein: 160, fat: 70, carbs: 300 };
+    const r = parseBackup(JSON.stringify(old));
+    expect(r.ok && r.data.settings.goalSets).toEqual([
+      { id: 'podstawowy', name: 'Podstawowy', goals: { kcal: 2500, protein: 160, fat: 70, carbs: 300 } },
+    ]);
+    expect(r.ok && r.data.settings.weekPlan).toEqual(Array(7).fill('podstawowy'));
   });
 
   it('reads its own part of a file with both apps, and says whether training data is in it', () => {

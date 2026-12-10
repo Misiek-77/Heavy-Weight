@@ -8,6 +8,7 @@ import { NumberField } from '../../ui/NumberField';
 import { Confirm } from '../../ui/Sheet';
 import { useToday } from '../../ui/useToday';
 import { goalsForDay } from '../domain/nutrients';
+import { goalsOn } from '../domain/goalPlan';
 import { WEIGHT_PLANS, type WeightEntry, type WeightPlan } from '../domain/types';
 import { weekStart, weekSummary, type WeekDay } from '../domain/week';
 import { mergeWeights, trendLine, verdict, weeklyChange, type WeightPoint } from '../domain/weight';
@@ -24,9 +25,9 @@ export function ProgressScreen() {
   const today = dayKey(useToday());
   const link = useTrainingLink();
   const [monday, setMonday] = useState(() => weekStart(today));
-  const { goals, trainingBonusKcal } = store.settings;
+  const { trainingBonusKcal } = store.settings;
   const week = weekSummary(store.entries, store.water, monday, today, (d) =>
-    goalsForDay(goals, trainingBonusKcal, link.workoutDays.has(d)),
+    goalsForDay(goalsOn(store.settings, d), trainingBonusKcal, link.workoutDays.has(d)),
   );
   const current = monday === weekStart(today);
   const sunday = shiftDay(monday, 6);
@@ -63,7 +64,7 @@ export function ProgressScreen() {
             <h3 className="label" style={{ marginTop: 16 }}>
               Makro średnio dziennie
             </h3>
-            <MacroBars totals={week.average} goals={goals} />
+            <MacroBars totals={week.average} goals={week.averageGoals ?? goalsOn(store.settings, today)} />
             <p className="muted small" style={{ marginTop: 8 }}>
               Liczone z {week.loggedDays === 1 ? '1 dnia' : `${week.loggedDays} dni`} z wpisami.
               {week.averageWaterMl > 0 && ` Woda średnio ${formatWhole(week.averageWaterMl)} ml dziennie.`}

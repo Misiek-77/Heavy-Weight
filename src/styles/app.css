@@ -1953,3 +1953,28 @@ button.set-index {
 .thumb.cutout {
   object-fit: contain;
 }
+
+/* Diet goal sets, each with its weekdays. */
+.goal-set {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.goal-days {
+  display: flex;
+  gap: 4px;
+}
+
+.goal-days .chip {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+}
+
+.goal-set-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
