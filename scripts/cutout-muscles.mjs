@@ -13,6 +13,7 @@ import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Jimp } from 'jimp';
+import { MUSCLE_GREEN } from './cutout-contrast.mjs';
 import { writeWebp } from './webp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,7 +58,7 @@ function outerPaper(image) {
 }
 
 /** Final colours of the main and the helping muscles: deep enough to stand out on a phone in either theme. */
-const STRONG_MAIN = [20, 130, 84];
+const STRONG_MAIN = MUSCLE_GREEN;
 const STRONG_HELPING = [88, 176, 134];
 
 /**

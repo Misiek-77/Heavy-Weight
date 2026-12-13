@@ -23,6 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Jimp } from 'jimp';
 import { POSES } from './illustration-poses.mjs';
+import { strengthenCutout } from './cutout-contrast.mjs';
 import { writeWebp } from './webp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -273,6 +274,8 @@ const side = Math.min(half, Math.round(Math.max(x1 - x0, y1 - y0) * 1.04));
 const left = Math.max(0, Math.min(half - side, Math.round((x0 + x1 - side) / 2)));
 const top = Math.max(0, Math.min(half - side, Math.round((y0 + y1 - side) / 2)));
 const done = aligned.map((q) => q.crop({ x: left, y: top, w: side, h: side }).resize({ w: 600, h: 600 }));
+// Darker outlines and the muscle charts' green, so the frames read at a glance on a phone.
+for (const f of done) strengthenCutout(f.bitmap.data);
 
 const strip = new Jimp({ width: 2400, height: 600, color: 0x00000000 });
 done.forEach((f, i) => strip.composite(f, i * 600, 0));
