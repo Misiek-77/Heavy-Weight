@@ -56,6 +56,38 @@ function outerPaper(image) {
   return rim;
 }
 
+/** Final colours of the main and the helping muscles: deep enough to stand out on a phone in either theme. */
+const STRONG_MAIN = [20, 130, 84];
+const STRONG_HELPING = [88, 176, 134];
+
+/**
+ * Makes the chart read at a glance: the muscle outlines much darker, the grey body a little darker against the
+ * light tendons, and both greens stronger (the pale helping green was barely visible).
+ */
+function strengthen(d) {
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    const r = d[i],
+      g = d[i + 1],
+      b = d[i + 2];
+    const L = 0.299 * r + 0.587 * g + 0.114 * b;
+    const greenness = g - Math.max(r, b);
+    if (greenness > 14) {
+      const strength = Math.min(1, Math.max(0, (greenness - 25) / 45));
+      // Lines inside a muscle stay darker than its fill.
+      const shade = Math.min(1.08, L / 175) * (L < 120 ? 0.6 : 1);
+      for (let k = 0; k < 3; k++) {
+        d[i + k] = Math.min(255, Math.round((STRONG_HELPING[k] * (1 - strength) + STRONG_MAIN[k] * strength) * shade));
+      }
+    } else {
+      // Tone curve on the grey: paper and tendons stay light, the body fill a little darker, the lines much darker.
+      const T = L >= 236 ? L : L >= 200 ? 186 + (L - 200) * (50 / 36) : L >= 150 ? 120 + (L - 150) * (66 / 50) : L * 0.55;
+      const f = T / Math.max(1, L);
+      for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, Math.round(d[i + k] * f)));
+    }
+  }
+}
+
 const files = readdirSync(DIR).filter((f) => f.endsWith('.jpg'));
 for (const file of files) {
   const image = await Jimp.fromBuffer(readFileSync(join(DIR, file)));
@@ -80,6 +112,7 @@ for (const file of files) {
       d[i + 3] = Math.round(255 * Math.min(1, Math.max(0, (240 - low) / 12)));
     }
   }
+  strengthen(d);
   // The charts stay at the 1024 px they are imported at (see import-illustrations.mjs). Rounding colours to steps
   // removes the JPG grain, which would otherwise cost space even in WebP.
   const p = image.bitmap.data;
