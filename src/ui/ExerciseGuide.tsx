@@ -1,5 +1,5 @@
 import { guideFor } from '../domain/guides';
-import { ANIMATED, CUTOUT, ILLUSTRATED, MUSCLE_CHARTS } from './illustrated';
+import { ANIMATED, CUTOUT, ILLUSTRATED, MUSCLE_CHARTS, VIDEO } from './illustrated';
 import { MuscleMap } from './MuscleMap';
 import { PoseAnimation } from './PoseAnimation';
 
@@ -15,6 +15,7 @@ export function ExerciseGuide({ exerciseId, name }: { exerciseId: string; name: 
         <PoseAnimation
           src={`${import.meta.env.BASE_URL}exercises/${key}.webp`}
           framesSrc={ANIMATED.has(key) ? `${import.meta.env.BASE_URL}exercises/frames/${key}.webp` : undefined}
+          videoSrc={VIDEO.has(key) ? `${import.meta.env.BASE_URL}exercises/video/${key}.mp4` : undefined}
           cutout={CUTOUT.has(key)}
           alt={`${name}: pozycja początkowa i końcowa, pracujące mięśnie zaznaczone na zielono.`}
         />

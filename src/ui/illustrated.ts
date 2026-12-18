@@ -362,3 +362,10 @@ export const MUSCLE_CHARTS: ReadonlySet<string> = new Set([
   'underhand-barbell-row',
   'upright-row',
 ]);
+
+/** Those that have a looping video of the movement in public/exercises/video, played instead of the strip. */
+export const VIDEO: ReadonlySet<string> = new Set([
+  'bench-press',
+  'lat-pulldown',
+  'squat',
+]);

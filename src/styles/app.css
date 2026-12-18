@@ -1954,6 +1954,19 @@ button.set-index {
   object-fit: contain;
 }
 
+/* Exercise videos are drawn on white, so in either theme they sit on a white card of their own. */
+.pose.cutout .pose-video-stage {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.pose-video {
+  display: block;
+  height: 100%;
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+
 /* Diet goal sets, each with its weekdays. */
 .goal-set {
   padding: 14px;

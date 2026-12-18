@@ -47,6 +47,12 @@ function writeManifest() {
   const cutout = keys.filter((k) => webpHasAlpha(join(OUT_DIR, `${k}.webp`)));
   const animated = present(join(OUT_DIR, 'frames')).filter((k) => keys.includes(k));
   const muscles = present(join(OUT_DIR, 'muscles'));
+  const videoDir = join(OUT_DIR, 'video');
+  const videos = (existsSync(videoDir) ? readdirSync(videoDir) : [])
+    .filter((f) => f.endsWith('.mp4'))
+    .map((f) => f.slice(0, -'.mp4'.length))
+    .filter((k) => keys.includes(k))
+    .sort();
   const list = (items) => items.map((k) => `  '${k}',`).join('\n');
   const lines = list(keys);
   writeFileSync(
@@ -59,7 +65,9 @@ function writeManifest() {
       `/** Those drawn on a see-through background; the others are painted on paper. */\n` +
       `export const CUTOUT: ReadonlySet<string> = new Set([${cutout.length ? `\n${list(cutout)}\n` : ''}]);\n\n` +
       `/** Those that have a muscle chart in public/exercises/muscles. */\n` +
-      `export const MUSCLE_CHARTS: ReadonlySet<string> = new Set([${muscles.length ? `\n${list(muscles)}\n` : ''}]);\n`,
+      `export const MUSCLE_CHARTS: ReadonlySet<string> = new Set([${muscles.length ? `\n${list(muscles)}\n` : ''}]);\n\n` +
+      `/** Those that have a looping video of the movement in public/exercises/video, played instead of the strip. */\n` +
+      `export const VIDEO: ReadonlySet<string> = new Set([${videos.length ? `\n${list(videos)}\n` : ''}]);\n`,
   );
   return keys.length;
 }
