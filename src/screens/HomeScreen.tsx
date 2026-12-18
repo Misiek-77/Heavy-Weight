@@ -7,7 +7,7 @@ import type { Plan } from '../domain/types';
 import { planForDay } from '../domain/wizard';
 import { createWorkout } from '../domain/workout';
 import { dayTotals, goalsForDay } from '../nutrition/domain/nutrients';
-import { goalsOn } from '../nutrition/domain/goalPlan';
+import { goalSetLabel, goalsOn } from '../nutrition/domain/goalPlan';
 import { KcalRing } from '../nutrition/screens/parts';
 import { useNutrition } from '../nutrition/state/nutritionContext';
 import { useTrainingLink } from '../nutrition/state/training';
@@ -120,6 +120,7 @@ function DietCards({ now }: { now: Date }) {
     );
   }
 
+  const setName = goalSetLabel(diet.settings, today);
   const eaten = dayTotals(diet.entries, today).day.kcal;
   const goals = goalsForDay(goalsOn(diet.settings, today), diet.settings.trainingBonusKcal, workoutDays.has(today));
   const water = diet.water.find((w) => w.date === today)?.ml ?? 0;
@@ -133,6 +134,7 @@ function DietCards({ now }: { now: Date }) {
           <span className="small muted">
             {formatWhole(eaten)} z {formatWhole(goals.kcal)} kcal
           </span>
+          {setName && <span className="small muted goal-set-name">{setName}</span>}
         </Link>
         <section className="home-card home-water" aria-label="Woda">
           <span className="home-water-icon">

@@ -9,7 +9,7 @@ import { useToday } from '../../ui/useToday';
 import { newId } from '../../domain/id';
 import { copyDay, copyEntries, pastDays, pastMeals } from '../domain/diary';
 import { dayTotals, entryNutrients, goalsForDay } from '../domain/nutrients';
-import { goalsOn } from '../domain/goalPlan';
+import { goalSetLabel, goalsOn } from '../domain/goalPlan';
 import { MEALS, type DiaryEntry, type Meal } from '../domain/types';
 import { useNutrition } from '../state/nutritionContext';
 import { useTrainingLink } from '../state/training';
@@ -29,6 +29,7 @@ export function TodayScreen() {
   const bonus = store.settings.trainingBonusKcal;
   const trainingDay = workoutDays.has(date);
   const goals = goalsForDay(goalsOn(store.settings, date), bonus, trainingDay);
+  const setName = goalSetLabel(store.settings, date);
   const water = store.water.find((w) => w.date === date)?.ml ?? 0;
   const waterGoal = store.settings.waterGoalMl;
   const past = copyTo ? pastMeals(store.entries, date, copyTo) : [];
@@ -78,6 +79,7 @@ export function TodayScreen() {
           <p>
             <strong>{formatWhole(totals.day.kcal)}</strong> <span className="muted">/ {formatWhole(goals.kcal)} kcal</span>
           </p>
+          {setName && <p className="small muted goal-set-name">Cele: {setName}</p>}
           <MacroBars totals={totals.day} goals={goals} />
           <p className="micro-line">
             Błonnik {fiber === undefined ? '—' : `${formatGrams(fiber)} g`} · Cukry {sugar === undefined ? '—' : `${formatGrams(sugar)} g`}{' '}

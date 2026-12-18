@@ -15,10 +15,20 @@ export function weekdayIndex(date: string): number {
   return (dateOfKey(date).getDay() + 6) % 7;
 }
 
+/** The goal set the day's weekday uses. */
+export function goalSetOn(plan: GoalPlan, date: string): GoalSet {
+  const id = plan.weekPlan[weekdayIndex(date)];
+  return plan.goalSets.find((s) => s.id === id) ?? plan.goalSets[0];
+}
+
 /** The goals of the day's weekday, before any training-day extra. */
 export function goalsOn(plan: GoalPlan, date: string): Goals {
-  const id = plan.weekPlan[weekdayIndex(date)];
-  return (plan.goalSets.find((s) => s.id === id) ?? plan.goalSets[0]).goals;
+  return goalSetOn(plan, date).goals;
+}
+
+/** The name of the day's goal set, or undefined while there is only one set (then it says nothing). */
+export function goalSetLabel(plan: GoalPlan, date: string): string | undefined {
+  return plan.goalSets.length > 1 ? goalSetOn(plan, date).name : undefined;
 }
 
 function readGoals(raw: unknown): Goals {

@@ -33,8 +33,10 @@ describe('saved data', () => {
 
     reopen('/dieta?dzien=2026-12-20');
     expect(await screen.findByRole('img', { name: 'Zjedzone 0 z 2300 kcal' })).toBeInTheDocument();
+    expect(screen.getByText('Cele: Zestaw 2')).toBeInTheDocument();
     reopen('/dieta?dzien=2026-12-14');
     expect(await screen.findByRole('img', { name: 'Zjedzone 0 z 2700 kcal' })).toBeInTheDocument();
+    expect(screen.getByText('Cele: Podstawowy')).toBeInTheDocument();
     reopen('/dieta?dzien=2026-12-16');
     expect(await screen.findByRole('img', { name: 'Zjedzone 0 z 2300 kcal' })).toBeInTheDocument();
 
@@ -44,6 +46,11 @@ describe('saved data', () => {
     await user.click(removers[1]);
     expect(screen.getByLabelText('Cel kalorii')).toHaveValue('2700');
     expect(screen.queryByRole('button', { name: 'Usuń zestaw' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Zapisz cele' }));
+    await screen.findByRole('button', { name: 'Cele zapisane' });
+    reopen('/dieta?dzien=2026-12-20');
+    expect(await screen.findByRole('img', { name: 'Zjedzone 0 z 2700 kcal' })).toBeInTheDocument();
+    expect(screen.queryByText(/^Cele: /)).not.toBeInTheDocument();
   });
 
   it('a diet entry is still there after the app is opened again', async () => {

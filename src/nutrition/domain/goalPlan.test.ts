@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { addGoalSet, assignDay, averageGoals, goalsOn, normalizeGoalPlan, removeGoalSet, weekdayIndex, type GoalPlan } from './goalPlan';
+import {
+  addGoalSet,
+  assignDay,
+  averageGoals,
+  goalSetLabel,
+  goalSetOn,
+  goalsOn,
+  normalizeGoalPlan,
+  removeGoalSet,
+  weekdayIndex,
+  type GoalPlan,
+} from './goalPlan';
 
 const high = { kcal: 2700, protein: 170, fat: 80, carbs: 330 };
 const low = { kcal: 2300, protein: 170, fat: 70, carbs: 260 };
@@ -59,6 +70,12 @@ describe('goal plan', () => {
   it('never removes the last set', () => {
     const one = removeGoalSet(plan, 'h');
     expect(removeGoalSet(one, 'l')).toBe(one);
+  });
+
+  it("names the day's set only when there is more than one", () => {
+    expect(goalSetOn(plan, '2026-12-16').name).toBe('Niski');
+    expect(goalSetLabel(plan, '2026-12-14')).toBe('Wysoki');
+    expect(goalSetLabel({ goalSets: [plan.goalSets[0]], weekPlan: Array(7).fill(plan.goalSets[0].id) }, '2026-12-14')).toBeUndefined();
   });
 
   it('moves a day to another set', () => {
