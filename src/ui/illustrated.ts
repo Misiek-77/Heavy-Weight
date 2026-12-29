@@ -366,6 +366,23 @@ export const MUSCLE_CHARTS: ReadonlySet<string> = new Set([
 /** Those that have a looping video of the movement in public/exercises/video, played instead of the strip. */
 export const VIDEO: ReadonlySet<string> = new Set([
   'bench-press',
+  'bulgarian-split-squat',
+  'cable-fly',
+  'db-curl',
+  'db-row',
+  'db-shoulder-press',
+  'dip',
+  'face-pull',
+  'hammer-curl',
   'lat-pulldown',
+  'lateral-raise',
+  'leg-curl',
+  'leg-extension',
+  'leg-press',
+  'lunge',
+  'overhead-press',
+  'pull-up',
+  'push-up',
   'squat',
+  'triceps-pushdown',
 ]);
